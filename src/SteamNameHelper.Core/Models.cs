@@ -1,0 +1,140 @@
+namespace SteamNameHelper.Core;
+
+/// <summary>中文名的来源，优先级：自定义 &gt; 内置词表 &gt; 商店缓存。</summary>
+public enum NameSource
+{
+    None,
+    Custom,
+    BuiltIn,
+    Store,
+}
+
+/// <summary>游戏名的显示方式。</summary>
+public enum DisplayMode
+{
+    /// <summary>仅显示中文名。</summary>
+    ChineseOnly,
+
+    /// <summary>显示「中文 (English)」。 </summary>
+    Bilingual,
+}
+
+/// <summary>单个游戏的汉化状态（由 App 层结合已应用记录判定）。</summary>
+public enum GameStatus
+{
+    /// <summary>有译名但尚未应用。</summary>
+    NotLocalized,
+
+    /// <summary>已应用中文名。</summary>
+    Localized,
+
+    /// <summary>没有任何来源的译名。</summary>
+    NoTranslation,
+
+    /// <summary>曾应用但被 Steam 更新覆盖。</summary>
+    Overwritten,
+}
+
+/// <summary>内置词表条目。</summary>
+public sealed record BuiltInName(uint AppId, string English, string Chinese);
+
+/// <summary>扫描得到的单个游戏。属性可读写，供扫描合并与 App 层展示使用。</summary>
+public sealed class GameEntry
+{
+    public uint AppId { get; set; }
+
+    /// <summary>当前显示名（已安装取 appmanifest 的 name，未安装取 appinfo 的 common/name）。</summary>
+    public string CurrentName { get; set; } = string.Empty;
+
+    /// <summary>英文名：内置词表优先；否则当前名不含 CJK 时即当前名；含 CJK 时为 null。</summary>
+    public string? EnglishName { get; set; }
+
+    public bool Installed { get; set; }
+
+    /// <summary>所属 Steam 库根目录；未安装游戏为 null。</summary>
+    public string? LibraryPath { get; set; }
+
+    /// <summary>appmanifest_*.acf 路径；未安装游戏为 null。</summary>
+    public string? ManifestPath { get; set; }
+
+    /// <summary>包含该游戏的 appinfo 文件（单文件或 v42 分片）路径；不在 appinfo 中为 null。</summary>
+    public string? AppInfoPath { get; set; }
+
+    public bool InAppInfo { get; set; }
+
+    /// <summary>appinfo common/type（如 game、dlc）；未知为 null。</summary>
+    public string? AppType { get; set; }
+}
+
+/// <summary>一条计划中的改名：把 AppId 在全部 TargetFiles 中的名字改为 NewName。</summary>
+public sealed record PlannedChange(
+    uint AppId,
+    string CurrentName,
+    string NewName,
+    NameSource Source,
+    IReadOnlyList<string> TargetFiles);
+
+/// <summary>已应用改名的记录，用于检测被 Steam 覆盖。</summary>
+public sealed record AppliedRecord(
+    uint AppId,
+    string OriginalName,
+    string AppliedName,
+    DisplayMode Mode,
+    DateTimeOffset AppliedAtUtc);
+
+/// <summary>应用设置，持久化为 settings.json。</summary>
+public sealed class AppSettings
+{
+    public string? SteamPath { get; set; }
+
+    public DisplayMode DisplayMode { get; set; } = DisplayMode.ChineseOnly;
+
+    public bool AutoScanOnStart { get; set; } = true;
+
+    public bool DemoMode { get; set; }
+}
+
+/// <summary>一份备份的摘要信息。</summary>
+public sealed record BackupInfo(
+    string Id,
+    string DirectoryPath,
+    DateTimeOffset CreatedAtUtc,
+    long SizeBytes,
+    int FileCount,
+    string Description);
+
+/// <summary>一次库扫描的结果。AppInfoVersion 无 appinfo 时为 0。</summary>
+public sealed record ScanResult(
+    IReadOnlyList<GameEntry> Games,
+    IReadOnlyList<string> LibraryPaths,
+    IReadOnlyList<string> Warnings,
+    int AppInfoVersion);
+
+/// <summary>一次批量应用的结果。失败时 ChangedGames 为 0 且已回滚，BackupId 仍返回。</summary>
+public sealed record ApplyResult(int ChangedGames, string? BackupId, IReadOnlyList<string> Errors);
+
+/// <summary>商店批量查询进度。</summary>
+public sealed record StoreQueryProgress(int Completed, int Total, uint CurrentAppId);
+
+/// <summary>appinfo 中的一条记录摘要（common/name 与 common/type，缺失为 null）。</summary>
+public sealed record AppInfoEntry(uint AppId, string? Name, string? Type);
+
+/// <summary>导出用的一行。</summary>
+public sealed record ExportRow(uint AppId, string CurrentName, string? ChineseName, string Source, bool Installed);
+
+/// <summary>
+/// Core 层的数据/IO 错误：文件损坏、格式不支持、校验失败等统一以此抛出，
+/// 调用方只需处理这一种异常（参数错误仍抛 ArgumentException，取消仍抛 OperationCanceledException）。
+/// </summary>
+public class SteamDataException : Exception
+{
+    public SteamDataException(string message)
+        : base(message)
+    {
+    }
+
+    public SteamDataException(string message, Exception innerException)
+        : base(message, innerException)
+    {
+    }
+}

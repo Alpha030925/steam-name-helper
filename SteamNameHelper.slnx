@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SteamNameHelper.App/SteamNameHelper.App.csproj" />
+    <Project Path="src/SteamNameHelper.Core/SteamNameHelper.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SteamNameHelper.Core.Tests/SteamNameHelper.Core.Tests.csproj" />
+  </Folder>
+</Solution>

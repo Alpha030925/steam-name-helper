@@ -1,0 +1,30 @@
+# .NET / WPF build output
+bin/
+obj/
+publish/
+artifacts/
+TestResults/
+*.cache
+
+# Visual Studio / IDE
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.idea/
+*.DotSettings.user
+
+# NuGet
+*.nupkg
+*.snupkg
+packages/
+
+# Logs and local data
+*.log
+*.tmp
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store

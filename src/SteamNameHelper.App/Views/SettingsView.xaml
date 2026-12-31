@@ -1,0 +1,76 @@
+<UserControl x:Class="SteamNameHelper.App.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="16,12,16,16" MaxWidth="860" HorizontalAlignment="Left">
+            <TextBlock Text="Steam 目录" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,10" />
+            <ui:Card Padding="16" Margin="0,0,0,20">
+                <StackPanel>
+                    <TextBlock Text="当前路径" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    <TextBlock Text="{Binding SteamPathDisplay}" Margin="0,4,0,12" TextWrapping="Wrap" />
+                    <TextBlock Text="手动输入路径" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    <Grid Margin="0,6,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <ui:TextBox Grid.Column="0" PlaceholderText="例如 D:\Steam"
+                                    Text="{Binding SteamPathInput, UpdateSourceTrigger=PropertyChanged}" />
+                        <ui:Button Grid.Column="1" Content="使用此路径" Margin="10,0,0,0"
+                                   Command="{Binding ApplySteamPathInputCommand}" />
+                    </Grid>
+                    <WrapPanel>
+                        <ui:Button Content="浏览选择目录" Margin="0,0,8,0"
+                                   Command="{Binding ChooseSteamPathCommand}" />
+                        <ui:Button Content="自动检测" Command="{Binding AutoDetectSteamPathCommand}" />
+                    </WrapPanel>
+                </StackPanel>
+            </ui:Card>
+
+            <TextBlock Text="显示与启动" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,10" />
+            <ui:Card Padding="16" Margin="0,0,0,20">
+                <StackPanel>
+                    <TextBlock Text="显示模式" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    <WrapPanel Margin="0,8,0,14">
+                        <RadioButton Content="纯中文" GroupName="DisplayMode" Margin="0,0,20,0"
+                                     IsChecked="{Binding IsChineseOnly}" />
+                        <RadioButton Content="中英双语" GroupName="DisplayMode"
+                                     IsChecked="{Binding IsBilingual}" />
+                    </WrapPanel>
+                    <ui:ToggleSwitch Content="启动时自动扫描" Margin="0,0,0,12"
+                                     IsChecked="{Binding AutoScanOnStart}" />
+                    <ui:ToggleSwitch Content="演示模式（示例数据，不写入 Steam 文件）"
+                                     IsChecked="{Binding IsDemoMode}" />
+                </StackPanel>
+            </ui:Card>
+
+            <TextBlock Text="数据与日志" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,10" />
+            <ui:Card Padding="16" Margin="0,0,0,20">
+                <StackPanel>
+                    <TextBlock Text="数据目录" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    <TextBlock Text="{Binding DataDirectory}" Margin="0,4,0,12" TextWrapping="Wrap" />
+                    <TextBlock Text="崩溃日志" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    <TextBlock Text="{Binding CrashLogPath}" Margin="0,4,0,12" TextWrapping="Wrap" />
+                    <ui:Button Content="打开数据目录" HorizontalAlignment="Left"
+                               Command="{Binding OpenDataDirectoryCommand}" />
+                </StackPanel>
+            </ui:Card>
+
+            <TextBlock Text="关于" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,10" />
+            <ui:Card Padding="16">
+                <StackPanel>
+                    <TextBlock Text="Steam 游戏名汉化工具" FontWeight="SemiBold" />
+                    <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" LineHeight="22"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                        <Run Text="版本 " />
+                        <Run Text="{Binding AppVersion, Mode=OneWay}" />
+                        <Run Text="；内置词表 " />
+                        <Run Text="{Binding BuiltInCount, Mode=OneWay}" />
+                        <Run Text=" 条。译名优先级：自定义 &gt; 内置词表 &gt; 商店中文名。写入前自动备份，可在备份管理中还原。" />
+                    </TextBlock>
+                </StackPanel>
+            </ui:Card>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,142 @@
+<ui:FluentWindow x:Class="SteamNameHelper.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        xmlns:views="clr-namespace:SteamNameHelper.App.Views"
+        Title="Steam 游戏名汉化工具" Width="1180" Height="760"
+        MinWidth="980" MinHeight="620" WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+    </Window.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <ui:TitleBar Grid.Row="0" Title="Steam 游戏名汉化工具" />
+
+        <!-- 顶部工具栏 -->
+        <WrapPanel Grid.Row="1" Margin="16,10,16,2" VerticalAlignment="Center">
+            <TextBlock Text="Steam 目录：" VerticalAlignment="Center" Margin="0,0,4,8" />
+            <TextBlock Text="{Binding SteamPathDisplay}" VerticalAlignment="Center"
+                       Margin="0,0,10,8" MaxWidth="300" TextTrimming="CharacterEllipsis"
+                       ToolTip="{Binding SteamPathDisplay}"
+                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+            <ui:Button Content="选择目录" Margin="0,0,8,8" Command="{Binding ChooseSteamPathCommand}" />
+            <ui:Button Content="扫描" Margin="0,0,16,8" Appearance="Primary"
+                       Command="{Binding ScanCommand}" />
+            <ui:ToggleSwitch Content="演示模式" Margin="0,0,16,8" VerticalAlignment="Center"
+                             IsChecked="{Binding IsDemoMode}" />
+            <ui:ToggleSwitch Content="中英双语" Margin="0,0,16,8" VerticalAlignment="Center"
+                             IsChecked="{Binding IsBilingual}" />
+            <ui:Button Content="查询商店中文名" Margin="0,0,8,8" Command="{Binding QueryStoreCommand}" />
+            <ui:Button Content="取消查询" Margin="0,0,16,8" Command="{Binding CancelStoreQueryCommand}"
+                       Visibility="{Binding IsQuerying, Converter={StaticResource BoolToVisibility}}" />
+            <ui:Button Content="一键汉化（勾选）" Margin="0,0,8,8" Appearance="Primary"
+                       Command="{Binding ApplySelectedCommand}" />
+            <ui:Button Content="撤销上次应用" Margin="0,0,0,8" Command="{Binding UndoLastApplyCommand}" />
+        </WrapPanel>
+
+        <!-- 商店查询进度 -->
+        <Grid Grid.Row="2" Margin="16,2,16,6"
+              Visibility="{Binding IsQuerying, Converter={StaticResource BoolToVisibility}}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <ProgressBar Grid.Column="0" Height="6" VerticalAlignment="Center"
+                         Minimum="0" Maximum="{Binding StoreProgressMax}"
+                         Value="{Binding StoreProgressValue}" />
+            <TextBlock Grid.Column="1" Text="{Binding StoreProgressText}"
+                       Margin="12,0,0,0" VerticalAlignment="Center" />
+        </Grid>
+
+        <!-- 提示区：演示模式 / 通用信息 / 被覆盖 / 扫描失败 -->
+        <StackPanel Grid.Row="3" Margin="16,2,16,2">
+            <ui:InfoBar Title="演示模式" Margin="0,0,0,8" Severity="Informational"
+                        Message="当前为演示模式，显示示例数据；汉化、还原与商店查询仅模拟，不会写入 Steam 文件。"
+                        IsClosable="False" IsOpen="{Binding IsDemoMode, Mode=OneWay}" />
+            <ui:InfoBar Title="{Binding InfoTitle}" Message="{Binding InfoMessage}"
+                        Severity="{Binding InfoSeverity}" Margin="0,0,0,8"
+                        IsOpen="{Binding IsInfoOpen, Mode=TwoWay}" />
+            <Grid Margin="0,0,0,8"
+                  Visibility="{Binding HasOverwritten, Converter={StaticResource BoolToVisibility}}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <ui:InfoBar Grid.Column="0" Title="汉化名称已被覆盖"
+                            Message="{Binding OverwrittenMessage}" Severity="Warning"
+                            IsClosable="False" IsOpen="True" />
+                <ui:Button Grid.Column="1" Content="选中被覆盖项" Margin="10,0,0,0"
+                           VerticalAlignment="Center" Command="{Binding SelectOverwrittenCommand}" />
+            </Grid>
+            <Grid Margin="0,0,0,8"
+                  Visibility="{Binding HasScanError, Converter={StaticResource BoolToVisibility}}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <ui:InfoBar Grid.Column="0" Title="扫描失败"
+                            Message="{Binding ScanErrorMessage}" Severity="Error"
+                            IsClosable="False" IsOpen="True" />
+                <ui:Button Grid.Column="1" Content="重试扫描" Margin="10,0,0,0"
+                           VerticalAlignment="Center" Command="{Binding ScanCommand}" />
+            </Grid>
+        </StackPanel>
+
+        <!-- 统计概览 -->
+        <UniformGrid Grid.Row="4" Columns="5" Margin="16,4,16,4">
+            <ui:Card Margin="0,0,10,0" Padding="14,10">
+                <StackPanel>
+                    <TextBlock Text="{Binding TotalCount}" FontSize="22" FontWeight="SemiBold" />
+                    <TextBlock Text="游戏总数" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
+            </ui:Card>
+            <ui:Card Margin="0,0,10,0" Padding="14,10">
+                <StackPanel>
+                    <TextBlock Text="{Binding LocalizedCount}" FontSize="22" FontWeight="SemiBold" />
+                    <TextBlock Text="已汉化" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
+            </ui:Card>
+            <ui:Card Margin="0,0,10,0" Padding="14,10">
+                <StackPanel>
+                    <TextBlock Text="{Binding NotLocalizedCount}" FontSize="22" FontWeight="SemiBold" />
+                    <TextBlock Text="未汉化" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
+            </ui:Card>
+            <ui:Card Margin="0,0,10,0" Padding="14,10">
+                <StackPanel>
+                    <TextBlock Text="{Binding NoTranslationCount}" FontSize="22" FontWeight="SemiBold" />
+                    <TextBlock Text="无译名" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
+            </ui:Card>
+            <ui:Card Padding="14,10">
+                <StackPanel>
+                    <TextBlock Text="{Binding OverwrittenCount}" FontSize="22" FontWeight="SemiBold" />
+                    <TextBlock Text="被覆盖" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
+            </ui:Card>
+        </UniformGrid>
+
+        <TabControl Grid.Row="5" Margin="8,4,8,8">
+            <TabItem Header="游戏库">
+                <views:LibraryView />
+            </TabItem>
+            <TabItem Header="备份管理">
+                <views:BackupsView />
+            </TabItem>
+            <TabItem Header="操作日志">
+                <views:LogView />
+            </TabItem>
+            <TabItem Header="设置">
+                <views:SettingsView />
+            </TabItem>
+        </TabControl>
+    </Grid>
+</ui:FluentWindow>

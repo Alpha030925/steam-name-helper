@@ -1,0 +1,205 @@
+namespace SteamNameHelper.Core;
+
+/// <summary>
+/// 扫描 Steam 库：各库 steamapps/appmanifest_*.acf（已安装）+ appinfo（补全与未安装游戏）。
+/// 单个 manifest / appinfo 文件损坏记入 Warnings 并跳过，不中断整体扫描。
+/// 结果按 AppId 去重（已安装优先）、AppId 升序。
+/// </summary>
+public sealed class LibraryScanner
+{
+    public ScanResult Scan(string steamRoot)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(steamRoot);
+        if (!Directory.Exists(steamRoot))
+        {
+            throw new SteamDataException($"Steam 目录不存在：{steamRoot}");
+        }
+
+        var warnings = new List<string>();
+        IReadOnlyList<string> libraryPaths;
+        try
+        {
+            libraryPaths = SteamPaths.GetLibraryPaths(steamRoot);
+        }
+        catch (SteamDataException ex)
+        {
+            warnings.Add($"libraryfolders.vdf 解析失败，仅扫描 Steam 主目录：{ex.Message}");
+            libraryPaths = new[] { steamRoot };
+        }
+
+        var games = new Dictionary<uint, GameEntry>();
+        foreach (string libraryPath in libraryPaths)
+        {
+            ScanLibraryManifests(libraryPath, games, warnings);
+        }
+
+        int appInfoVersion = ScanAppInfo(steamRoot, games, warnings);
+
+        foreach (GameEntry game in games.Values)
+        {
+            game.EnglishName = ResolveEnglishName(game.CurrentName, game.AppId);
+        }
+
+        var sorted = games.Values.OrderBy(game => game.AppId).ToList();
+        return new ScanResult(sorted, libraryPaths, warnings, appInfoVersion);
+    }
+
+    private static void ScanLibraryManifests(
+        string libraryPath, Dictionary<uint, GameEntry> games, List<string> warnings)
+    {
+        string steamApps = Path.Combine(libraryPath, "steamapps");
+        if (!Directory.Exists(steamApps))
+        {
+            return;
+        }
+
+        string[] manifests;
+        try
+        {
+            manifests = Directory.GetFiles(steamApps, "appmanifest_*.acf");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            warnings.Add($"无法列出库 {libraryPath} 的 appmanifest：{ex.Message}");
+            return;
+        }
+
+        Array.Sort(manifests, StringComparer.OrdinalIgnoreCase);
+        foreach (string manifestPath in manifests)
+        {
+            try
+            {
+                string text = File.ReadAllText(manifestPath);
+                uint? appId = TextVdf.GetAppManifestAppId(text) ?? AppIdFromManifestFileName(manifestPath);
+                string? name = TextVdf.GetAppManifestName(text);
+                if (appId is null)
+                {
+                    warnings.Add($"跳过无法确定 appid 的 manifest：{manifestPath}");
+                    continue;
+                }
+
+                if (string.IsNullOrWhiteSpace(name))
+                {
+                    warnings.Add($"跳过缺少 name 的 manifest（appid {appId}）：{manifestPath}");
+                    continue;
+                }
+
+                if (games.ContainsKey(appId.Value))
+                {
+                    warnings.Add($"appid {appId} 在多个库中重复出现，保留首个：{manifestPath}");
+                    continue;
+                }
+
+                games[appId.Value] = new GameEntry
+                {
+                    AppId = appId.Value,
+                    CurrentName = name.Trim(),
+                    Installed = true,
+                    LibraryPath = libraryPath,
+                    ManifestPath = manifestPath,
+                    InAppInfo = false,
+                };
+            }
+            catch (Exception ex) when (ex is SteamDataException or IOException or UnauthorizedAccessException)
+            {
+                warnings.Add($"跳过损坏的 manifest {manifestPath}：{ex.Message}");
+            }
+        }
+    }
+
+    /// <summary>扫 appinfo 并合并；返回 appinfo 版本（无 appinfo 或无法识别时 0）。</summary>
+    private static int ScanAppInfo(string steamRoot, Dictionary<uint, GameEntry> games, List<string> warnings)
+    {
+        var appInfoFiles = new List<string>();
+        string? singleFile = SteamPaths.FindAppInfoFile(steamRoot);
+        if (singleFile is not null)
+        {
+            appInfoFiles.Add(singleFile);
+        }
+        else
+        {
+            appInfoFiles.AddRange(SteamPaths.FindAppInfoShardFiles(steamRoot));
+        }
+
+        int version = 0;
+        foreach (string appInfoPath in appInfoFiles)
+        {
+            IReadOnlyList<AppInfoEntry> entries;
+            try
+            {
+                int fileVersion = AppInfoFile.DetectVersion(appInfoPath);
+                if (version == 0)
+                {
+                    version = fileVersion;
+                }
+
+                entries = AppInfoFile.ReadEntries(appInfoPath);
+            }
+            catch (SteamDataException ex)
+            {
+                warnings.Add($"appinfo 读取失败，已跳过 {appInfoPath}：{ex.Message}");
+                continue;
+            }
+
+            foreach (AppInfoEntry entry in entries)
+            {
+                if (games.TryGetValue(entry.AppId, out GameEntry? existing))
+                {
+                    if (!existing.InAppInfo)
+                    {
+                        existing.InAppInfo = true;
+                        existing.AppInfoPath = appInfoPath;
+                        existing.AppType = entry.Type;
+                    }
+
+                    continue;
+                }
+
+                // 未安装条目仅当 type 为 game 时作为未安装游戏加入。
+                if (!string.Equals(entry.Type, "game", StringComparison.OrdinalIgnoreCase)
+                    || string.IsNullOrWhiteSpace(entry.Name))
+                {
+                    continue;
+                }
+
+                games[entry.AppId] = new GameEntry
+                {
+                    AppId = entry.AppId,
+                    CurrentName = entry.Name.Trim(),
+                    Installed = false,
+                    LibraryPath = null,
+                    ManifestPath = null,
+                    AppInfoPath = appInfoPath,
+                    InAppInfo = true,
+                    AppType = entry.Type,
+                };
+            }
+        }
+
+        return version;
+    }
+
+    private static string? ResolveEnglishName(string currentName, uint appId)
+    {
+        if (BuiltInNames.TryGet(appId, out BuiltInName builtIn))
+        {
+            return builtIn.English;
+        }
+
+        return NameResolver.ContainsCjk(currentName) ? null : currentName;
+    }
+
+    private static uint? AppIdFromManifestFileName(string manifestPath)
+    {
+        string fileName = Path.GetFileNameWithoutExtension(manifestPath);
+        const string prefix = "appmanifest_";
+        if (fileName.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)
+            && uint.TryParse(fileName[prefix.Length..], out uint appId)
+            && appId > 0)
+        {
+            return appId;
+        }
+
+        return null;
+    }
+}

@@ -1,0 +1,57 @@
+<UserControl x:Class="SteamNameHelper.App.Views.BackupsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:converters="clr-namespace:SteamNameHelper.App.Converters">
+    <UserControl.Resources>
+        <converters:InverseBooleanToVisibilityConverter x:Key="InverseBoolToVisibility" />
+    </UserControl.Resources>
+    <Grid Margin="16,12,16,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <WrapPanel Grid.Row="0" VerticalAlignment="Center">
+            <ui:Button Content="刷新" Margin="0,0,8,8" Command="{Binding RefreshBackupsCommand}" />
+            <TextBlock Text="每次写入汉化或撤销前会自动备份目标文件，可在此还原或删除。"
+                       VerticalAlignment="Center" Margin="8,0,0,8"
+                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+        </WrapPanel>
+        <Grid Grid.Row="1">
+            <DataGrid ItemsSource="{Binding Backups}" SelectedItem="{Binding SelectedBackup}"
+                      AutoGenerateColumns="False" IsReadOnly="True"
+                      CanUserAddRows="False" CanUserDeleteRows="False"
+                      HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                      SelectionMode="Single" RowHeight="38">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="时间" Binding="{Binding CreatedText}" Width="170" />
+                    <DataGridTextColumn Header="描述" Binding="{Binding Description}" Width="*" />
+                    <DataGridTextColumn Header="文件数" Binding="{Binding FileCount}" Width="80" />
+                    <DataGridTextColumn Header="大小" Binding="{Binding SizeText}" Width="100" />
+                    <DataGridTemplateColumn Header="操作" Width="170">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <ui:Button Content="还原" Padding="12,2" Margin="0,0,8,0"
+                                        Command="{Binding DataContext.RestoreBackupCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                        CommandParameter="{Binding}" />
+                                    <ui:Button Content="删除" Padding="12,2"
+                                        Command="{Binding DataContext.DeleteBackupCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                        CommandParameter="{Binding}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="440"
+                        Visibility="{Binding HasBackups, Converter={StaticResource InverseBoolToVisibility}}">
+                <TextBlock Text="暂无备份" FontSize="18" FontWeight="SemiBold"
+                           HorizontalAlignment="Center" />
+                <TextBlock Text="执行汉化或撤销时将自动创建备份，并显示在此处。"
+                           Margin="0,10,0,0" TextWrapping="Wrap" TextAlignment="Center" LineHeight="22"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</UserControl>
