@@ -46,3 +46,9 @@ internal sealed class TempDir : IDisposable
         }
     }
 }
+
+/// <summary>VDF 文本转义：真实 Steam 文件中 Windows 路径以双反斜杠书写，测试插值路径时必须同样转义。</summary>
+internal static class VdfText
+{
+    public static string Escape(string value) => value.Replace("\\", "\\\\").Replace("\"", "\\\"");
+}

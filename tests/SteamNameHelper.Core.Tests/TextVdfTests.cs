@@ -129,10 +129,10 @@ public class SteamPathsTests
         temp.WriteFile("steamapps/libraryfolders.vdf", $$"""
             "libraryfolders"
             {
-                "0" { "path" "{{temp.Path}}" "label" "" }
-                "1" { "path" "{{secondLibrary}}" }
+                "0" { "path" "{{VdfText.Escape(temp.Path)}}" "label" "" }
+                "1" { "path" "{{VdfText.Escape(secondLibrary)}}" }
                 "2" { "path" "D:/SteamLibrary" }
-                "3" { "path" "{{secondLibrary}}" }
+                "3" { "path" "{{VdfText.Escape(secondLibrary)}}" }
             }
             """);
 

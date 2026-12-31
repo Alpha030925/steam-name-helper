@@ -144,8 +144,8 @@ public class LibraryScannerTests
         temp.WriteFile("steam/steamapps/libraryfolders.vdf", $$"""
             "libraryfolders"
             {
-                "0" { "path" "{{temp.Combine("steam")}}" }
-                "1" { "path" "{{secondLibrary}}" }
+                "0" { "path" "{{VdfText.Escape(temp.Combine("steam"))}}" }
+                "1" { "path" "{{VdfText.Escape(secondLibrary)}}" }
             }
             """);
         temp.WriteFile("steam/steamapps/appmanifest_730.acf", ManifestText(730, "Counter-Strike 2"));
