@@ -46,9 +46,19 @@
 - 未汉化清单可导出为 CSV 或 JSON（导出时在保存对话框中选择格式）。
 - 应用内检查更新：启动时自动检查 GitHub Releases 最新版（可在设置页关闭，也可手动检查），有新版时提示并提供下载页入口。仅请求版本信息，不上传任何数据；关闭后完全离线。
 
-## 使用方法
+## 界面
 
-界面分为游戏库、备份管理、操作日志、设置四个页签；未检测到 Steam 时，游戏库页会提示手动选择 Steam 安装目录。
+界面分为游戏库、备份管理、操作日志、设置四个页签；未检测到 Steam 时，游戏库页会提示手动选择 Steam 安装目录。以下为真实使用截图：
+
+<p align="center"><img src="assets/app-screenshot.jpg" alt="SteamNameHelper 游戏库页：749 款游戏全部汉化" width="820" /></p>
+
+<p align="center"><em>游戏库页：扫描后逐项预览当前名称与拟显示名称，底部汇总汉化状态</em></p>
+
+<p align="center"><img src="assets/steam-library.jpg" alt="汉化后的 Steam 游戏库列表，游戏名均为中文" width="420" /></p>
+
+<p align="center"><em>汉化后重启 Steam，游戏库列表即为纯中文名</em></p>
+
+## 使用方法
 
 1. 按上方「下载」区的直达链接下载任一版本 exe（推荐免安装版），无需解压。首次运行若被 SmartScreen 拦截，点「更多信息」→「仍要运行」。
 2. 把 exe 放到任意目录后双击运行（可单独移动或创建快捷方式）。
