@@ -28,6 +28,13 @@ public class NameCleanerTests
     [InlineData("救命！怎么又塌了!", "救命！怎么又塌了")]
     // 日文假名去除
     [InlineData("东方谜縁塔 ~ Forsaken Labyrinth.", "东方谜縁塔")]
+    // v1.4.1 洗残审计回归：千分位、维度、汉字间残留空格、重复数字头、日文汉字变体
+    [InlineData("战锤40,000：战区", "战锤40000：战区")]
+    [InlineData("3D找茬", "三维找茬")]
+    [InlineData("真・三国无双７ with 猛将传", "真三国无双7 猛将传")]
+    [InlineData("SiNKR 2 / 冰钩 2", "冰钩 2")]
+    [InlineData("竜とアリス", "龙")]
+    [InlineData("刀塔 2", "刀塔 2")]
     // 纯英文清洗后无汉字
     [InlineData("DAVE THE DIVER", "")]
     public void CleanChineseCases(string input, string expected)

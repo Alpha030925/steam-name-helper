@@ -21,8 +21,9 @@
             <ui:TitleBar Title="" />
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center"
                         Margin="12,0,0,0" IsHitTestVisible="False">
-                <Image x:Name="LogoImage" Width="20" Height="20"
-                       VerticalAlignment="Center" />
+                <!-- logo 图自带透明内边距（内容 86%），圆角不贴边、显示时不被裁切 -->
+                <Image x:Name="LogoImage" Width="22" Height="22"
+                       VerticalAlignment="Center" Stretch="Uniform" />
                 <TextBlock Text="SteamNameHelper" Margin="8,0,0,0"
                            VerticalAlignment="Center" FontSize="13" FontWeight="SemiBold"
                            Foreground="{DynamicResource TextFillColorPrimaryBrush}" />

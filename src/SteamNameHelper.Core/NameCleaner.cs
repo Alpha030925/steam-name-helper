@@ -25,6 +25,37 @@ public static partial class NameCleaner
     [GeneratedRegex(@"\s+")]
     private static partial Regex SpacesRegex();
 
+    [GeneratedRegex(@"(?<=\d),(?=\d{3}(?!\d))")]
+    private static partial Regex ThousandsCommaRegex();
+
+    [GeneratedRegex(@"(?<![A-Za-z0-9])3D(?![A-Za-z0-9])", RegexOptions.IgnoreCase)]
+    private static partial Regex ThreeDRegex();
+
+    [GeneratedRegex(@"(?<![A-Za-z0-9])2D(?![A-Za-z0-9])", RegexOptions.IgnoreCase)]
+    private static partial Regex TwoDRegex();
+
+    [GeneratedRegex(@"(?<=[\u4e00-\u9fff]) (?=[\u4e00-\u9fff])")]
+    private static partial Regex CjkSpaceRegex();
+
+    [GeneratedRegex(@"^(\d+) (?=.*(?<!\d)\1(?!\d))")]
+    private static partial Regex DuplicateDigitHeadRegex();
+
+    // 日文汉字变体转简体（与 refresh_names.py 的 _JAPANESE_KANJI 保持一致）。
+    private static readonly Dictionary<char, char> JapaneseKanji = new()
+    {
+        ['竜'] = '龙', ['満'] = '满', ['伝'] = '传', ['弾'] = '弹', ['囲'] = '围',
+        ['変'] = '变', ['黒'] = '黑', ['姫'] = '姬', ['剣'] = '剑', ['霊'] = '灵',
+        ['辺'] = '边', ['続'] = '续', ['酔'] = '醉', ['標'] = '标', ['鍛'] = '锻',
+        ['礎'] = '础', ['楯'] = '盾', ['枠'] = '框', ['組'] = '组', ['営'] = '营',
+        ['絵'] = '绘', ['気'] = '气', ['発'] = '发', ['県'] = '县', ['桜'] = '樱',
+        ['沢'] = '泽', ['広'] = '广', ['応'] = '应', ['対'] = '对', ['戦'] = '战',
+        ['単'] = '单', ['売'] = '卖', ['読'] = '读', ['書'] = '书', ['帰'] = '归',
+        ['実'] = '实', ['碁'] = '棋', ['謎'] = '谜', ['雛'] = '雏', ['蟲'] = '虫',
+        ['島'] = '岛', ['円'] = '圆', ['駅'] = '驿', ['関'] = '关', ['開'] = '开',
+        ['閉'] = '闭', ['間'] = '间', ['聞'] = '闻', ['声'] = '声', ['楽'] = '乐',
+        ['薬'] = '药', ['医'] = '医', ['圧'] = '压', ['塩'] = '盐',
+    };
+
     [GeneratedRegex(@"\s*：\s*")]
     private static partial Regex ColonRegex();
 
@@ -39,13 +70,19 @@ public static partial class NameCleaner
         var normalized = new StringBuilder(name.Length);
         foreach (char ch in name)
         {
-            normalized.Append(ch is >= '\uff01' and <= '\uff5e' ? (char)(ch - 0xFEE0) : ch);
+            char half = ch is >= '\uff01' and <= '\uff5e' ? (char)(ch - 0xFEE0) : ch;
+            normalized.Append(JapaneseKanji.GetValueOrDefault(half, half));
         }
 
         string result = normalized.ToString()
             .Replace(":", "：")
             .Replace("!", "！")
             .Replace("?", "？");
+        // 千分位逗号不是分隔符（战锤40,000），先去掉避免洗成「40 000」；
+        // 3D/2D 是维度不是系列号，转中文避免洗成数字头（3D找茬→三维找茬）。
+        result = ThousandsCommaRegex().Replace(result, "");
+        result = ThreeDRegex().Replace(result, "三维");
+        result = TwoDRegex().Replace(result, "二维");
         result = RomanRegex().Replace(result, match => Roman[match.Value].ToString());
 
         var kept = new StringBuilder(result.Length);
@@ -58,6 +95,10 @@ public static partial class NameCleaner
         }
 
         result = SpacesRegex().Replace(kept.ToString(), " ");
+        // 汉字间空格多为假名/符号被删后的残留（真 三国无双→真三国无双）；
+        // 英文主名带走后剩下的重复数字头去掉（SiNKR 2 / 冰钩 2→冰钩 2）。
+        result = CjkSpaceRegex().Replace(result, "");
+        result = DuplicateDigitHeadRegex().Replace(result, "");
         result = ColonRegex().Replace(result, "：");
         result = MultiColonRegex().Replace(result, "：");
         return result.Trim(' ', '：', '！', '？', '、', '，', '。');
