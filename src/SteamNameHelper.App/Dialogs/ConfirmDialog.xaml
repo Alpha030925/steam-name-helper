@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
         Title="确认" Width="520" SizeToContent="Height"
-        MinWidth="420" ResizeMode="NoResize" WindowStartupLocation="CenterOwner">
+        MinWidth="420" ResizeMode="NoResize" FontFamily="Microsoft YaHei" WindowStartupLocation="CenterOwner">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />

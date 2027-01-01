@@ -8,9 +8,13 @@
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
 
-            <StackPanel Grid.Column="0" Margin="0,0,10,0">
-                <ui:Card Padding="20" Margin="0,0,0,20">
+            <!-- 四卡片 2x2 栅格：同行等高、同列等宽，内容多少不同也整齐 -->
+                <ui:Card Grid.Row="0" Grid.Column="0" Padding="20" Margin="0,0,10,20">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
                             <Border Width="40" Height="40" CornerRadius="10" Margin="0,0,12,0"
@@ -27,7 +31,7 @@
                             </StackPanel>
                         </StackPanel>
                         <TextBlock Text="当前路径" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                        <Border CornerRadius="8" Padding="12,9" Margin="0,6,0,14"
+                        <Border CornerRadius="10" Padding="12,9" Margin="0,6,0,14"
                                 Background="{StaticResource HoverSoftBrush}">
                             <TextBlock Text="{Binding SteamPathDisplay}" TextWrapping="Wrap" />
                         </Border>
@@ -58,7 +62,7 @@
                     </StackPanel>
                 </ui:Card>
 
-                <ui:Card Padding="20">
+                <ui:Card Grid.Row="1" Grid.Column="0" Padding="20" Margin="0,0,10,0">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
                             <Border Width="40" Height="40" CornerRadius="10" Margin="0,0,12,0"
@@ -129,15 +133,13 @@
                                          IsChecked="{Binding AutoRepairOnLogon}" />
                     </StackPanel>
                 </ui:Card>
-            </StackPanel>
 
-            <StackPanel Grid.Column="1" Margin="10,0,0,0">
-                <ui:Card Padding="20" Margin="0,0,0,20">
+                <ui:Card Grid.Row="0" Grid.Column="1" Padding="20" Margin="10,0,0,20">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
                             <Border Width="40" Height="40" CornerRadius="10" Margin="0,0,12,0"
                                     Background="{StaticResource AccentSoftBrush}">
-                                <ui:SymbolIcon Symbol="HardDrive24" FontSize="20"
+                                <ui:SymbolIcon Symbol="Database24" FontSize="20"
                                                HorizontalAlignment="Center" VerticalAlignment="Center"
                                                Foreground="{StaticResource AccentBrush}" />
                             </Border>
@@ -172,7 +174,7 @@
                     </StackPanel>
                 </ui:Card>
 
-                <ui:Card Padding="20">
+                <ui:Card Grid.Row="1" Grid.Column="1" Padding="20" Margin="10,0,0,0">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
                             <Border Width="40" Height="40" CornerRadius="10" Margin="0,0,12,0"
@@ -191,7 +193,7 @@
                                SnapsToDevicePixels="True" />
                         <TextBlock Text="SteamNameHelper" FontSize="17" FontWeight="SemiBold"
                                    HorizontalAlignment="Center" Margin="0,12,0,0" />
-                        <Border CornerRadius="9" Padding="10,3" Margin="0,8,0,0"
+                        <Border CornerRadius="10" Padding="10,3" Margin="0,8,0,0"
                                 HorizontalAlignment="Center"
                                 Background="{StaticResource HoverSoftBrush}">
                             <TextBlock FontSize="12.5"
@@ -215,7 +217,6 @@
                                    Command="{Binding OpenUpdateDownloadPageCommand}" />
                     </StackPanel>
                 </ui:Card>
-            </StackPanel>
         </Grid>
     </ScrollViewer>
 </UserControl>

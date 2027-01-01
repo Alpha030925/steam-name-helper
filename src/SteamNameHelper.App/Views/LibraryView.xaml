@@ -124,6 +124,7 @@
                                     <Setter Property="ToolTip" Value="{Binding CurrentName}" />
                                     <Setter Property="VerticalAlignment" Value="Center" />
                                     <Setter Property="FontSize" Value="14" />
+                                    <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
                                 </Style>
                             </DataGridTextColumn.ElementStyle>
                         </DataGridTextColumn>
@@ -134,6 +135,7 @@
                                     <Setter Property="ToolTip" Value="{Binding DisplayNameText}" />
                                     <Setter Property="VerticalAlignment" Value="Center" />
                                     <Setter Property="FontSize" Value="14" />
+                                    <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
                                 </Style>
                             </DataGridTextColumn.ElementStyle>
                         </DataGridTextColumn>
@@ -148,7 +150,7 @@
                         <DataGridTemplateColumn Header="状态" Width="96" MinWidth="96" IsReadOnly="True">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
-                                    <Border CornerRadius="11" Padding="9,3" HorizontalAlignment="Left"
+                                    <Border CornerRadius="10" Padding="9,3" HorizontalAlignment="Left"
                                             VerticalAlignment="Center"
                                             Background="{Binding StatusPillBrush}">
                                         <StackPanel Orientation="Horizontal">
@@ -221,7 +223,11 @@
                     <Border CornerRadius="10" Margin="0,0,0,16" Height="124"
                             Background="{DynamicResource CardBackgroundFillColorSecondaryBrush}"
                             Visibility="{Binding ShowCoverArt, Converter={StaticResource BoolToVisibility}}">
+                        <!-- 封面图四角按统一圆角 10 裁剪（Rect 与卡片内宽 248/高 124 同步） -->
                         <Grid>
+                            <Grid.Clip>
+                                <RectangleGeometry Rect="0,0,248,124" RadiusX="10" RadiusY="10" />
+                            </Grid.Clip>
                             <ui:SymbolIcon Symbol="Image24" FontSize="30"
                                            HorizontalAlignment="Center" VerticalAlignment="Center"
                                            Foreground="{DynamicResource TextFillColorSecondaryBrush}" />

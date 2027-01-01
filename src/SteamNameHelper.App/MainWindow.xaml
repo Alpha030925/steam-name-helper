@@ -4,7 +4,7 @@
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
         xmlns:views="clr-namespace:SteamNameHelper.App.Views"
         Title="SteamNameHelper" Width="1180" Height="760"
-        MinWidth="980" MinHeight="620" WindowStartupLocation="CenterScreen">
+        MinWidth="980" MinHeight="620" FontFamily="Microsoft YaHei" WindowStartupLocation="CenterScreen">
 
     <Grid>
         <Grid.RowDefinitions>

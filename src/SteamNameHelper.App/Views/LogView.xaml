@@ -46,7 +46,7 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0" Text="{Binding TimeText}"
-                                   FontFamily="Consolas, Microsoft YaHei UI" FontSize="12.5"
+                                   FontFamily="Microsoft YaHei" FontSize="12.5"
                                    VerticalAlignment="Center"
                                    Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                         <Ellipse Grid.Column="1" Width="8" Height="8" Margin="2,0,12,0"

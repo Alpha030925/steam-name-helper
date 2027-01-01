@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
         Title="编辑自定义译名" Width="480" SizeToContent="Height"
-        MinWidth="440" ResizeMode="NoResize" WindowStartupLocation="CenterOwner">
+        MinWidth="440" ResizeMode="NoResize" FontFamily="Microsoft YaHei" WindowStartupLocation="CenterOwner">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />

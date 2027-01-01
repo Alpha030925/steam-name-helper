@@ -24,6 +24,37 @@
             <SolidColorBrush x:Key="AccentSoftBrush" Color="#2E2563EB" />
             <SolidColorBrush x:Key="HoverSoftBrush" Color="#142563EB" />
 
+            <!-- 全局字体统一微软雅黑；正文前景色随主题切换（深色浅字），
+                 避免 TextBlock 默认黑色在深色背景不可读。局部 Foreground
+                 （状态胶囊、次要灰字等）优先级更高，不受影响。 -->
+            <Style TargetType="TextBlock">
+                <Setter Property="FontFamily" Value="Microsoft YaHei" />
+                <Setter Property="Foreground"
+                        Value="{DynamicResource TextFillColorPrimaryBrush}" />
+            </Style>
+            <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                <Setter Property="FontFamily" Value="Microsoft YaHei" />
+                <Setter Property="CornerRadius" Value="10" />
+            </Style>
+            <Style TargetType="ui:TextBox" BasedOn="{StaticResource {x:Type ui:TextBox}}">
+                <Setter Property="FontFamily" Value="Microsoft YaHei" />
+            </Style>
+            <Style TargetType="ui:ToggleSwitch" BasedOn="{StaticResource {x:Type ui:ToggleSwitch}}">
+                <Setter Property="FontFamily" Value="Microsoft YaHei" />
+            </Style>
+            <Style TargetType="ui:NumberBox" BasedOn="{StaticResource {x:Type ui:NumberBox}}">
+                <Setter Property="FontFamily" Value="Microsoft YaHei" />
+            </Style>
+            <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
+                <Setter Property="FontFamily" Value="Microsoft YaHei" />
+            </Style>
+            <Style TargetType="RadioButton" BasedOn="{StaticResource {x:Type RadioButton}}">
+                <Setter Property="FontFamily" Value="Microsoft YaHei" />
+            </Style>
+            <Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
+                <Setter Property="FontFamily" Value="Microsoft YaHei" />
+            </Style>
+
             <!-- 顶部标签：选中加粗 + 蓝色下划线，未选中灰色退后 -->
             <Style TargetType="TabControl" BasedOn="{StaticResource {x:Type TabControl}}">
                 <Setter Property="Background" Value="Transparent" />
@@ -31,6 +62,7 @@
                 <Setter Property="Padding" Value="0" />
             </Style>
             <Style TargetType="TabItem" BasedOn="{StaticResource {x:Type TabItem}}">
+                <Setter Property="FontFamily" Value="Microsoft YaHei" />
                 <Setter Property="FontSize" Value="14" />
                 <Setter Property="Padding" Value="14,9" />
                 <Setter Property="Margin" Value="0,0,4,0" />
@@ -68,6 +100,9 @@
 
             <!-- 表格：无边框、弱表头、圆角行、选中浅蓝底（无黑框） -->
             <Style TargetType="DataGrid" BasedOn="{StaticResource {x:Type DataGrid}}">
+                <Setter Property="FontFamily" Value="Microsoft YaHei" />
+                <Setter Property="Foreground"
+                        Value="{DynamicResource TextFillColorPrimaryBrush}" />
                 <Setter Property="Background" Value="Transparent" />
                 <Setter Property="BorderThickness" Value="0" />
                 <Setter Property="GridLinesVisibility" Value="None" />
@@ -77,6 +112,7 @@
             </Style>
             <Style TargetType="DataGridColumnHeader"
                    BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
+                <Setter Property="FontFamily" Value="Microsoft YaHei" />
                 <Setter Property="Background" Value="Transparent" />
                 <Setter Property="BorderThickness" Value="0,0,0,1" />
                 <Setter Property="BorderBrush"
@@ -89,6 +125,9 @@
                 <Setter Property="HorizontalContentAlignment" Value="Left" />
             </Style>
             <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}">
+                <Setter Property="FontFamily" Value="Microsoft YaHei" />
+                <Setter Property="Foreground"
+                        Value="{DynamicResource TextFillColorPrimaryBrush}" />
                 <Setter Property="Padding" Value="8,0" />
                 <Setter Property="VerticalContentAlignment" Value="Center" />
                 <Setter Property="Background" Value="Transparent" />
@@ -108,7 +147,7 @@
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="DataGridRow">
-                            <Border x:Name="RowBorder" CornerRadius="8" Margin="0,1"
+                            <Border x:Name="RowBorder" CornerRadius="10" Margin="0,1"
                                     Background="{TemplateBinding Background}"
                                     SnapsToDevicePixels="True">
                                 <SelectiveScrollingGrid>
@@ -149,6 +188,7 @@
                 <Setter Property="FocusVisualStyle" Value="{x:Null}" />
             </Style>
             <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                <Setter Property="FontFamily" Value="Microsoft YaHei" />
                 <Setter Property="Padding" Value="0" />
                 <Setter Property="Margin" Value="0,0,0,8" />
                 <Setter Property="Background" Value="Transparent" />
