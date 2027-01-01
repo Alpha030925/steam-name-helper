@@ -5,9 +5,7 @@
         xmlns:views="clr-namespace:SteamNameHelper.App.Views"
         Title="SteamNameHelper" Width="1180" Height="760"
         MinWidth="980" MinHeight="620" WindowStartupLocation="CenterScreen">
-    <Window.Resources>
-        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
-    </Window.Resources>
+
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />

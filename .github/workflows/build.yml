@@ -24,6 +24,9 @@ jobs:
         with:
           dotnet-version: "10.0.x"
 
+      - name: Check XAML static resources
+        run: python tools/check_xaml_resources.py
+
       - name: Test core library
         run: dotnet test tests/SteamNameHelper.Core.Tests -c Release
 
