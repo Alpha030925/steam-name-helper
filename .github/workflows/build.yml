@@ -27,23 +27,35 @@ jobs:
       - name: Test core library
         run: dotnet test tests/SteamNameHelper.Core.Tests -c Release
 
+      # 双包：框架依赖版（小包，需预装 .NET 10 Desktop Runtime）与
+      # 自包含版（内含运行时，免安装、下载即用）。均为单文件 exe。
       - name: Publish app (framework-dependent single file, win-x64)
         run: dotnet publish src/SteamNameHelper.App -c Release -r win-x64 --self-contained false -o publish
 
-      - name: Verify single-file publish output
+      - name: Publish app (self-contained single file, win-x64)
+        run: |
+          dotnet publish src/SteamNameHelper.App -c Release -r win-x64 --self-contained true -o publish-self-contained
+          Move-Item publish-self-contained/SteamNameHelper.exe publish/SteamNameHelper-self-contained.exe
+
+      - name: Verify dual single-file publish output
         shell: pwsh
         run: |
           $files = Get-ChildItem publish -File
           $files | ForEach-Object { "{0}  {1:N2} MB" -f $_.Name, ($_.Length / 1MB) }
-          if ($files.Count -ne 1 -or $files[0].Name -ne "SteamNameHelper.exe") {
-            throw "Publish output must be a single SteamNameHelper.exe"
+          $names = $files.Name | Sort-Object
+          if ($files.Count -ne 2 -or
+              $names[0] -ne "SteamNameHelper-self-contained.exe" -or
+              $names[1] -ne "SteamNameHelper.exe") {
+            throw "Publish output must be SteamNameHelper.exe + SteamNameHelper-self-contained.exe"
           }
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: SteamNameHelper-win-x64-framework-dependent
-          path: publish/SteamNameHelper.exe
+          name: SteamNameHelper-win-x64
+          path: |
+            publish/SteamNameHelper.exe
+            publish/SteamNameHelper-self-contained.exe
 
       - name: Create or update GitHub Release on tag
         if: startsWith(github.ref, 'refs/tags/v')
@@ -54,7 +66,7 @@ jobs:
           $tag = $env:GITHUB_REF_NAME
           gh release view $tag --repo $env:GITHUB_REPOSITORY 2>$null
           if ($LASTEXITCODE -eq 0) {
-            gh release upload $tag publish/SteamNameHelper.exe --clobber --repo $env:GITHUB_REPOSITORY
+            gh release upload $tag publish/SteamNameHelper.exe publish/SteamNameHelper-self-contained.exe --clobber --repo $env:GITHUB_REPOSITORY
           } else {
-            gh release create $tag publish/SteamNameHelper.exe --generate-notes --repo $env:GITHUB_REPOSITORY
+            gh release create $tag publish/SteamNameHelper.exe publish/SteamNameHelper-self-contained.exe --generate-notes --repo $env:GITHUB_REPOSITORY
           }

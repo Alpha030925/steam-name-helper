@@ -46,7 +46,7 @@ jobs:
         id: diff
         run: |
           # 用 status --porcelain 兼顾未跟踪文件（清单文件首次生成时）。
-          if [ -z "$(git status --porcelain -- src/SteamNameHelper.Core/Data/names.json tools/refresh-names/state.json)" ]; then
+          if [ -z "$(git status --porcelain -- src/SteamNameHelper.Core/Data/names.json src/SteamNameHelper.Core/Data/names.json.gz tools/refresh-names/state.json)" ]; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
@@ -101,6 +101,7 @@ jobs:
           git add tools/refresh-names/untranslated-new.json
           if [ "$TABLE_CHANGED" = "true" ]; then
             git add src/SteamNameHelper.Core/Data/names.json \
+                    src/SteamNameHelper.Core/Data/names.json.gz \
                     tools/refresh-names/state.json \
                     src/SteamNameHelper.App/SteamNameHelper.App.csproj \
                     README.md
@@ -134,15 +135,25 @@ jobs:
       - name: Test core library
         run: dotnet test tests/SteamNameHelper.Core.Tests -c Release
 
+      # 双包与 build.yml 一致：框架依赖版 + 自包含免安装版，均为单文件。
       - name: Publish app (framework-dependent single file, win-x64)
         run: dotnet publish src/SteamNameHelper.App -c Release -r win-x64 --self-contained false -o publish
 
-      - name: Verify single-file publish output
+      - name: Publish app (self-contained single file, win-x64)
+        run: |
+          dotnet publish src/SteamNameHelper.App -c Release -r win-x64 --self-contained true -o publish-self-contained
+          Move-Item publish-self-contained/SteamNameHelper.exe publish/SteamNameHelper-self-contained.exe
+
+      - name: Verify dual single-file publish output
         shell: pwsh
         run: |
           $files = Get-ChildItem publish -File
-          if ($files.Count -ne 1 -or $files[0].Name -ne "SteamNameHelper.exe") {
-            throw "Publish output must be a single SteamNameHelper.exe"
+          $files | ForEach-Object { "{0}  {1:N2} MB" -f $_.Name, ($_.Length / 1MB) }
+          $names = $files.Name | Sort-Object
+          if ($files.Count -ne 2 -or
+              $names[0] -ne "SteamNameHelper-self-contained.exe" -or
+              $names[1] -ne "SteamNameHelper.exe") {
+            throw "Publish output must be SteamNameHelper.exe + SteamNameHelper-self-contained.exe"
           }
 
       - name: Create Release and delete old releases (keep latest only)
@@ -152,7 +163,7 @@ jobs:
           VERSION: ${{ needs.refresh.outputs.version }}
         run: |
           $tag = "v$env:VERSION"
-          gh release create $tag publish/SteamNameHelper.exe --generate-notes --repo $env:GITHUB_REPOSITORY
+          gh release create $tag publish/SteamNameHelper.exe publish/SteamNameHelper-self-contained.exe --generate-notes --repo $env:GITHUB_REPOSITORY
           if ($LASTEXITCODE -ne 0) { throw "gh release create failed" }
           $old = gh release list --repo $env:GITHUB_REPOSITORY --limit 100 --json tagName |
             ConvertFrom-Json | Where-Object { $_.tagName -ne $tag }

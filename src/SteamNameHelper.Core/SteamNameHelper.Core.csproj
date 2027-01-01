@@ -8,6 +8,11 @@
       <DebugType Condition="'$(Configuration)'=='Release'">none</DebugType>
   </PropertyGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Data\names.json" LogicalName="SteamNameHelper.Core.Data.names.json" />
+    <!-- 源词表 Data/names.json 保留在仓库中可读可审计；嵌入程序集的是
+         gzip 压缩版 names.json.gz（约 17 MB → 5 MB），运行时解压加载。
+         两文件由 tools/refresh-names/refresh_names.py 同步生成，
+         单元测试校验解压内容与源文件逐字节一致，防手工改表后忘记同步。 -->
+    <EmbeddedResource Include="Data\names.json.gz" LogicalName="SteamNameHelper.Core.Data.names.json.gz" />
+    <InternalsVisibleTo Include="SteamNameHelper.Core.Tests" />
   </ItemGroup>
 </Project>

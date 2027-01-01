@@ -1,16 +1,19 @@
+using System.IO.Compression;
 using System.Reflection;
 using System.Text.Json;
 
 namespace SteamNameHelper.Core;
 
 /// <summary>
-/// 内置中文名词表，从嵌入资源 Data/names.json 加载（JSON 数组 [{appId, english, chinese}]）。
-/// 首次访问时惰性加载并缓存；加载失败抛 <see cref="SteamDataException"/> 并说明原因。
+/// 内置中文名词表。源文件 Data/names.json（JSON 数组 [{appId, english, chinese}]）
+/// 保留在仓库中，gzip 压缩版 names.json.gz 嵌入程序集，运行时解压加载，
+/// 词表体积约 17 MB → 5 MB。首次访问时惰性加载并缓存；
+/// 加载/解压失败抛 <see cref="SteamDataException"/> 并说明原因。
 /// 重复 appId 以首条为准。
 /// </summary>
 public static class BuiltInNames
 {
-    private const string ResourceName = "SteamNameHelper.Core.Data.names.json";
+    internal const string ResourceName = "SteamNameHelper.Core.Data.names.json.gz";
 
     private sealed class Table
     {
@@ -47,10 +50,12 @@ public static class BuiltInNames
                 $"内置词表嵌入资源缺失（{ResourceName}），程序集构建不完整。");
         }
 
+        byte[] jsonBytes = DecompressTable(stream);
+
         JsonDocument document;
         try
         {
-            document = JsonDocument.Parse(stream);
+            document = JsonDocument.Parse(jsonBytes);
         }
         catch (JsonException ex)
         {
@@ -76,6 +81,26 @@ public static class BuiltInNames
 
             var all = byAppId.Values.OrderBy(entry => entry.AppId).ToList();
             return new Table { All = all, ByAppId = byAppId };
+        }
+    }
+
+    /// <summary>
+    /// 解压 gzip 压缩的词表。数据损坏时抛 <see cref="SteamDataException"/>，
+    /// 不静默返回空表，避免「词表为空但程序照常运行」的隐性故障。
+    /// </summary>
+    internal static byte[] DecompressTable(Stream compressed)
+    {
+        try
+        {
+            using var gzip = new GZipStream(compressed, CompressionMode.Decompress);
+            using var output = new MemoryStream();
+            gzip.CopyTo(output);
+            return output.ToArray();
+        }
+        catch (InvalidDataException ex)
+        {
+            throw new SteamDataException(
+                $"内置词表解压失败（嵌入资源损坏）：{ex.Message}", ex);
         }
     }
 

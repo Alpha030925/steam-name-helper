@@ -34,6 +34,7 @@
 import argparse
 import concurrent.futures
 import datetime
+import gzip
 import html
 import http.client
 import json
@@ -49,6 +50,17 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 DEFAULT_OUT = REPO / "src/SteamNameHelper.Core/Data/names.json"
+
+def write_names_table(out: Path, text: str) -> None:
+    """写出词表源文件 names.json，并同步生成 gzip 压缩版 names.json.gz。
+
+    程序嵌入的是压缩版（约 17 MB → 5 MB），源文件保留可读可审计；
+    gzip 头 mtime 固定为 0，保证同内容生成同字节、无无谓 diff。
+    """
+    out.write_text(text, encoding="utf-8")
+    gz_path = out.with_suffix(out.suffix + ".gz")
+    gz_path.write_bytes(gzip.compress(text.encode("utf-8"), compresslevel=9, mtime=0))
+
 USER_AGENT = "Mozilla/5.0 (SteamNameHelper name-table refresh; offline tool)"
 CJK = re.compile(r"[\u4e00-\u9fff]")
 HTML_ENTITY = re.compile(r"&(#\d+|#x[0-9a-fA-F]+|[a-zA-Z]+);")
@@ -793,7 +805,7 @@ def run_incremental(args) -> int:
         comma = "," if i < len(entries) - 1 else ""
         lines.append("  " + json.dumps(entry, ensure_ascii=False) + comma)
     lines.append("]")
-    args.out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    write_names_table(args.out, "\n".join(lines) + "\n")
 
     state["simplifiedStoreEntries"] += len(added_zh) + len(recent_zh)
     state["traditionalConvertedEntries"] += len(added_tw) + len(recent_tw)
@@ -1044,7 +1056,7 @@ def main():
         comma = "," if i < len(entries) - 1 else ""
         lines.append("  " + json.dumps(entry, ensure_ascii=False) + comma)
     lines.append("]")
-    args.out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    write_names_table(args.out, "\n".join(lines) + "\n")
 
     added = [a for a in merged if a not in previous]
     removed = [a for a in previous if a not in merged]

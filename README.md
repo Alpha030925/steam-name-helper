@@ -16,9 +16,14 @@
 
 ## 下载
 
-**[⬇ 直接下载 SteamNameHelper.exe（最新版）](https://github.com/Alpha030925/steam-name-helper/releases/latest/download/SteamNameHelper.exe)**
+两个版本功能完全相同，按需选一个下载即可（均为单个 exe、无需解压，放到任意目录双击运行）：
 
-单个 exe、无需解压，放到任意目录双击运行即可。运行前需安装 [.NET 10 Desktop Runtime（x64）](https://dotnet.microsoft.com/zh-cn/download/dotnet/10.0)（见下方系统要求）。历史版本见 [Releases 页面](https://github.com/Alpha030925/steam-name-helper/releases)（只保留最新版）。
+| 版本 | 下载 | 说明 |
+| --- | --- | --- |
+| **免安装版（推荐）** | [⬇ SteamNameHelper-self-contained.exe](https://github.com/Alpha030925/steam-name-helper/releases/latest/download/SteamNameHelper-self-contained.exe) | 内含 .NET 运行时，**下载即用**，无需预装任何东西；包体较大 |
+| 精简版 | [⬇ SteamNameHelper.exe](https://github.com/Alpha030925/steam-name-helper/releases/latest/download/SteamNameHelper.exe) | 包体小，但需预装 [.NET 10 Desktop Runtime（x64）](https://dotnet.microsoft.com/zh-cn/download/dotnet/10.0)（见下方系统要求） |
+
+不确定选哪个就下免安装版。历史版本见 [Releases 页面](https://github.com/Alpha030925/steam-name-helper/releases)（只保留最新版）。
 
 > **SmartScreen 提示**：本程序未做代码签名，首次运行时 Windows SmartScreen 可能弹出「Windows 已保护你的电脑」。点击「更多信息」→「仍要运行」即可。这是未签名开源软件的常见提示；源码完全公开，可自行审计或从源码构建。
 
@@ -41,15 +46,14 @@
 ## 系统要求
 
 - Windows 10 或 Windows 11（64 位）。
-- [.NET 10 Desktop Runtime（x64）](https://dotnet.microsoft.com/zh-cn/download/dotnet/10.0)：打开微软官方下载页后，在「.NET Desktop Runtime」一栏选择 Windows x64 安装程序。
-
-本项目采用**框架依赖（framework-dependent）单文件**发布：下载到的就是单个 `SteamNameHelper.exe`，不内含 .NET 运行时，因此包体较小；但运行前必须预先安装上述 Desktop Runtime，否则程序无法启动。若启动时提示缺少运行时，请先完成安装再重新运行。
+- 免安装版（`SteamNameHelper-self-contained.exe`）无其他要求，下载即用。
+- 精简版（`SteamNameHelper.exe`）需预装 [.NET 10 Desktop Runtime（x64）](https://dotnet.microsoft.com/zh-cn/download/dotnet/10.0)：打开微软官方下载页后，在「.NET Desktop Runtime」一栏选择 Windows x64 安装程序；若启动时提示缺少运行时，改下免安装版或先完成安装再运行。
 
 单文件程序首次启动时，.NET 会把内含的程序集解压到系统临时目录（`%TEMP%\.net\SteamNameHelper\...`）再运行，这是单文件发布的正常行为，稍等片刻即可；程序数据与备份仍保存在 `%LocalAppData%\SteamNameHelper`，不受影响。
 
 ## 使用方法
 
-1. 按上方「下载」区的直达链接下载 `SteamNameHelper.exe`，无需解压。首次运行若被 SmartScreen 拦截，点「更多信息」→「仍要运行」。
+1. 按上方「下载」区的直达链接下载任一版本 exe（推荐免安装版），无需解压。首次运行若被 SmartScreen 拦截，点「更多信息」→「仍要运行」。
 2. 把 exe 放到任意目录后双击运行（可单独移动或创建快捷方式）。
 3. 汉化前请先**完全关闭 Steam 客户端**（包括系统托盘中的 Steam），避免 Steam 正在写入的数据与汉化操作冲突。
 4. 在程序中扫描游戏库，勾选需要汉化的游戏，查看预览结果，确认无误后再点击应用。
@@ -120,9 +124,16 @@ dotnet build -c Release
 # 运行核心库单元测试
 dotnet test tests/SteamNameHelper.Core.Tests -c Release
 
-# 发布框架依赖单文件 win-x64 版本（单个 exe，需预装 .NET 10 Desktop Runtime）
+# 发布精简版（框架依赖单文件，需预装 .NET 10 Desktop Runtime）
 dotnet publish src/SteamNameHelper.App -c Release -r win-x64 --self-contained false -o publish
+
+# 发布免安装版（自包含单文件，内含运行时，下载即用）
+dotnet publish src/SteamNameHelper.App -c Release -r win-x64 --self-contained true -o publish-self-contained
 ```
+
+内置词表源文件为 `src/SteamNameHelper.Core/Data/names.json`（可读可审计），
+程序嵌入的是同目录 gzip 压缩版 `names.json.gz`（约 17 MB → 5 MB），
+运行时解压加载；两文件由刷新脚本同步生成，单元测试校验逐字节一致。
 
 ## 词表刷新（开发）
 
