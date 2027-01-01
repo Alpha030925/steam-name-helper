@@ -114,7 +114,7 @@ public sealed class AppSettings
 
     public bool AutoScanOnStart { get; set; } = true;
 
-    /// <summary>启动时检查 GitHub Releases 最新版（唯一联网行为，可在设置页关闭）。</summary>
+    /// <summary>启动时检查 GitHub Releases 最新版（联网行为之一，可在设置页关闭）。</summary>
     public bool CheckForUpdatesOnStart { get; set; } = true;
 
     public AppTheme Theme { get; set; } = AppTheme.Dark;
@@ -127,6 +127,9 @@ public sealed class AppSettings
 
     /// <summary>备份保留最近次数，超限自动清理最旧；0 表示关闭自动清理。默认 10。</summary>
     public int BackupRetentionCount { get; set; } = 10;
+
+    /// <summary>详情面板显示游戏封面图；关闭后不联网取图。默认开。</summary>
+    public bool ShowCoverArt { get; set; } = true;
 }
 
 /// <summary>一份备份涉及的单个游戏明细：备份前名称 → 本次写入名称。</summary>
