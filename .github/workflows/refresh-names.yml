@@ -186,3 +186,27 @@ jobs:
             gh release delete $release.tagName --yes --repo $env:GITHUB_REPOSITORY
             if ($LASTEXITCODE -ne 0) { throw "failed to delete old release $($release.tagName)" }
           }
+
+      # 发版后把双包实际大小回写 README 下载表并提交 main（[skip ci]
+      # 防循环触发）；失败只报错标红本步，不影响已发布的 Release。
+      - name: Sync README package sizes
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git checkout -B main origin/main
+          python tools/update_readme_sizes.py publish/SteamNameHelper-self-contained.exe publish/SteamNameHelper.exe
+          if ($LASTEXITCODE -ne 0) { throw "update_readme_sizes.py failed" }
+          git diff --quiet -- README.md
+          if ($LASTEXITCODE -eq 0) { Write-Host "README package sizes already up to date"; exit 0 }
+          git add README.md
+          git commit -m "chore: sync README package sizes [skip ci]"
+          git push origin main
+          if ($LASTEXITCODE -ne 0) {
+            git fetch origin main
+            git rebase origin/main
+            git push origin main
+            if ($LASTEXITCODE -ne 0) { throw "failed to push README size sync" }
+          }
