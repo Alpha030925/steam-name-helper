@@ -2,6 +2,13 @@
 
 # SteamNameHelper
 
+<p align="center">
+  <a href="https://github.com/Alpha030925/steam-name-helper/releases/latest"><img src="https://img.shields.io/github/v/release/Alpha030925/steam-name-helper" alt="最新版本" /></a>
+  <a href="https://github.com/Alpha030925/steam-name-helper/releases"><img src="https://img.shields.io/github/downloads/Alpha030925/steam-name-helper/total" alt="下载量" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/Alpha030925/steam-name-helper" alt="MIT 许可证" /></a>
+  <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-blue" alt="平台：Windows 10 / 11" />
+</p>
+
 **Steam 游戏名汉化工具**：把 Steam 游戏库里的英文游戏名换成纯中文名，找游戏、管理游戏一目了然。
 
 - 📚 **内置词表 201,068 条**，覆盖 Steam 全库约 20.1 万款游戏的 **99.8%**
@@ -16,42 +23,32 @@
 
 ## 下载
 
-两个版本功能完全相同，按需选一个下载即可（均为单个 exe、无需解压，放到任意目录双击运行）：
+两个版本功能完全相同，按需选一个下载即可（均为单个 exe、无需解压，放到任意目录双击运行；系统要求 Windows 10 / 11 64 位）：
 
-| 版本 | 下载 | 说明 |
-| --- | --- | --- |
-| **免安装版（推荐）** | [⬇ SteamNameHelper-self-contained.exe](https://github.com/Alpha030925/steam-name-helper/releases/latest/download/SteamNameHelper-self-contained.exe) | 内含 .NET 运行时，**下载即用**，无需预装任何东西；包体较大 |
-| 精简版 | [⬇ SteamNameHelper.exe](https://github.com/Alpha030925/steam-name-helper/releases/latest/download/SteamNameHelper.exe) | 包体小，但需预装 [.NET 10 Desktop Runtime（x64）](https://dotnet.microsoft.com/zh-cn/download/dotnet/10.0)（见下方系统要求） |
+| 版本 | 下载 | 大小 | 说明 |
+| --- | --- | ---: | --- |
+| **免安装版（推荐）** | [⬇ SteamNameHelper-self-contained.exe](https://github.com/Alpha030925/steam-name-helper/releases/latest/download/SteamNameHelper-self-contained.exe) | 66.21 MiB | 内含 .NET 运行时，**下载即用**，无需预装任何东西 |
+| 精简版 | [⬇ SteamNameHelper.exe](https://github.com/Alpha030925/steam-name-helper/releases/latest/download/SteamNameHelper.exe) | 12.09 MiB | 包体小，但需预装 [.NET 10 Desktop Runtime（x64）](https://dotnet.microsoft.com/zh-cn/download/dotnet/10.0) |
 
-不确定选哪个就下免安装版。历史版本见 [Releases 页面](https://github.com/Alpha030925/steam-name-helper/releases)（只保留最新版）。
+不确定选哪个就下免安装版。全部下载与校验值见 [Releases 页面](https://github.com/Alpha030925/steam-name-helper/releases)（只保留最新版）。精简版若启动时提示缺少运行时，改下免安装版，或到微软官方下载页的「.NET Desktop Runtime」一栏安装 Windows x64 版本后再运行。
 
 > **SmartScreen 提示**：本程序未做代码签名，首次运行时 Windows SmartScreen 可能弹出「Windows 已保护你的电脑」。点击「更多信息」→「仍要运行」即可。这是未签名开源软件的常见提示；源码完全公开，可自行审计或从源码构建。
 
 ## 功能
 
-- 扫描本机 Steam 多个游戏库，列出已安装与未安装/家庭库游戏及其当前显示名。总数只统计真正的游戏：已安装的 DLC、工具、Demo、原声带等非游戏条目会被过滤（与 Steam 客户端口径一致，Demo 不计入），过滤数量与分类、已安装/未安装构成见操作日志。
+- 扫描本机 Steam 多个游戏库，列出已安装与未安装/家庭库游戏及其当前显示名。总数只统计游戏本体：已安装的 DLC、工具、Demo、原声带等非游戏条目会被过滤，过滤数量与分类、已安装/未安装构成见操作日志。
 - 预览汉化结果，确认后再应用，可按游戏逐项选择。
-- 内置中文译名词表（`src/SteamNameHelper.Core/Data/names.json`，现收录 201,068 条，覆盖 Steam 全库约 20.1 万款游戏的 99.8%）：来源优先级为 Steam 商店简体中文官方名称 > 商店繁体中文官方名称（转简体后入表）> 人工常用译名补位（如「反恐精英」「半条命」）。词表在开发时离线全量扫描 Steam 全部游戏（约 20.1 万款）抓取生成，汉化过程完全离线（唯一的联网行为是可选的检查更新，见下）。译名全中文化：只保留汉字、数字系列号与中文标点，去除中英混排的英文部分与书名号等特殊符号（如「潜水员戴夫」而非「潜水员戴夫 DAVE THE DIVER」）。
+- 内置中文译名词表 201,068 条（来源与覆盖统计见下方「工作原理与词表来源」），汉化过程完全离线；唯一的联网行为是可选的检查更新。
 - 支持自定义译名，可导入、导出，优先级高于内置词表。
 - 应用前自动备份原始数据，支持一键还原与撤销上一次应用；备份管理中可展开每份备份，查看涉及的具体游戏（原名 → 汉化名），撤销前也会逐款列出将恢复的游戏。
 - 检测 Steam 更新对已汉化名称的覆盖，提示重新汉化。
 - 支持浅色 / 深色主题切换（在设置页切换），选择会被记住。
 - 未汉化清单可导出为 CSV 或 JSON（导出时在保存对话框中选择格式）。
-- 应用内检查更新：启动时自动检查 GitHub Releases 最新版（可在设置页关闭，也可手动检查），有新版时提示并提供下载页入口。这是程序唯一的联网行为，仅请求版本信息，不上传任何数据；关闭后完全离线。
-
-## 界面
-
-界面分为游戏库、备份管理、操作日志、设置四个页签；主题在设置页切换浅色 / 深色。未检测到 Steam 时，游戏库页会提示手动选择 Steam 安装目录。汉化效果见上方对比示意图。
-
-## 系统要求
-
-- Windows 10 或 Windows 11（64 位）。
-- 免安装版（`SteamNameHelper-self-contained.exe`）无其他要求，下载即用。
-- 精简版（`SteamNameHelper.exe`）需预装 [.NET 10 Desktop Runtime（x64）](https://dotnet.microsoft.com/zh-cn/download/dotnet/10.0)：打开微软官方下载页后，在「.NET Desktop Runtime」一栏选择 Windows x64 安装程序；若启动时提示缺少运行时，改下免安装版或先完成安装再运行。
-
-单文件程序首次启动时，.NET 会把内含的程序集解压到系统临时目录（`%TEMP%\.net\SteamNameHelper\...`）再运行，这是单文件发布的正常行为，稍等片刻即可；程序数据与备份仍保存在 `%LocalAppData%\SteamNameHelper`，不受影响。
+- 应用内检查更新：启动时自动检查 GitHub Releases 最新版（可在设置页关闭，也可手动检查），有新版时提示并提供下载页入口。仅请求版本信息，不上传任何数据；关闭后完全离线。
 
 ## 使用方法
+
+界面分为游戏库、备份管理、操作日志、设置四个页签；未检测到 Steam 时，游戏库页会提示手动选择 Steam 安装目录。
 
 1. 按上方「下载」区的直达链接下载任一版本 exe（推荐免安装版），无需解压。首次运行若被 SmartScreen 拦截，点「更多信息」→「仍要运行」。
 2. 把 exe 放到任意目录后双击运行（可单独移动或创建快捷方式）。
@@ -59,24 +56,33 @@
 4. 在程序中扫描游戏库，勾选需要汉化的游戏，查看预览结果，确认无误后再点击应用。
 5. 重新启动 Steam，即可在游戏库中看到中文名称。
 
-备份与程序数据位于 `%LocalAppData%\SteamNameHelper`。如需还原，在程序内使用还原功能即可；删除该目录将同时删除备份与自定义译名，请谨慎操作。
+备份与程序数据位于 `%LocalAppData%\SteamNameHelper`。单文件程序首次启动时，.NET 会把内含的程序集解压到系统临时目录（`%TEMP%\.net\SteamNameHelper\...`）再运行，这是单文件发布的正常行为，稍等片刻即可。
 
-## 工作原理
+## 常见问题
 
-Steam 客户端显示的游戏名称来自本地数据：各游戏库目录下的 `appmanifest_*.acf` 文件，以及 Steam 安装目录 `appcache` 中的 `appinfo` 缓存。本工具修改的正是这些本地缓存中的显示名，**不修改游戏文件本体**，也不改变游戏的实际内容与存档。
+**会封号吗？安全吗？**
+本工具只修改 Steam 本地缓存中的显示名，不修改游戏文件本体，不注入游戏进程，汉化过程不联网、不上传数据，每次应用前自动备份、可一键还原。但它毕竟是非官方行为，本项目不承诺绝对安全，与 Steam 客户端条款及相关规定的关系请使用者自行评估，使用后果由使用者自行承担。建议首次使用先拿少量游戏试运行，确认显示正常后再批量应用。
 
-译名按以下优先级选取：
+**汉化后下载游戏，或 Steam 更新后，名字变回英文了？**
+Steam 下载完成、更新游戏或刷新缓存时会把官方名写回本地数据，覆盖汉化名——这是所有同类工具的共同现象。重新打开本工具扫描，显示「被覆盖/未汉化」的游戏再点一次一键汉化即可，备份都在，不会丢失。
 
-1. **自定义译名**：用户自行设置或导入的译名；
-2. **内置词表**：程序随附的 `names.json`（现收录 201,068 条：商店简中官方名 25,795 条、商店繁体官方名转简体 1,437 条、人工译名补位 173,836 条；未收录的约 0.2% 主要为低质刷量与纯数字标题）。
+**工具显示的游戏总数和 Steam 库里的数字对不上？**
+工具只统计游戏本体，已安装的 DLC、工具、Demo、原声带等非游戏条目会被过滤；家庭库共享的游戏也会计入。过滤数量与分类、已安装/未安装构成可在操作日志中查看。
 
-未收录于词表的游戏可自行添加自定义译名，或导入他人分享的译名文件。
+**程序找不到 Steam 怎么办？**
+在游戏库页按提示手动选择 Steam 安装目录即可。
 
-工具支持 `appinfo` 缓存格式 v39–v42。若 Steam 后续升级缓存格式导致不兼容，程序会给出提示，此时请等待工具更新，不要强行操作。
+**某个译名不对，或者游戏没有译名？**
+可以先在程序里添加自定义译名立即生效；也欢迎[提交译名纠错](https://github.com/Alpha030925/steam-name-helper/issues/new?template=name-correction.yml)，核实后会进入内置词表，造福所有人。
 
-## 词表来源与覆盖统计
+**如何还原或卸载？**
+还原：在程序内使用还原功能即可恢复原始名称。卸载：删除 exe，再删除 `%LocalAppData%\SteamNameHelper` 目录（内含备份与自定义译名，删除后无法再用备份还原，请先确认已还原）。
 
-内置词表不是机翻灌注，而是按以下口径逐条核对 appid 与英文名后入表：
+## 工作原理与词表来源
+
+Steam 客户端显示的游戏名称来自本地数据：各游戏库目录下的 `appmanifest_*.acf` 文件，以及 Steam 安装目录 `appcache` 中的 `appinfo` 缓存。本工具修改的正是这些本地缓存中的显示名，**不修改游戏文件本体**，也不改变游戏的实际内容与存档。工具支持 `appinfo` 缓存格式 v39–v42；若 Steam 后续升级缓存格式导致不兼容，程序会给出提示，此时请等待工具更新，不要强行操作。
+
+译名按以下优先级选取：自定义译名 > 内置词表。内置词表（`src/SteamNameHelper.Core/Data/names.json`）按 appid 与英文名对应入表，构成如下：
 
 | 来源 | 条数 | 说明 |
 | --- | ---: | --- |
@@ -85,18 +91,15 @@ Steam 客户端显示的游戏名称来自本地数据：各游戏库目录下�
 | 人工译名补位 | 173,836 | 商店无中文名的游戏，通行译名优先、无通行译名的准确意译 |
 | **合计** | **201,068** | 覆盖 Steam 全库约 20.1 万款游戏的 **99.8%** |
 
-- **来源优先级**：自定义译名 > 商店简中官方名 > 商店繁体官方名（转简体）> 人工译名。商店后来补上官方中文名时，月度刷新会自动以官方名替换人工译名。
 - **全中文化清洗**：所有译名统一清洗为纯中文——只保留汉字、数字系列号与中文标点，去除中英混排的英文部分、书名号/括号等特殊符号与日文假名，罗马数字转阿拉伯数字（如「文明 6」）。清洗规则在刷新脚本与程序加载层双重执行，自动更新进来的新条目同样全中文。
-- **每月自动更新**：GitHub Actions 每月 1 号北京时间 10:00 增量刷新（简/繁子集与近期新游，只查未收录游戏），有新增时自动升补丁版本号、构建、发布新 Release 并删除旧 Release（只保留最新版，tag 保留）；无变化不发版。刷新脚本开源在 `tools/refresh-names/`，数据来源与合并过程可复现、可审计。
-- **剩余未覆盖约 0.2%**：主要为纯数字标题（如「2048」，本身无需汉化）、低质刷量标题、商店已下架/查不到的条目，均为有意不收录。
+- **每月自动更新**：GitHub Actions 每月 1 号北京时间 10:00 增量刷新（简/繁子集与近期新游，只查未收录游戏），有新增时自动升补丁版本号、构建、发布新 Release 并删除旧 Release（只保留最新版，tag 保留）；无变化不发版。商店后来补上官方中文名时，刷新会自动以官方名替换人工译名。刷新脚本开源在 `tools/refresh-names/`，数据来源与合并过程可复现、可审计。
+- **剩余未覆盖约 0.2%**：主要为纯数字标题（如「2048」，本身无需汉化）、低质刷量标题、商店已下架/查不到的条目，均为有意不收录。未收录的游戏可自行添加自定义译名，或导入他人分享的译名文件。
 
 ## 风险与注意事项
 
-- Steam 客户端更新、游戏更新或校验文件完整性时，可能覆盖已汉化的名称；届时重新运行本工具汉化即可。
+- 操作前务必完全关闭 Steam；若 Steam 在汉化过程中被启动，可能导致修改被覆盖或数据不一致。
 - 每次应用前程序会自动备份原始数据，请勿手动删除 `%LocalAppData%\SteamNameHelper` 中的备份文件，以免无法还原。
-- 操作前务必关闭 Steam；若 Steam 在汉化过程中被启动，可能导致修改被覆盖或数据不一致。
-- 本工具通过修改 Steam 本地缓存数据实现汉化，与 Steam 客户端条款及相关规定的关系请使用者自行评估；本项目不承诺绝对安全，使用后果由使用者自行承担。
-- 建议首次使用时先用少量游戏试运行，确认显示正常后再批量应用。
+- Steam 客户端更新、游戏更新或校验文件完整性时，可能覆盖已汉化的名称；届时重新运行本工具汉化即可（见上方常见问题）。
 
 ## 自定义译名导入 / 导出
 
@@ -109,9 +112,13 @@ Steam 客户端显示的游戏名称来自本地数据：各游戏库目录下�
 }
 ```
 
-AppID 须为正整数，中文名不能为空、长度不超过 200 个字符。导入时若与现有自定义译名冲突，程序会先列出冲突项供确认，不会直接覆盖。
+AppID 须为正整数，中文名不能为空、长度不超过 200 个字符。导入时若与现有自定义译名冲突，程序会先列出冲突项供确认，不会直接覆盖；同 AppID 的自定义译名将覆盖内置词表译名。导出文件可备份或分享给其他使用者导入。
 
-导入时同 AppID 的自定义译名将覆盖内置词表译名。导出文件可备份或分享给其他使用者导入。
+## 参与贡献
+
+- **译名纠错 / 补译**：[提交译名纠错 Issue](https://github.com/Alpha030925/steam-name-helper/issues/new?template=name-correction.yml)，填游戏名、AppID（如知道）和建议译名即可，核实后进入内置词表。
+- **报告 Bug**：[提交 Bug Issue](https://github.com/Alpha030925/steam-name-helper/issues/new?template=bug-report.yml)，请附上复现步骤；程序崩溃时可附 `%LocalAppData%\SteamNameHelper\crash.log` 的内容。
+- **提交代码**：Fork 后改代码，提交前在仓库根目录跑通 `dotnet test tests/SteamNameHelper.Core.Tests -c Release`，再提 Pull Request 说明改了什么、怎么验证的。
 
 ## 从源码构建
 
@@ -150,10 +157,14 @@ python3 tools/refresh-names/refresh_names.py
 `tools/refresh-names/curated.json` 的人工译名合并，写回 `names.json` 并输出差异报告
 （含各来源构成）。带限速、重试与断点续跑缓存，中断后重跑即可。
 
-词表每月自动更新：GitHub Actions 工作流 `refresh-names.yml` 在每月 1 号
-北京时间 10:00 增量刷新（只查未收录的游戏：简/繁子集与近期新游），
-有新增时自动升补丁版本号、构建并发布新 Release（只保留最新版）；
-无变化则不发版。也可在 Actions 页手动触发该工作流。
+词表每月自动更新的机制见上方「工作原理与词表来源」；也可在 Actions 页手动触发
+`refresh-names.yml` 工作流。
+
+## 致谢
+
+- [WPF-UI](https://github.com/lepoco/wpfui)：界面组件库。
+- [OpenCC](https://github.com/BYVoid/OpenCC)：繁简转换（词表刷新脚本使用）。
+- [.NET](https://dotnet.microsoft.com/) 与 WPF：运行与界面框架。
 
 ## 许可证
 
