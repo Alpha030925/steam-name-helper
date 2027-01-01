@@ -49,7 +49,7 @@ public static class CrashLog
         {
             // 冒烟模式：界面异常即门禁失败，不弹窗、直接以非零码退出。
             e.Handled = true;
-            Application.Current?.Shutdown(1);
+            Environment.Exit(1);
             return;
         }
 

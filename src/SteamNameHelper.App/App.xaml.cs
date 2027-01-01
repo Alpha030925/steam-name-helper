@@ -18,7 +18,9 @@ public partial class App : Application
         if (SmokeTest.Detect(e.Args))
         {
             // CI 启动冒烟门禁：加载全部窗口/视图/对话框后按结果退出。
-            Shutdown(SmokeTest.Run());
+            // 用 Environment.Exit 而非 Shutdown：自包含单文件在 WPF
+            // 收尾阶段曾异常退出码，冒烟结果以加载成败为准直接落码。
+            Environment.Exit(SmokeTest.Run());
             return;
         }
         if (e.Args.Any(arg => string.Equals(
