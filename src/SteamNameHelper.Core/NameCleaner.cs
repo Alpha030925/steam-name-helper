@@ -37,9 +37,6 @@ public static partial class NameCleaner
     [GeneratedRegex(@"(?<=[\u4e00-\u9fff]) (?=[\u4e00-\u9fff])")]
     private static partial Regex CjkSpaceRegex();
 
-    [GeneratedRegex(@"^(\d+) (?=.*[\s：]\1(?=$|[\s：]))")]
-    private static partial Regex DuplicateDigitHeadRegex();
-
     // 日文汉字变体转简体（与 refresh_names.py 的 _JAPANESE_KANJI 保持一致）。
     private static readonly Dictionary<char, char> JapaneseKanji = new()
     {
@@ -98,10 +95,39 @@ public static partial class NameCleaner
         // 汉字间空格多为假名/符号被删后的残留（真 三国无双→真三国无双）；
         // 英文主名带走后剩下的重复数字头去掉（SiNKR 2 / 冰钩 2→冰钩 2）。
         result = CjkSpaceRegex().Replace(result, "");
-        result = DuplicateDigitHeadRegex().Replace(result, "");
+        result = RemoveDuplicateDigitHead(result);
         result = ColonRegex().Replace(result, "：");
         result = MultiColonRegex().Replace(result, "：");
         return result.Trim(' ', '：', '！', '？', '、', '，', '。');
+    }
+
+    // .NET 正则前瞻内反向引用不可靠，手动判断：数字头在后文以独立数字重复出现则去掉。
+    private static string RemoveDuplicateDigitHead(string value)
+    {
+        int i = 0;
+        while (i < value.Length && char.IsAsciiDigit(value[i]))
+        {
+            i++;
+        }
+
+        if (i == 0 || i >= value.Length || value[i] != ' ')
+        {
+            return value;
+        }
+
+        string head = value[..i];
+        string rest = value[(i + 1)..];
+        for (int j = 0; j + head.Length <= rest.Length; j++)
+        {
+            if (rest.AsSpan(j, head.Length).SequenceEqual(head)
+                && j > 0 && rest[j - 1] is ' ' or '：'
+                && (j + head.Length == rest.Length || rest[j + head.Length] is ' ' or '：'))
+            {
+                return rest;
+            }
+        }
+
+        return value;
     }
 
     /// <summary>清洗后是否仍含汉字（无汉字条目不入词表）。</summary>
