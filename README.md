@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/logo.png" alt="SteamNameHelper logo" width="160" /></p>
+
 # SteamNameHelper
 
 Steam 游戏名汉化工具：将 Steam 游戏库中以英文显示的游戏名称替换为中文名称，便于在库中查找与管理游戏。

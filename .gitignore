@@ -33,3 +33,6 @@ Desktop.ini
 tools/refresh-names/.cache.json
 tools/refresh-names/last-report.json
 __pycache__/
+
+# Logo design candidates (not shipped)
+design/
