@@ -57,6 +57,9 @@
                     <ui:ToggleSwitch Content="启动时检查更新"
                                      Margin="0,10,0,0"
                                      IsChecked="{Binding CheckForUpdatesOnStart}" />
+                    <ui:ToggleSwitch Content="显示游戏封面图"
+                                     Margin="0,10,0,0"
+                                     IsChecked="{Binding ShowCoverArt}" />
                     <ui:ToggleSwitch Content="登录时自动修复被覆盖的汉化名"
                                      Margin="0,10,0,0"
                                      IsChecked="{Binding AutoRepairOnLogon}" />
