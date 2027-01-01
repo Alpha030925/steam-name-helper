@@ -52,6 +52,12 @@ jobs:
             throw "Publish output must be SteamNameHelper.exe + SteamNameHelper-self-contained.exe"
           }
 
+      # 启动冒烟门禁：双包 exe 各以 --smoke-test 真实启动，加载主窗口+
+      # 全部视图+全部对话框（隔离数据目录、无联网），失败则不发版。
+      - name: Windows launch smoke test (both variants)
+        shell: pwsh
+        run: ./tools/smoke-test.ps1 publish/SteamNameHelper.exe publish/SteamNameHelper-self-contained.exe
+
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:

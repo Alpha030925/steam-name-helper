@@ -15,6 +15,12 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        if (SmokeTest.Detect(e.Args))
+        {
+            // CI 启动冒烟门禁：加载全部窗口/视图/对话框后按结果退出。
+            Shutdown(SmokeTest.Run());
+            return;
+        }
         if (e.Args.Any(arg => string.Equals(
                 arg, AutoRepairService.RepairArgument, StringComparison.OrdinalIgnoreCase)))
         {

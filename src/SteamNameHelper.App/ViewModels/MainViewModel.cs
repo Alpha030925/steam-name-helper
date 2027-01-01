@@ -304,6 +304,12 @@ public partial class MainViewModel : ObservableObject
     /// <summary>窗口 Loaded 后调用：按设置自动扫描，重活不阻塞首帧。</summary>
     public async Task InitializeAsync()
     {
+        if (SmokeTest.IsSmokeMode)
+        {
+            // 冒烟模式不联网、不扫描，只验证界面加载。
+            return;
+        }
+
         // 检查更新与扫描并行，不阻塞首帧；失败静默。
         _ = CheckForUpdatesOnStartAsync();
         try
@@ -556,7 +562,8 @@ public partial class MainViewModel : ObservableObject
         }
 
         var bytes = await CoverArtService.GetCoverAsync(
-            game.AppId, SteamPath, CrashLog.DataDirectory, allowDownload: true);
+            game.AppId, SteamPath, CrashLog.DataDirectory,
+            allowDownload: !SmokeTest.IsSmokeMode);
         if (bytes is null || requestId != _coverRequestId)
         {
             return;

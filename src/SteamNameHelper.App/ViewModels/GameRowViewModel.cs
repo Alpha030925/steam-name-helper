@@ -60,11 +60,11 @@ public partial class GameRowViewModel : ObservableObject
     // 界面状态只分已汉化/未汉化两种；内部细分（曾汉化被改回、暂无中文名）统一显示未汉化。
     public string StatusText => Status == GameStatus.Localized ? "已汉化" : "未汉化";
 
-    /// <summary>状态色点颜色：已汉化绿、未汉化蓝；浅/深模式均清晰。</summary>
+    /// <summary>状态色点颜色：已汉化绿、未汉化红；浅/深模式均清晰。</summary>
     public Brush StatusBrush => Status == GameStatus.Localized ? LocalizedBrush : NotLocalizedBrush;
 
     private static readonly Brush LocalizedBrush = Frozen(0x2E, 0xA6, 0x4E);
-    private static readonly Brush NotLocalizedBrush = Frozen(0x3B, 0x82, 0xC4);
+    private static readonly Brush NotLocalizedBrush = Frozen(0xD6, 0x45, 0x45);
 
     private static Brush Frozen(byte r, byte g, byte b)
     {

@@ -15,10 +15,16 @@ public static class CrashLog
     private static readonly object Gate = new();
     private static int _dialogShown;
 
-    /// <summary>应用数据目录：%LocalAppData%\SteamNameHelper。</summary>
-    public static string DataDirectory { get; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "SteamNameHelper");
+    /// <summary>
+    /// 应用数据目录：%LocalAppData%\SteamNameHelper；
+    /// 环境变量 STEAMNAMEHELPER_DATA_DIR 可覆盖（CI 冒烟隔离用）。
+    /// </summary>
+    public static string DataDirectory { get; } =
+        Environment.GetEnvironmentVariable("STEAMNAMEHELPER_DATA_DIR") is { Length: > 0 } overrideDir
+            ? overrideDir
+            : Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "SteamNameHelper");
 
     public static string CrashLogPath => Path.Combine(DataDirectory, "crash.log");
 
@@ -39,6 +45,14 @@ public static class CrashLog
     private static void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
         Write(e.Exception, "DispatcherUnhandledException");
+        if (SmokeTest.IsSmokeMode)
+        {
+            // 冒烟模式：界面异常即门禁失败，不弹窗、直接以非零码退出。
+            e.Handled = true;
+            Application.Current?.Shutdown(1);
+            return;
+        }
+
         // 记录后保持运行，避免一次界面异常直接白屏退出；仅首次弹窗提示，避免刷屏。
         e.Handled = true;
         if (Interlocked.Exchange(ref _dialogShown, 1) == 0)

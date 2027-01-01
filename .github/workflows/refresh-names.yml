@@ -165,6 +165,12 @@ jobs:
             throw "Publish output must be SteamNameHelper.exe + SteamNameHelper-self-contained.exe"
           }
 
+      # 启动冒烟门禁：与 build.yml 一致，双包真实启动加载全部窗口/视图/
+      # 对话框通过后才发 Release 并删旧版，崩溃构建不替换可用旧版。
+      - name: Windows launch smoke test (both variants)
+        shell: pwsh
+        run: ./tools/smoke-test.ps1 publish/SteamNameHelper.exe publish/SteamNameHelper-self-contained.exe
+
       - name: Create Release and delete old releases (keep latest only)
         shell: pwsh
         env:
