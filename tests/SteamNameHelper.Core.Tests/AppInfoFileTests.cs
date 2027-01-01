@@ -74,6 +74,63 @@ public class AppInfoFileTests
         VerifySingleFileStructure(File.ReadAllBytes(path), version, expectedCount: 2);
     }
 
+    [Theory]
+    [InlineData(39)]
+    [InlineData(40)]
+    [InlineData(41)]
+    public void SingleFile_RewriteAlsoReplacesLocalizedNames(int version)
+    {
+        // 回归：Steam 界面优先显示 name_localized/schinese，官方名中英混排
+        // （如「冰与火之舞 A Dance of Fire and Ice」）；只改 common/name 会被盖过，
+        // 改名须同步替换 name_localized 全部语言值。
+        using var temp = new TempDir();
+        string path = temp.WriteBytes("appinfo.vdf", AppInfoTestData.BuildSingleFile(
+            version,
+            (977950, AppInfoTestData.MakeRootWithLocalized(
+                "A Dance of Fire and Ice", "game",
+                ("english", "A Dance of Fire and Ice"),
+                ("schinese", "冰与火之舞 A Dance of Fire and Ice"),
+                ("tchinese", "冰與火之舞 A Dance of Fire and Ice"))),
+            (570, AppInfoTestData.MakeRoot("Dota 2", "game"))));
+
+        IReadOnlyList<AppInfoEntry> before = AppInfoFile.ReadEntries(path);
+        Assert.Equal("冰与火之舞 A Dance of Fire and Ice", before[0].LocalizedName);
+
+        AppInfoFile.RewriteNames(path, new Dictionary<uint, string> { [977950] = "冰与火之舞" });
+
+        IReadOnlyList<AppInfoEntry> entries = AppInfoFile.ReadEntries(path);
+        Assert.Equal("冰与火之舞", entries[0].Name);
+        Assert.Equal("冰与火之舞", entries[0].LocalizedName);
+        Assert.Equal("Dota 2", entries[1].Name);
+        // 全部语言值都已替换，文件中不再残留混排/英文名。
+        string raw = System.Text.Encoding.UTF8.GetString(File.ReadAllBytes(path));
+        Assert.DoesNotContain("A Dance of Fire and Ice", raw);
+        Assert.DoesNotContain("冰與火之舞", raw);
+        VerifySingleFileStructure(File.ReadAllBytes(path), version, expectedCount: 2);
+    }
+
+    [Fact]
+    public void V42_RewriteAlsoReplacesLocalizedNames()
+    {
+        using var temp = new TempDir();
+        string path = temp.WriteBytes("appinfo_0.vdf", AppInfoTestData.BuildV42Shard(
+            (2488340, AppInfoTestData.MakeRootWithLocalized(
+                "Dream Town Island", "game",
+                ("english", "Dream Town Island"),
+                ("schinese", "创造都市岛物语 Dream Town Island"))),
+            (570, AppInfoTestData.MakeRoot("Dota 2", "game"))));
+
+        AppInfoFile.RewriteNames(path, new Dictionary<uint, string> { [2488340] = "创造都市岛物语" });
+
+        IReadOnlyList<AppInfoEntry> entries = AppInfoFile.ReadEntries(path);
+        Assert.Equal("创造都市岛物语", entries[0].Name);
+        Assert.Equal("创造都市岛物语", entries[0].LocalizedName);
+        Assert.Equal("Dota 2", entries[1].Name);
+        string raw = System.Text.Encoding.UTF8.GetString(File.ReadAllBytes(path));
+        Assert.DoesNotContain("Dream Town Island", raw);
+        VerifyV42Structure(File.ReadAllBytes(path), expectedCount: 2);
+    }
+
     /// <summary>逐项校验 size / binary SHA-1 / string table offset（v41）。</summary>
     private static void VerifySingleFileStructure(byte[] bytes, int version, int expectedCount)
     {

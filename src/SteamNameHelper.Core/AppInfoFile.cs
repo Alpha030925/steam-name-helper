@@ -7,7 +7,9 @@ namespace SteamNameHelper.Core;
 
 /// <summary>
 /// Steam appinfo 文件读写：单文件 v39/v40/v41 与 v42 分片文件。
-/// RewriteNames 只替换目标 appid 的 common/name 值字节区间，其余字节原样保留，
+/// RewriteNames 替换目标 appid 的 common/name 与 common/name_localized 全部语言值
+/// 字节区间（Steam 界面优先显示 name_localized/schinese，只改 common/name 会被
+/// 官方中英混排本地化名盖过，如「冰与火之舞 A Dance of Fire and Ice」），其余字节原样保留，
 /// 并同步修正各版本的 size / binary SHA-1 / string table offset / index 偏移与 CRC。
 /// 损坏或截断输入抛 <see cref="SteamDataException"/>，绝不返回半成品。
 /// </summary>
@@ -60,7 +62,7 @@ public static class AppInfoFile
     }
 
     /// <summary>
-    /// 读取全部条目的 appid 与 common/name、common/type（缺失为 null）。
+    /// 读取全部条目的 appid 与 common/name、common/type、本地化名（缺失为 null）。
     /// 单文件 v39–v41 或单个 v42 分片均可。损坏/截断抛错，不返回半成品。
     /// </summary>
     public static IReadOnlyList<AppInfoEntry> ReadEntries(string path)
@@ -69,14 +71,14 @@ public static class AppInfoFile
         var entries = new List<AppInfoEntry>(parsed.Records.Count);
         foreach (Record record in parsed.Records)
         {
-            entries.Add(new AppInfoEntry(record.AppId, record.Name, record.Type, record.ParentAppId));
+            entries.Add(new AppInfoEntry(record.AppId, record.Name, record.Type, record.ParentAppId, record.LocalizedName));
         }
 
         return entries;
     }
 
     /// <summary>
-    /// 就地重写目标 appid 的 common/name（临时文件 + Move 原子替换）。
+    /// 就地重写目标 appid 的 common/name 与 name_localized 全部语言值（临时文件 + Move 原子替换）。
     /// 先全部校验定位、后一次性写：任一目标不存在或无 common/name 时抛错且不写文件。
     /// newNames 为空直接返回不写。
     /// </summary>
@@ -151,12 +153,16 @@ public static class AppInfoFile
     {
         public required uint AppId { get; init; }
         public string? Name { get; set; }
+        public string? LocalizedName { get; set; }
         public string? Type { get; set; }
         public uint ParentAppId { get; set; }
 
         /// <summary>common/name 值字节区间（不含结尾 NUL），无 name 时为 -1。</summary>
         public int NameValueStart { get; set; } = -1;
         public int NameValueEnd { get; set; } = -1;
+
+        /// <summary>全部待替换名称值区间：common/name + name_localized 各语言值。</summary>
+        public List<(int Start, int End)> NameValueRanges { get; } = new();
 
         // v39–v41
         public int RecordStart { get; set; }
@@ -528,6 +534,39 @@ public static class AppInfoFile
             record.Name = name.StringValue;
             record.NameValueStart = name.ValueStart;
             record.NameValueEnd = name.ValueEnd;
+            record.NameValueRanges.Add((name.ValueStart, name.ValueEnd));
+        }
+
+        // common/name_localized/{schinese,tchinese,english,...}：Steam 界面按界面语言
+        // 优先显示本地化名，官方名常为中英混排（如「冰与火之舞 A Dance of Fire and Ice」），
+        // 只改 common/name 时会被它盖过。改名须同步替换全部语言值；
+        // 读取时以 schinese（其次 tchinese）为当前显示名。
+        KvEntry? localized = common.Children.FirstOrDefault(
+            child => child.Type == 0x00
+                && string.Equals(child.Key, "name_localized", StringComparison.OrdinalIgnoreCase));
+        if (localized?.Children is not null)
+        {
+            string? simplified = null;
+            string? traditional = null;
+            foreach (KvEntry lang in localized.Children)
+            {
+                if (lang.Type != 0x01 || lang.ValueStart < 0)
+                {
+                    continue;
+                }
+
+                record.NameValueRanges.Add((lang.ValueStart, lang.ValueEnd));
+                if (string.Equals(lang.Key, "schinese", StringComparison.OrdinalIgnoreCase))
+                {
+                    simplified = lang.StringValue;
+                }
+                else if (string.Equals(lang.Key, "tchinese", StringComparison.OrdinalIgnoreCase))
+                {
+                    traditional = lang.StringValue;
+                }
+            }
+
+            record.LocalizedName = simplified ?? traditional;
         }
 
         KvEntry? type = common.Children.FirstOrDefault(
@@ -672,7 +711,10 @@ public static class AppInfoFile
         long totalDelta = 0;
         foreach ((Record record, byte[] nameBytes) in targets)
         {
-            totalDelta += nameBytes.Length - (record.NameValueEnd - record.NameValueStart);
+            foreach ((int start, int end) in record.NameValueRanges)
+            {
+                totalDelta += nameBytes.Length - (end - start);
+            }
         }
 
         using var output = new MemoryStream(bytes.Length + (int)Math.Max(0, totalDelta));
@@ -693,7 +735,7 @@ public static class AppInfoFile
                 continue;
             }
 
-            byte[] newKv = Splice(bytes, record.KvStart, record.KvEnd, record.NameValueStart, record.NameValueEnd, nameBytes);
+            byte[] newKv = SpliceAll(bytes, record.KvStart, record.KvEnd, record.NameValueRanges, nameBytes);
             byte[] prefix = bytes[record.RecordStart..record.KvStart];
             long newSize = (long)record.RecordSize + (newKv.Length - (record.KvEnd - record.KvStart));
             if (newSize <= 0 || newSize > uint.MaxValue)
@@ -747,7 +789,7 @@ public static class AppInfoFile
             byte[] entryBytes;
             if (targets.TryGetValue(record, out byte[]? nameBytes))
             {
-                entryBytes = Splice(bytes, entryStart, entryEnd, record.NameValueStart, record.NameValueEnd, nameBytes);
+                entryBytes = SpliceAll(bytes, entryStart, entryEnd, record.NameValueRanges, nameBytes);
                 byte[] sha1 = SHA1.HashData(entryBytes.AsSpan(Sha1Size));
                 sha1.CopyTo(entryBytes.AsSpan(0, Sha1Size));
             }
@@ -791,16 +833,39 @@ public static class AppInfoFile
         return output.ToArray();
     }
 
-    /// <summary>取 bytes[rangeStart..rangeEnd] 并把其中 [replaceStart..replaceEnd] 换成 replacement。</summary>
-    private static byte[] Splice(
-        byte[] bytes, int rangeStart, int rangeEnd, int replaceStart, int replaceEnd, byte[] replacement)
+    /// <summary>
+    /// 取 bytes[rangeStart..rangeEnd] 并把其中全部名称值区间换成 replacement
+    /// （common/name + name_localized 各语言）。区间须互不重叠，按起点排序拼接。
+    /// </summary>
+    private static byte[] SpliceAll(
+        byte[] bytes, int rangeStart, int rangeEnd,
+        List<(int Start, int End)> ranges, byte[] replacement)
     {
-        int newLength = (rangeEnd - rangeStart) - (replaceEnd - replaceStart) + replacement.Length;
+        var sorted = ranges.OrderBy(range => range.Start).ToList();
+        int newLength = rangeEnd - rangeStart;
+        foreach ((int start, int end) in sorted)
+        {
+            newLength += replacement.Length - (end - start);
+        }
+
         var result = new byte[newLength];
-        int headLength = replaceStart - rangeStart;
-        bytes.AsSpan(rangeStart, headLength).CopyTo(result);
-        replacement.CopyTo(result.AsSpan(headLength));
-        bytes.AsSpan(replaceEnd, rangeEnd - replaceEnd).CopyTo(result.AsSpan(headLength + replacement.Length));
+        int src = rangeStart;
+        int dst = 0;
+        foreach ((int start, int end) in sorted)
+        {
+            if (start < src || end < start || end > rangeEnd)
+            {
+                throw new SteamDataException("appinfo 名称值区间重叠或越界，无法改名。");
+            }
+
+            bytes.AsSpan(src, start - src).CopyTo(result.AsSpan(dst));
+            dst += start - src;
+            replacement.CopyTo(result.AsSpan(dst));
+            dst += replacement.Length;
+            src = end;
+        }
+
+        bytes.AsSpan(src, rangeEnd - src).CopyTo(result.AsSpan(dst));
         return result;
     }
 

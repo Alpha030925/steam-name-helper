@@ -78,6 +78,21 @@ internal static class AppInfoTestData
                 BinKv.Int64("signed", -42)));
     }
 
+    /// <summary>带 common/name_localized 的根结构（官方本地化名常中英混排）。</summary>
+    public static BinKv MakeRootWithLocalized(
+        string name, string type, params (string Language, string Value)[] localized) =>
+        BinKv.Map(
+            "appinfo",
+            BinKv.Map(
+                "common",
+                BinKv.Str("name", name),
+                BinKv.Map(
+                    "name_localized",
+                    localized.Select(pair => BinKv.Str(pair.Language, pair.Value)).ToArray()),
+                BinKv.Str("type", type),
+                BinKv.Str("oslist", "windows")),
+            BinKv.Map("extended", BinKv.Int("state", 4)));
+
     public static byte[] BuildSingleFile(int version, params (uint AppId, BinKv Root)[] entries)
     {
         bool useStringTable = version == 41;

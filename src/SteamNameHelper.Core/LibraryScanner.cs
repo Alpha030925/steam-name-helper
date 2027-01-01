@@ -184,6 +184,13 @@ public sealed class LibraryScanner
                         existing.AppInfoPath = appInfoPath;
                         existing.AppType = entry.Type;
                         existing.ParentAppId = entry.ParentAppId;
+                        // Steam 界面优先显示 name_localized 本地化名：当前名以它为准，
+                        // 这样旧版只改 common/name、本地化名仍混排的游戏会被判为
+                        // 未汉化/被覆盖，可一键重刷同步本地化名。
+                        if (!string.IsNullOrWhiteSpace(entry.LocalizedName))
+                        {
+                            existing.CurrentName = entry.LocalizedName.Trim();
+                        }
                     }
 
                     continue;
@@ -208,7 +215,9 @@ public sealed class LibraryScanner
                 games[entry.AppId] = new GameEntry
                 {
                     AppId = entry.AppId,
-                    CurrentName = entry.Name.Trim(),
+                    CurrentName = string.IsNullOrWhiteSpace(entry.LocalizedName)
+                        ? entry.Name.Trim()
+                        : entry.LocalizedName.Trim(),
                     Installed = false,
                     LibraryPath = null,
                     ManifestPath = null,

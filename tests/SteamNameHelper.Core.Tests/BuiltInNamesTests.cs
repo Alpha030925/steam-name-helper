@@ -52,6 +52,11 @@ public class BuiltInNamesTableTests
     [InlineData(1361510u, "忍者龟：施莱德的复仇")] // 简中名曾被繁体误判过滤，现已救回
     [InlineData(17470u, "绝命异次元 2008年")] // Dead Space（人工译名被繁体官方名覆盖）
     [InlineData(2840u, "超越边界")] // X: Beyond the Frontier（全量扫描补入）
+    [InlineData(480u, "太空战争")] // Spacewar（开发测试应用，v1.5.1 补录）
+    [InlineData(402180u, "樱花游泳俱乐部")] // Sakura Swim Club（成人向标题照常收录）
+    [InlineData(770720u, "猎杀：对决 1896测试服")] // 测试服独立 appid（商店官方名）
+    [InlineData(2149010u, "小小梦魇强化版")] // 增强版独立 appid（商店官方名）
+    [InlineData(977950u, "冰与火之舞")] // A Dance of Fire and Ice（词表纯中文）
     public void KnownEntries(uint appId, string expectedChinese)
     {
         Assert.True(BuiltInNames.TryGet(appId, out BuiltInName entry), $"词表缺少 appid {appId}");

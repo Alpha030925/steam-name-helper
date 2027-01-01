@@ -44,6 +44,9 @@ public partial class MainWindow : FluentWindow
             var image = new BitmapImage();
             image.BeginInit();
             image.CacheOption = BitmapCacheOption.OnLoad;
+            // 解码到显示尺寸的整数倍（22×8），再由 HighQuality 缩放收尾，
+            // 避免 512 原图直接缩到 22 时圆角边缘锯齿；高 DPI 下仍足够清晰。
+            image.DecodePixelWidth = 176;
             image.StreamSource = stream;
             image.EndInit();
             image.Freeze();

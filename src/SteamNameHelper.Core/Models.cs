@@ -42,7 +42,11 @@ public sealed class GameEntry
 {
     public uint AppId { get; set; }
 
-    /// <summary>当前显示名（已安装取 appmanifest 的 name，未安装取 appinfo 的 common/name）。</summary>
+    /// <summary>
+    /// 当前显示名：appinfo 有 name_localized/schinese（或 tchinese）时取本地化名
+    /// （与 Steam 界面显示一致，官方本地化名常中英混排）；否则已安装取
+    /// appmanifest 的 name，未安装取 appinfo 的 common/name。
+    /// </summary>
     public string CurrentName { get; set; } = string.Empty;
 
     /// <summary>英文名：内置词表优先；否则当前名不含 CJK 时即当前名；含 CJK 时为 null。</summary>
@@ -201,9 +205,12 @@ public sealed record ApplyResult(int ChangedGames, string? BackupId, IReadOnlyLi
 
 /// <summary>
 /// appinfo 中的一条记录摘要（common/name、common/type，缺失为 null；
-/// ParentAppId 为 common/parent，DLC 等附加内容指向父游戏，0 表示无）。
+/// ParentAppId 为 common/parent，DLC 等附加内容指向父游戏，0 表示无；
+/// LocalizedName 为 common/name_localized 的 schinese（其次 tchinese），
+/// Steam 界面优先显示它，缺失为 null）。
 /// </summary>
-public sealed record AppInfoEntry(uint AppId, string? Name, string? Type, uint ParentAppId = 0);
+public sealed record AppInfoEntry(
+    uint AppId, string? Name, string? Type, uint ParentAppId = 0, string? LocalizedName = null);
 
 /// <summary>导出用的一行。</summary>
 public sealed record ExportRow(uint AppId, string CurrentName, string? ChineseName, string Source, bool Installed);
