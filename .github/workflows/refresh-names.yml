@@ -137,7 +137,7 @@ jobs:
 
       # 双包与 build.yml 一致：框架依赖版 + 自包含免安装版，均为单文件。
       - name: Publish app (framework-dependent single file, win-x64)
-        run: dotnet publish src/SteamNameHelper.App -c Release -r win-x64 --self-contained false -p:EnableCompressionInSingleFile=true -o publish
+        run: dotnet publish src/SteamNameHelper.App -c Release -r win-x64 --self-contained false -o publish
 
       - name: Publish app (self-contained single file, win-x64)
         run: |
