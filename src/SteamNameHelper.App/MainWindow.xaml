@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
         xmlns:views="clr-namespace:SteamNameHelper.App.Views"
-        Title="SteamNameHelper" Icon="Assets/app.ico" Width="1180" Height="760"
+        Title="SteamNameHelper" Width="1180" Height="760"
         MinWidth="980" MinHeight="620" WindowStartupLocation="CenterScreen">
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisibility" />

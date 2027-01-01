@@ -12,7 +12,7 @@
     <SelfContained>false</SelfContained>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <PublishSingleFile>true</PublishSingleFile>
-    <Version>1.3.2</Version>
+    <Version>1.3.3</Version>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <Authors>Alpha030925</Authors>
     <Description>SteamNameHelper — Steam 游戏名汉化工具</Description>
@@ -22,8 +22,5 @@
     <PackageReference Include="WPF-UI" Version="4.3.0" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <ProjectReference Include="..\SteamNameHelper.Core\SteamNameHelper.Core.csproj" />
-  </ItemGroup>
-  <ItemGroup>
-    <Resource Include="Assets\app.ico" />
   </ItemGroup>
 </Project>
