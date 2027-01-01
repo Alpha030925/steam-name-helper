@@ -30,8 +30,9 @@ public sealed class NameResolver
     }
 
     /// <summary>
-    /// 按显示模式格式化：ChineseOnly 返回中文；Bilingual 且英文非空、与中文不同、
-    /// 中文不包含英文时返回「中文 (English)」，否则只返回中文。
+    /// 按显示模式格式化：ChineseOnly 返回中文；Bilingual 时返回「中文 (English)」，
+    /// 括号内只保留英文原名（词表英文名混入的中文/日文等先剔除）；提取不到英文、
+    /// 或中文已包含英文时只返回中文。
     /// </summary>
     public static string FormatDisplayName(string chinese, string? english, DisplayMode mode)
     {
@@ -47,14 +48,53 @@ public sealed class NameResolver
             return trimmedChinese;
         }
 
-        string trimmedEnglish = english.Trim();
-        if (string.Equals(trimmedChinese, trimmedEnglish, StringComparison.OrdinalIgnoreCase)
-            || trimmedChinese.Contains(trimmedEnglish, StringComparison.OrdinalIgnoreCase))
+        string englishOnly = ExtractEnglishOnly(english);
+        if (englishOnly.Length == 0
+            || string.Equals(trimmedChinese, englishOnly, StringComparison.OrdinalIgnoreCase)
+            || trimmedChinese.Contains(englishOnly, StringComparison.OrdinalIgnoreCase))
         {
             return trimmedChinese;
         }
 
-        return $"{trimmedChinese} ({trimmedEnglish})";
+        return $"{trimmedChinese} ({englishOnly})";
+    }
+
+    /// <summary>
+    /// 从原名中只保留英文部分：剔除 CJK/假名/谚文/全角字符与 ®™ 等符号，
+    /// 去掉原名自带的括号字符避免嵌套，折叠多余空格与首尾分隔符。
+    /// 无英文字母时返回空字符串。
+    /// </summary>
+    public static string ExtractEnglishOnly(string original)
+    {
+        ArgumentNullException.ThrowIfNull(original);
+        var builder = new System.Text.StringBuilder(original.Length);
+        bool hasLetter = false;
+        foreach (char c in original)
+        {
+            if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z'))
+            {
+                hasLetter = true;
+                builder.Append(c);
+            }
+            else if ((c >= '0' && c <= '9')
+                || c is ' ' or '-' or '\'' or ':' or '&' or '.' or ',' or '!' or '?' or '+')
+            {
+                builder.Append(c);
+            }
+            else
+            {
+                builder.Append(' ');
+            }
+        }
+
+        if (!hasLetter)
+        {
+            return string.Empty;
+        }
+
+        string collapsed = string.Join(
+            ' ', builder.ToString().Split(' ', StringSplitOptions.RemoveEmptyEntries));
+        return collapsed.Trim(' ', '-', ':', ',', '.', '&', '+');
     }
 
     /// <summary>是否包含 CJK 字符（U+3400–U+4DBF、U+4E00–U+9FFF、U+F900–U+FAFF）。</summary>

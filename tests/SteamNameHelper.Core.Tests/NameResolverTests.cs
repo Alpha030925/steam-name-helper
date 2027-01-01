@@ -33,6 +33,17 @@ public class NameResolverTests
     [InlineData("反恐精英 2", "", DisplayMode.Bilingual, "反恐精英 2")]
     [InlineData("Dota 2", "Dota 2", DisplayMode.Bilingual, "Dota 2")]
     [InlineData("刀塔 2 (Dota 2)", "Dota 2", DisplayMode.Bilingual, "刀塔 2 (Dota 2)")]
+    // 括号内只保留英文：原名混入中文/日文/符号时剔除。
+    [InlineData("山桂", "Shan Gui (山桂)", DisplayMode.Bilingual, "山桂 (Shan Gui)")]
+    [InlineData("雨港基隆", "The Rainy Port Keelung 雨港基隆", DisplayMode.Bilingual, "雨港基隆 (The Rainy Port Keelung)")]
+    [InlineData("飞龙", "STRIDER / ストライダー飛竜", DisplayMode.Bilingual, "飞龙 (STRIDER)")]
+    [InlineData("猫肉", "猫肉「Cat Meat」", DisplayMode.Bilingual, "猫肉 (Cat Meat)")]
+    [InlineData("乐高竞速", "LEGO® 2K Drive", DisplayMode.Bilingual, "乐高竞速 (LEGO 2K Drive)")]
+    // 原名自带括号：去掉括号字符避免嵌套，内容保留。
+    [InlineData("猎杀对决测试服", "Hunt: Showdown 1896 (Test Server)", DisplayMode.Bilingual, "猎杀对决测试服 (Hunt: Showdown 1896 Test Server)")]
+    // 原名无英文（纯中文/纯数字）：只显示中文，不加空括号。
+    [InlineData("前途道标", "ルナティックドーン 前途への道標", DisplayMode.Bilingual, "前途道标")]
+    [InlineData("二零四八", "2048", DisplayMode.Bilingual, "二零四八")]
     public void FormatDisplayName(string chinese, string? english, DisplayMode mode, string expected)
     {
         Assert.Equal(expected, NameResolver.FormatDisplayName(chinese, english, mode));
