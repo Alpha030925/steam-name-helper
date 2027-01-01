@@ -12,6 +12,9 @@
     <SelfContained>false</SelfContained>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <PublishSingleFile>true</PublishSingleFile>
+    <!-- WPF 原生库须随单文件自解压，否则自包含版启动 DllNotFoundException
+         （CI 冒烟门禁实测捕获，v1.8.3） -->
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <Version>1.8.3</Version>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <Authors>Alpha030925</Authors>
