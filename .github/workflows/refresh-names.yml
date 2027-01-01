@@ -163,7 +163,7 @@ jobs:
           VERSION: ${{ needs.refresh.outputs.version }}
         run: |
           $tag = "v$env:VERSION"
-          gh release create $tag publish/SteamNameHelper.exe publish/SteamNameHelper-self-contained.exe --generate-notes --repo $env:GITHUB_REPOSITORY
+          gh release create $tag publish/SteamNameHelper.exe publish/SteamNameHelper-self-contained.exe --notes-file .github/RELEASE_NOTES.md --generate-notes --repo $env:GITHUB_REPOSITORY
           if ($LASTEXITCODE -ne 0) { throw "gh release create failed" }
           $old = gh release list --repo $env:GITHUB_REPOSITORY --limit 100 --json tagName |
             ConvertFrom-Json | Where-Object { $_.tagName -ne $tag }
