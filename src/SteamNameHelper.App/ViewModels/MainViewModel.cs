@@ -478,6 +478,7 @@ public partial class MainViewModel : ObservableObject
                 ? $"；已过滤非游戏 {stats.FilteredNonGameCount} 个（{stats.DescribeFiltered()}）"
                 : "；已过滤非游戏 0 个";
             AddLog($"扫描完成：游戏 {stats.GameCount} 个{filteredText}，{result.LibraryPaths.Count} 个库目录，appinfo 版本 {result.AppInfoVersion}。");
+            AddLog($"总数构成：{stats.DescribeComposition()}。若与 Steam 入库数不一致，请把本行发给开发者核对。");
             if (OverwrittenCount > 0)
             {
                 AddLog($"检测到 {OverwrittenCount} 个游戏的汉化名称已被覆盖。");

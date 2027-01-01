@@ -63,6 +63,9 @@ public sealed class GameEntry
 
     /// <summary>appinfo common/type（如 game、dlc）；未知为 null。</summary>
     public string? AppType { get; set; }
+
+    /// <summary>appinfo common/parent（DLC 等附加内容的父游戏 appid）；无为 0。</summary>
+    public uint ParentAppId { get; set; }
 }
 
 /// <summary>一条计划中的改名：把 AppId 在全部 TargetFiles 中的名字改为 NewName。</summary>
@@ -128,8 +131,33 @@ public sealed record BackupInfo(
 public sealed record ScanStatistics(
     int GameCount,
     int FilteredNonGameCount,
-    IReadOnlyDictionary<string, int> FilteredByType)
+    IReadOnlyDictionary<string, int> FilteredByType,
+    int InstalledCount = 0,
+    int UninstalledCount = 0,
+    int UnknownTypeCount = 0,
+    int AppInfoEntryCount = 0,
+    IReadOnlyDictionary<string, int>? SkippedUninstalledByType = null)
 {
+    /// <summary>
+    /// 总数构成诊断行，如「已安装 120、未安装 629（appinfo 共 1500 条，
+    /// 未安装非游戏跳过 DLC 700、工具 20；类型未知保留 2）」，
+    /// 供用户核对总数与 Steam 入库数的差异来源。
+    /// </summary>
+    public string DescribeComposition()
+    {
+        var skipped = SkippedUninstalledByType;
+        string skippedText = skipped is { Count: > 0 }
+            ? "，未安装非游戏跳过 " + string.Join("、",
+                skipped.OrderByDescending(pair => pair.Value)
+                    .Select(pair => $"{pair.Key} {pair.Value}"))
+            : string.Empty;
+        string unknownText = UnknownTypeCount > 0
+            ? $"；类型未知保留 {UnknownTypeCount}"
+            : string.Empty;
+        return $"已安装 {InstalledCount}、未安装 {UninstalledCount}" +
+               $"（appinfo 共 {AppInfoEntryCount} 条{skippedText}{unknownText}）";
+    }
+
     /// <summary>被过滤非游戏的分类描述，如「DLC 2、工具 1、Demo 1、其他 3」；无过滤时为空串。</summary>
     public string DescribeFiltered()
     {
@@ -171,8 +199,11 @@ public sealed record ScanResult(
 /// <summary>一次批量应用的结果。失败时 ChangedGames 为 0 且已回滚，BackupId 仍返回。</summary>
 public sealed record ApplyResult(int ChangedGames, string? BackupId, IReadOnlyList<string> Errors);
 
-/// <summary>appinfo 中的一条记录摘要（common/name 与 common/type，缺失为 null）。</summary>
-public sealed record AppInfoEntry(uint AppId, string? Name, string? Type);
+/// <summary>
+/// appinfo 中的一条记录摘要（common/name、common/type，缺失为 null；
+/// ParentAppId 为 common/parent，DLC 等附加内容指向父游戏，0 表示无）。
+/// </summary>
+public sealed record AppInfoEntry(uint AppId, string? Name, string? Type, uint ParentAppId = 0);
 
 /// <summary>导出用的一行。</summary>
 public sealed record ExportRow(uint AppId, string CurrentName, string? ChineseName, string Source, bool Installed);

@@ -15,8 +15,19 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- 标题栏：仅应用名；主题切换（浅色/深色模式）在设置页 -->
-        <ui:TitleBar Grid.Row="0" Title="SteamNameHelper" />
+        <!-- 标题栏：左上角 logo + 应用名（logo 由代码加载嵌入资源，XAML 不引用图片资源）；
+             主题切换（浅色/深色模式）在设置页 -->
+        <Grid Grid.Row="0">
+            <ui:TitleBar Title="" />
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center"
+                        Margin="12,0,0,0" IsHitTestVisible="False">
+                <Image x:Name="LogoImage" Width="20" Height="20"
+                       VerticalAlignment="Center" />
+                <TextBlock Text="SteamNameHelper" Margin="8,0,0,0"
+                           VerticalAlignment="Center" FontSize="13" FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+            </StackPanel>
+        </Grid>
 
         <!-- 提示区（仅出现时占高）：通用信息 / 被覆盖 / 扫描失败 -->
         <StackPanel Grid.Row="1" Margin="16,4,16,0">

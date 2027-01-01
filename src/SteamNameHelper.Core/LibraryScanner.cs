@@ -33,7 +33,8 @@ public sealed class LibraryScanner
             ScanLibraryManifests(libraryPath, games, warnings);
         }
 
-        int appInfoVersion = ScanAppInfo(steamRoot, games, warnings);
+        (int appInfoVersion, int appInfoEntryCount, Dictionary<string, int> skippedUninstalled) =
+            ScanAppInfo(steamRoot, games, warnings);
 
         // 合并完成后剔除已知非游戏：已安装 manifest 无条件加入（DLC/工具/Demo/原声带等
         // 也有 appmanifest），须按 appinfo 的 type 过滤，否则总数会多于 Steam 库游戏数。
@@ -42,13 +43,14 @@ public sealed class LibraryScanner
         foreach (GameEntry entry in games.Values.ToList())
         {
             string? type = entry.AppType?.Trim().ToLowerInvariant();
-            if (string.IsNullOrEmpty(type) || type == "game")
+            if ((string.IsNullOrEmpty(type) || type == "game") && entry.ParentAppId == 0)
             {
                 continue;
             }
 
             games.Remove(entry.AppId);
-            filteredByType[type] = filteredByType.GetValueOrDefault(type) + 1;
+            string filterKey = entry.ParentAppId > 0 && type == "game" ? "有父应用" : type!;
+            filteredByType[filterKey] = filteredByType.GetValueOrDefault(filterKey) + 1;
         }
 
         foreach (GameEntry game in games.Values)
@@ -58,7 +60,13 @@ public sealed class LibraryScanner
 
         var sorted = games.Values.OrderBy(game => game.AppId).ToList();
         var statistics = new ScanStatistics(
-            sorted.Count, filteredByType.Values.Sum(), filteredByType);
+            sorted.Count, filteredByType.Values.Sum(), filteredByType,
+            InstalledCount: sorted.Count(game => game.Installed),
+            UninstalledCount: sorted.Count(game => !game.Installed),
+            UnknownTypeCount: sorted.Count(
+                game => string.IsNullOrEmpty(game.AppType?.Trim())),
+            AppInfoEntryCount: appInfoEntryCount,
+            SkippedUninstalledByType: skippedUninstalled);
         return new ScanResult(sorted, libraryPaths, warnings, appInfoVersion, statistics);
     }
 
@@ -125,8 +133,12 @@ public sealed class LibraryScanner
         }
     }
 
-    /// <summary>扫 appinfo 并合并；返回 appinfo 版本（无 appinfo 或无法识别时 0）。</summary>
-    private static int ScanAppInfo(string steamRoot, Dictionary<uint, GameEntry> games, List<string> warnings)
+    /// <summary>
+    /// 扫 appinfo 并合并；返回 appinfo 版本（无 appinfo 或无法识别时 0）、
+    /// appinfo 条目总数、未安装非游戏跳过的分类计数（供总数构成诊断）。
+    /// </summary>
+    private static (int Version, int EntryCount, Dictionary<string, int> SkippedByType) ScanAppInfo(
+        string steamRoot, Dictionary<uint, GameEntry> games, List<string> warnings)
     {
         var appInfoFiles = new List<string>();
         string? singleFile = SteamPaths.FindAppInfoFile(steamRoot);
@@ -140,6 +152,8 @@ public sealed class LibraryScanner
         }
 
         int version = 0;
+        int entryCount = 0;
+        var skippedByType = new Dictionary<string, int>();
         foreach (string appInfoPath in appInfoFiles)
         {
             IReadOnlyList<AppInfoEntry> entries;
@@ -159,6 +173,7 @@ public sealed class LibraryScanner
                 continue;
             }
 
+            entryCount += entries.Count;
             foreach (AppInfoEntry entry in entries)
             {
                 if (games.TryGetValue(entry.AppId, out GameEntry? existing))
@@ -168,15 +183,25 @@ public sealed class LibraryScanner
                         existing.InAppInfo = true;
                         existing.AppInfoPath = appInfoPath;
                         existing.AppType = entry.Type;
+                        existing.ParentAppId = entry.ParentAppId;
                     }
 
                     continue;
                 }
 
-                // 未安装条目仅当 type 为 game 时作为未安装游戏加入。
+                // 未安装条目仅当 type 为 game 且无父应用时作为未安装游戏加入；
+                // 带 common/parent 的是 DLC 等附加内容（个别 type 误标 game），不计入游戏总数。
                 if (!string.Equals(entry.Type, "game", StringComparison.OrdinalIgnoreCase)
-                    || string.IsNullOrWhiteSpace(entry.Name))
+                    || string.IsNullOrWhiteSpace(entry.Name)
+                    || entry.ParentAppId > 0)
                 {
+                    string skipKey = entry.ParentAppId > 0
+                        && string.Equals(entry.Type, "game", StringComparison.OrdinalIgnoreCase)
+                        ? "有父应用"
+                        : string.IsNullOrWhiteSpace(entry.Type)
+                            ? "无类型"
+                            : entry.Type.Trim().ToLowerInvariant();
+                    skippedByType[skipKey] = skippedByType.GetValueOrDefault(skipKey) + 1;
                     continue;
                 }
 
@@ -194,7 +219,7 @@ public sealed class LibraryScanner
             }
         }
 
-        return version;
+        return (version, entryCount, skippedByType);
     }
 
     private static string? ResolveEnglishName(string currentName, uint appId)

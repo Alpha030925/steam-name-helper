@@ -69,7 +69,7 @@ public static class AppInfoFile
         var entries = new List<AppInfoEntry>(parsed.Records.Count);
         foreach (Record record in parsed.Records)
         {
-            entries.Add(new AppInfoEntry(record.AppId, record.Name, record.Type));
+            entries.Add(new AppInfoEntry(record.AppId, record.Name, record.Type, record.ParentAppId));
         }
 
         return entries;
@@ -152,6 +152,7 @@ public static class AppInfoFile
         public required uint AppId { get; init; }
         public string? Name { get; set; }
         public string? Type { get; set; }
+        public uint ParentAppId { get; set; }
 
         /// <summary>common/name 值字节区间（不含结尾 NUL），无 name 时为 -1。</summary>
         public int NameValueStart { get; set; } = -1;
@@ -486,6 +487,7 @@ public static class AppInfoFile
         public required string Key { get; init; }
         public required byte Type { get; init; }
         public string? StringValue { get; set; }
+        public long NumberValue { get; set; }
         public List<KvEntry>? Children { get; set; }
         public int ValueStart { get; set; } = -1;
         public int ValueEnd { get; set; } = -1;
@@ -534,6 +536,19 @@ public static class AppInfoFile
         {
             record.Type = type.StringValue;
         }
+
+        // common/parent：DLC 等附加内容指向父游戏（字符串或 int 两种写出形态都见过）。
+        KvEntry? parent = common.Children.FirstOrDefault(
+            child => string.Equals(child.Key, "parent", StringComparison.OrdinalIgnoreCase));
+        if (parent is { Type: 0x01 }
+            && uint.TryParse(parent.StringValue, out uint parentId))
+        {
+            record.ParentAppId = parentId;
+        }
+        else if (parent is { Type: 0x02 } && parent.NumberValue > 0)
+        {
+            record.ParentAppId = (uint)parent.NumberValue;
+        }
     }
 
     private static KvEntry ReadKvEntry(
@@ -577,6 +592,10 @@ public static class AppInfoFile
                 entry.ValueEnd = valueEnd;
                 break;
             case 0x02: // int32
+                EnsureRange(bytes, pos, 4, end, path, $"appid {appId} binary KV int32");
+                entry.NumberValue = BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(pos, 4));
+                pos += 4;
+                break;
             case 0x03: // float32
             case 0x04: // pointer
             case 0x06: // color

@@ -116,6 +116,15 @@ public static class BuiltInNames
                 $"内置词表第 {index} 条字段不完整（需要正整数 appId、非空 english 与 chinese）。");
         }
 
-        return new BuiltInName(appId.Value, english.Trim(), chinese.Trim());
+        // 加载时再过一遍全中文化清洗：词表文件即使混入中英混排/特殊符号，
+        // 显示与写入 Steam 的也始终是纯中文名。清洗后无汉字视为词表损坏。
+        string cleaned = NameCleaner.CleanChinese(chinese.Trim());
+        if (!NameCleaner.HasCjk(cleaned))
+        {
+            throw new SteamDataException(
+                $"内置词表第 {index} 条中文名全中文化后无汉字（{chinese}）。");
+        }
+
+        return new BuiltInName(appId.Value, english.Trim(), cleaned);
     }
 }

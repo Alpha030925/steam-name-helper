@@ -1,4 +1,7 @@
+using System.IO;
+using System.Reflection;
 using System.Windows;
+using System.Windows.Media.Imaging;
 using SteamNameHelper.App.Services;
 using SteamNameHelper.App.ViewModels;
 using Wpf.Ui.Controls;
@@ -17,7 +20,39 @@ public partial class MainWindow : FluentWindow
     {
         InitializeComponent();
         DataContext = _viewModel;
+        LoadLogo();
         Loaded += OnLoaded;
+    }
+
+    /// <summary>
+    /// 标题栏 logo 从嵌入资源代码加载（不走 XAML 资源转换，v1.3.2 教训）；
+    /// 加载失败只记日志、不影响启动。
+    /// </summary>
+    private void LoadLogo()
+    {
+        try
+        {
+            using Stream? stream = Assembly.GetExecutingAssembly()
+                .GetManifestResourceStream("SteamNameHelper.App.Assets.logo.png");
+            if (stream is null)
+            {
+                CrashLog.Write(new InvalidOperationException("标题栏 logo 嵌入资源缺失"),
+                    "MainWindow.LoadLogo");
+                return;
+            }
+
+            var image = new BitmapImage();
+            image.BeginInit();
+            image.CacheOption = BitmapCacheOption.OnLoad;
+            image.StreamSource = stream;
+            image.EndInit();
+            image.Freeze();
+            LogoImage.Source = image;
+        }
+        catch (Exception ex)
+        {
+            CrashLog.Write(ex, "MainWindow.LoadLogo");
+        }
     }
 
     private async void OnLoaded(object sender, RoutedEventArgs e)

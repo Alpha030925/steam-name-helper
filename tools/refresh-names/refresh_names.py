@@ -71,6 +71,52 @@ def clean(name: str) -> str:
     return re.sub(r"\s+", " ", name).strip()
 
 
+# 全中文化口径（用户 2027-01-01 定）：译名只保留汉字、阿拉伯数字（系列号）
+# 与中文标点（：！？、，。）；去除中英混排的英文部分、书名号/括号等特殊符号、
+# 日文假名。罗马数字系列号转阿拉伯数字（II→2、V→5；单个 I/X 歧义大，按字母去除）。
+# 与 Core 的 NameCleaner 规则保持一致，改一处须同步另一处。
+_ROMAN = {"II": 2, "III": 3, "IV": 4, "V": 5, "VI": 6, "VII": 7, "VIII": 8,
+          "IX": 9, "XI": 11, "XII": 12, "XIII": 13, "XIV": 14, "XV": 15, "XVI": 16}
+_ROMAN_RE = re.compile(
+    r"(?<![A-Za-z])(XVI|XIV|XIII|XII|XI|XV|IX|VIII|VII|VI|IV|III|II|V)(?![A-Za-z])")
+_KEEP_RE = re.compile(r"[^\u4e00-\u9fff0-9：！？、，。 ]")
+
+
+# 全中文化后会被洗残的知名游戏人工修正（清洗规则的例外表，新增须有通行译名依据）。
+CLEAN_OVERRIDES = {
+    4570: "战锤40000：战争黎明周年纪念版",
+    12480: "第9连队：恐怖之源",
+    55150: "战锤40000：星际战士",
+    200510: "幽浮：未知敌人",
+    271590: "侠盗猎车手5传承版",
+    281410: "狼穴尖兵2",
+    292140: "最终幻想13之2",
+    306130: "上古卷轴在线",
+    307960: "捍卫雄鹰：斯大林格勒战役",
+    359870: "最终幻想10与10之2高清重制版",
+    392160: "星际之旅4：基石",
+    768520: "红至日2：幸存者",
+    831560: "无双蛇魔4",
+    1238020: "质量效应3数字豪华版",
+    1257610: "监狱建筑师2",
+    1272080: "收获日3",
+    1277400: "怪物猎人物语2：破灭之翼",
+}
+
+
+def clean_chinese(name: str) -> str:
+    # 全角字母/数字转半角（女神异闻录６→女神异闻录6），全角冒号统一。
+    name = "".join(
+        chr(ord(ch) - 0xFEE0) if "\uff01" <= ch <= "\uff5e" else ch for ch in name)
+    name = name.replace(":", "：").replace("!", "！").replace("?", "？")
+    name = _ROMAN_RE.sub(lambda m: str(_ROMAN[m.group(1)]), name)
+    name = _KEEP_RE.sub(" ", name)
+    name = re.sub(r"\s+", " ", name)
+    name = re.sub(r"\s*：\s*", "：", name)
+    name = re.sub(r"：{2,}", "：", name)
+    return name.strip(" ：！？、，。")
+
+
 class Fetcher:
     """带缓存、限速与退避重试的请求器；缓存落盘以便断点续跑。"""
 
@@ -301,7 +347,9 @@ def evaluate(item: dict):
         return None, None, "乱码/空"
     if not CJK.search(chinese):
         return None, None, "无汉字(商店无中文名)"
-    chinese = clean(to_simplified(chinese))
+    chinese = clean_chinese(clean(to_simplified(chinese)))
+    if not CJK.search(chinese):
+        return None, None, "全中文化后无汉字"
     if chinese == english:
         return None, None, "中文名=英文名(原名已含中文)"
     if len(chinese) > 40:
@@ -328,7 +376,7 @@ def evaluate_tw(item: dict):
         return None, None, "乱码/空"
     if not CJK.search(traditional):
         return None, None, "无汉字(商店无中文名)"
-    chinese = clean(to_simplified(traditional))
+    chinese = clean_chinese(clean(to_simplified(traditional)))
     if not chinese or not CJK.search(chinese):
         return None, None, "转换后无汉字"
     if chinese == english:
@@ -375,7 +423,8 @@ def run_incremental(args) -> int:
       3. 按发行日期倒序的近期新游（既不支持简/繁、但商店页挂中文名的）。
     已有条目不删除；仅人工补位条目在商店出现中文名时按官方优先替换。
     """
-    curated = {e["appId"]: e for e in json.loads(args.curated.read_text(encoding="utf-8"))}
+    curated = {e["appId"]: {**e, "chinese": clean_chinese(e["chinese"])}
+               for e in json.loads(args.curated.read_text(encoding="utf-8"))}
     previous = {e["appId"]: e for e in json.loads(args.out.read_text(encoding="utf-8"))}
     state_path = HERE / "state.json"
     state = json.loads(state_path.read_text(encoding="utf-8"))
@@ -457,6 +506,10 @@ def run_incremental(args) -> int:
           f"新增简中 {len(recent_zh)}、繁体转换 {len(recent_tw)}", flush=True)
 
     fetcher.save(force=True)
+    # 存量条目同样过全中文化清洗（口径变更后首次增量运行即完成全表清洗）。
+    for entry in merged.values():
+        entry["chinese"] = CLEAN_OVERRIDES.get(
+            entry["appId"], clean_chinese(entry["chinese"]))
     entries = [merged[a] for a in sorted(merged)]
     lines = ["["]
     for i, entry in enumerate(entries):
@@ -509,7 +562,8 @@ def main():
     if args.incremental:
         return run_incremental(args)
 
-    curated = {e["appId"]: e for e in json.loads(args.curated.read_text(encoding="utf-8"))}
+    curated = {e["appId"]: {**e, "chinese": clean_chinese(e["chinese"])}
+               for e in json.loads(args.curated.read_text(encoding="utf-8"))}
     previous = {}
     if args.out.exists():
         previous = {e["appId"]: e for e in json.loads(args.out.read_text(encoding="utf-8"))}

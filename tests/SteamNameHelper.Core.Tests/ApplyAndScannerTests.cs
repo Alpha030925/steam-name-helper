@@ -262,6 +262,44 @@ public class LibraryScannerTests
         Assert.Equal(1, result.Statistics.FilteredByType["demo"]);
         Assert.Equal(1, result.Statistics.FilteredByType["music"]);
         Assert.Equal("DLC 1、工具 1、Demo 1、其他 1", result.Statistics.DescribeFiltered());
+
+        // 总数构成诊断：已安装 730+777、未安装 440、类型未知 777、appinfo 共 7 条，
+        // 未安装 DLC 1235 计入跳过分类。
+        Assert.Equal(2, result.Statistics.InstalledCount);
+        Assert.Equal(1, result.Statistics.UninstalledCount);
+        Assert.Equal(1, result.Statistics.UnknownTypeCount);
+        Assert.Equal(7, result.Statistics.AppInfoEntryCount);
+        Assert.Equal(1, result.Statistics.SkippedUninstalledByType!["dlc"]);
+        Assert.Contains("已安装 2、未安装 1", result.Statistics.DescribeComposition());
+    }
+
+    [Fact]
+    public void ScanFiltersEntriesWithParentApp()
+    {
+        using var temp = new TempDir();
+        // 已安装条目 type 误标 game 但带 common/parent（附加内容），不应计入游戏总数。
+        temp.WriteFile("steam/steamapps/appmanifest_730.acf", ManifestText(730, "Counter-Strike 2"));
+        temp.WriteFile("steam/steamapps/appmanifest_2001.acf", ManifestText(2001, "Some Addon"));
+        BinKv RootWithParent(string name, string parent) => BinKv.Map(
+            "appinfo",
+            BinKv.Map("common",
+                BinKv.Str("name", name),
+                BinKv.Str("type", "game"),
+                BinKv.Str("parent", parent)));
+        temp.WriteBytes(
+            "steam/appcache/appinfo.vdf",
+            AppInfoTestData.BuildSingleFile(
+                41,
+                (730, AppInfoTestData.MakeRoot("Counter-Strike 2", "game")),
+                (2001, RootWithParent("Some Addon", "730")),
+                (2002, RootWithParent("Uninstalled Addon", "730")),
+                (440, AppInfoTestData.MakeRoot("Team Fortress 2", "game"))));
+
+        ScanResult result = new LibraryScanner().Scan(temp.Combine("steam"));
+
+        Assert.Equal(new uint[] { 440, 730 }, result.Games.Select(g => g.AppId).ToArray());
+        Assert.Equal(1, result.Statistics.FilteredByType["有父应用"]);
+        Assert.Equal(1, result.Statistics.SkippedUninstalledByType!["有父应用"]);
     }
 
     [Fact]
