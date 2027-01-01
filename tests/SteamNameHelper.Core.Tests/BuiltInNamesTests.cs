@@ -10,9 +10,9 @@ namespace SteamNameHelper.Core.Tests;
 public class BuiltInNamesTableTests
 {
     [Fact]
-    public void CountAtLeast10000()
+    public void CountAtLeast18000()
     {
-        Assert.True(BuiltInNames.Count >= 10000, $"内置词表仅 {BuiltInNames.Count} 条，应不少于 10000 条");
+        Assert.True(BuiltInNames.Count >= 18000, $"内置词表仅 {BuiltInNames.Count} 条，应不少于 18000 条");
     }
 
     [Fact]
@@ -34,7 +34,8 @@ public class BuiltInNamesTableTests
     }
 
     [Theory]
-    // 商店官方名为主、人工译名补位（反恐精英/半条命商店无中文名，靠人工补位）。
+    // 来源优先级：商店简中名 > 商店繁体名（转简体）> 人工译名补位
+    // （反恐精英/半条命商店简/繁均无中文名，靠人工补位）。
     [InlineData(10u, "反恐精英")] // Counter-Strike（人工补位）
     [InlineData(70u, "半条命")] // Half-Life（人工补位）
     [InlineData(292030u, "巫师3：狂猎 — 重制版")] // The Witcher 3（商店官方名）
@@ -45,6 +46,11 @@ public class BuiltInNamesTableTests
     [InlineData(949230u, "《都市：天际线2》")] // Cities: Skylines II（商店官方名）
     [InlineData(2379780u, "小丑牌")] // Balatro
     [InlineData(1086940u, "博德之门3")] // Baldur's Gate 3（商店官方名）
+    [InlineData(4570u, "《Warhammer 40,000: Dawn of War》周年纪念版")] // 繁体官方名转简体
+    [InlineData(2059810u, "大富翁4")] // Richman 4（繁体官方名）
+    [InlineData(4766400u, "童话 Online")] // Fairyland Online（繁体官方名转简体）
+    [InlineData(1361510u, "忍者龟：施莱德的复仇")] // 简中名曾被繁体误判过滤，现已救回
+    [InlineData(17470u, "《绝命异次元》 (2008年)")] // Dead Space（人工译名被繁体官方名覆盖）
     public void KnownEntries(uint appId, string expectedChinese)
     {
         Assert.True(BuiltInNames.TryGet(appId, out BuiltInName entry), $"词表缺少 appid {appId}");

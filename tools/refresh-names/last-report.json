@@ -1,0 +1,189 @@
+{
+  "total": 18954,
+  "storeEntries": 16998,
+  "simplifiedStoreEntries": 17037,
+  "traditionalConvertedEntries": 1334,
+  "curatedFallback": 583,
+  "curatedCoveredByStore": 330,
+  "curatedCoveredByTraditional": 12,
+  "coveredExamples": [
+    {
+      "appId": 8870,
+      "curated": "生化奇兵：无限",
+      "store": "生化奇兵：无限"
+    },
+    {
+      "appId": 10500,
+      "curated": "帝国：全面战争",
+      "store": "全面战争：帝国 - 终极版"
+    },
+    {
+      "appId": 33230,
+      "curated": "刺客信条 2",
+      "store": "刺客信条2"
+    },
+    {
+      "appId": 34330,
+      "curated": "全面战争：幕府将军 2",
+      "store": "全面战争：幕府将军2"
+    },
+    {
+      "appId": 40700,
+      "curated": "机械迷城",
+      "store": "机械迷城 (Machinarium)"
+    },
+    {
+      "appId": 48190,
+      "curated": "刺客信条：兄弟会",
+      "store": "刺客信条：兄弟会"
+    },
+    {
+      "appId": 107410,
+      "curated": "武装突袭 3",
+      "store": "武装突袭3"
+    },
+    {
+      "appId": 201870,
+      "curated": "刺客信条：启示录",
+      "store": "刺客信条：启示录"
+    },
+    {
+      "appId": 206440,
+      "curated": "去月球",
+      "store": "To the Moon《去月球》"
+    },
+    {
+      "appId": 207490,
+      "curated": "雷曼：起源",
+      "store": "雷曼：起源"
+    }
+  ],
+  "coveredByTraditionalExamples": [
+    {
+      "appId": 17470,
+      "curated": "死亡空间",
+      "storeTraditionalConverted": "《绝命异次元》 (2008年)"
+    },
+    {
+      "appId": 413420,
+      "curated": "超级弹丸论破 2",
+      "storeTraditionalConverted": "超级枪弹辩驳2 再会了绝望学园"
+    },
+    {
+      "appId": 601050,
+      "curated": "进击的巨人 2",
+      "storeTraditionalConverted": "进击的巨人２"
+    },
+    {
+      "appId": 948740,
+      "curated": "AI：梦境档案",
+      "storeTraditionalConverted": "AI：梦境档案"
+    },
+    {
+      "appId": 1172470,
+      "curated": "Apex 英雄",
+      "storeTraditionalConverted": "《Apex 英雄》"
+    },
+    {
+      "appId": 1222680,
+      "curated": "极品飞车：热度",
+      "storeTraditionalConverted": "《极速快感：热焰》"
+    },
+    {
+      "appId": 1238060,
+      "curated": "死亡空间 3",
+      "storeTraditionalConverted": "绝命异次元3"
+    },
+    {
+      "appId": 1238820,
+      "curated": "战地 3",
+      "storeTraditionalConverted": "《战地风云3》"
+    },
+    {
+      "appId": 1238860,
+      "curated": "战地 4",
+      "storeTraditionalConverted": "《战地风云4》"
+    },
+    {
+      "appId": 1277400,
+      "curated": "怪物猎人物语 2：毁灭之翼",
+      "storeTraditionalConverted": "Monster Hunter Stories 2: 破灭之翼"
+    }
+  ],
+  "traditionalResidueRescued": 324,
+  "traditionalResidueTotal": 347,
+  "scanned": 69184,
+  "filters": {
+    "无汉字(商店无中文名)": 37898,
+    "过长>40字": 110,
+    "中文名=英文名(原名已含中文)": 4250,
+    "含HTML标签": 3,
+    "查不到/下架": 2,
+    "非游戏(type≠0)": 1
+  },
+  "scannedTraditional": 34648,
+  "filtersTraditional": {
+    "无汉字(商店无中文名)": 19075,
+    "过长>40字": 76,
+    "中文名=英文名(原名已含中文)": 824,
+    "含HTML标签": 1
+  },
+  "diffVsPrevious": {
+    "added": 1653,
+    "removed": 0,
+    "renamed": 103,
+    "renamedExamples": [
+      {
+        "appId": 17470,
+        "before": "死亡空间",
+        "after": "《绝命异次元》 (2008年)"
+      },
+      {
+        "appId": 363150,
+        "before": "三国志 13",
+        "after": "三国志13"
+      },
+      {
+        "appId": 413420,
+        "before": "超级弹丸论破 2",
+        "after": "超级枪弹辩驳2 再会了绝望学园"
+      },
+      {
+        "appId": 555580,
+        "before": "魔神少女 Episode 2 -願望的代價-",
+        "after": "魔神少女 Episode 2 -愿望的代价-"
+      },
+      {
+        "appId": 601050,
+        "before": "进击的巨人 2",
+        "after": "进击的巨人２"
+      },
+      {
+        "appId": 799640,
+        "before": "餐癮地城",
+        "after": "餐瘾地城"
+      },
+      {
+        "appId": 831560,
+        "before": "WARRIORS OROCHI 4 / 無雙OROCHI 蛇魔３",
+        "after": "WARRIORS OROCHI 4 / 无双OROCHI 蛇魔３"
+      },
+      {
+        "appId": 892970,
+        "before": "英灵神殿",
+        "after": "Valheim: 英灵神殿"
+      },
+      {
+        "appId": 928440,
+        "before": "Azure Reflections / 舞華蒼魔鏡",
+        "after": "Azure Reflections / 舞华苍魔镜"
+      },
+      {
+        "appId": 943260,
+        "before": "落難航船:詛咒之島的探險者",
+        "after": "落难航船:诅咒之岛的探险者"
+      }
+    ]
+  },
+  "requests": 0
+}
