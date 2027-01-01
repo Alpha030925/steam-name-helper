@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
 using System.Windows;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -70,6 +71,12 @@ public partial class MainViewModel : ObservableObject
 
     [ObservableProperty]
     private GameRowViewModel? _selectedGame;
+
+    [ObservableProperty]
+    private bool _showCoverArt = true;
+
+    [ObservableProperty]
+    private BitmapImage? _coverImage;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(StatsText))]
@@ -372,6 +379,7 @@ public partial class MainViewModel : ObservableObject
             _script = settings.Script;
             AutoRepairOnLogon = settings.AutoRepairOnLogon;
             BackupRetentionCount = settings.BackupRetentionCount;
+            ShowCoverArt = settings.ShowCoverArt;
             SteamPath = SteamLocator.NormalizePath(settings.SteamPath) ?? string.Empty;
         }
     }
@@ -440,6 +448,7 @@ public partial class MainViewModel : ObservableObject
                 Script = _script,
                 AutoRepairOnLogon = AutoRepairOnLogon,
                 BackupRetentionCount = BackupRetentionCount,
+                ShowCoverArt = ShowCoverArt,
             });
         }
         catch (Exception ex)
@@ -517,6 +526,59 @@ public partial class MainViewModel : ObservableObject
         catch (Exception ex)
         {
             AddLog($"自动清理旧备份失败：{ex.Message}");
+        }
+    }
+
+    partial void OnShowCoverArtChanged(bool value)
+    {
+        if (_loading)
+        {
+            return;
+        }
+
+        SaveSettings();
+        AddLog(value ? "已开启游戏封面图。" : "已关闭游戏封面图，不再联网取图。");
+        _ = LoadCoverAsync(SelectedGame);
+    }
+
+    partial void OnSelectedGameChanged(GameRowViewModel? value) => _ = LoadCoverAsync(value);
+
+    private int _coverRequestId;
+
+    /// <summary>选中游戏时异步加载封面图；快速切换时以最后一次请求为准，失败占位不报错。</summary>
+    private async Task LoadCoverAsync(GameRowViewModel? game)
+    {
+        var requestId = ++_coverRequestId;
+        CoverImage = null;
+        if (game is null || !ShowCoverArt)
+        {
+            return;
+        }
+
+        var bytes = await CoverArtService.GetCoverAsync(
+            game.AppId, SteamPath, CrashLog.DataDirectory, allowDownload: true);
+        if (bytes is null || requestId != _coverRequestId)
+        {
+            return;
+        }
+
+        try
+        {
+            var image = new BitmapImage();
+            using var stream = new MemoryStream(bytes);
+            image.BeginInit();
+            image.CacheOption = BitmapCacheOption.OnLoad;
+            image.StreamSource = stream;
+            image.EndInit();
+            image.Freeze();
+            if (requestId == _coverRequestId)
+            {
+                CoverImage = image;
+            }
+        }
+        catch
+        {
+            // 图片损坏时占位显示。
         }
     }
 
