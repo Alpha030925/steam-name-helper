@@ -343,35 +343,3 @@ public class LibraryScannerTests
         Assert.Throws<SteamDataException>(() => new LibraryScanner().Scan(temp.Combine("missing")));
     }
 }
-
-public class ExporterTests
-{
-    [Fact]
-    public void CsvEscaping()
-    {
-        var rows = new[]
-        {
-            new ExportRow(730, "Counter-Strike 2", "反恐精英 2", "BuiltIn", true),
-            new ExportRow(1, "Game, With Comma", "带\"引号\"", "Custom", false),
-            new ExportRow(2, "Line1\nLine2", null, "None", false),
-        };
-        string csv = Exporter.ToCsv(rows);
-        string[] lines = csv.Split("\r\n");
-        Assert.Equal("AppId,CurrentName,ChineseName,Source,Installed", lines[0]);
-        Assert.Equal("730,Counter-Strike 2,反恐精英 2,BuiltIn,True", lines[1]);
-        Assert.Equal("1,\"Game, With Comma\",\"带\"\"引号\"\"\",Custom,False", lines[2]);
-        Assert.Contains("\"Line1\nLine2\",,None,False", csv);
-        Assert.EndsWith("\r\n", csv);
-    }
-
-    [Fact]
-    public void JsonExport()
-    {
-        var rows = new[] { new ExportRow(730, "Counter-Strike 2", "反恐精英 2", "BuiltIn", true) };
-        string json = Exporter.ToJson(rows);
-        Assert.Contains("反恐精英 2", json); // 中文不转义
-        Assert.Contains("\"appId\": 730", json);
-        Assert.Contains("\"installed\": true", json);
-    }
-
-}

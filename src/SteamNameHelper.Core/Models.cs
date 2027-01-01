@@ -231,9 +231,6 @@ public sealed record ApplyResult(int ChangedGames, string? BackupId, IReadOnlyLi
 public sealed record AppInfoEntry(
     uint AppId, string? Name, string? Type, uint ParentAppId = 0, string? LocalizedName = null);
 
-/// <summary>导出用的一行。</summary>
-public sealed record ExportRow(uint AppId, string CurrentName, string? ChineseName, string Source, bool Installed);
-
 /// <summary>
 /// Core 层的数据/IO 错误：文件损坏、格式不支持、校验失败等统一以此抛出，
 /// 调用方只需处理这一种异常（参数错误仍抛 ArgumentException，取消仍抛 OperationCanceledException）。

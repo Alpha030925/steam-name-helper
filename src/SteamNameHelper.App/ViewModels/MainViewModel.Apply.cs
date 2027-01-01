@@ -7,7 +7,7 @@ using Wpf.Ui.Controls;
 
 namespace SteamNameHelper.App.ViewModels;
 
-/// <summary>汉化应用与撤销上次应用。</summary>
+/// <summary>汉化与撤销。</summary>
 public partial class MainViewModel
 {
     private bool CanApplySelected() => !IsBusy && SelectedCount > 0;
@@ -46,7 +46,7 @@ public partial class MainViewModel
         }
 
         var changes = writable.Select(item => item.Change!).ToList();
-        await ExecuteApplyAsync(changes, DescribeChanges("一键汉化", changes), isUndo: false);
+        await ExecuteApplyAsync(changes, DescribeChanges("汉化", changes), isUndo: false);
     }
 
     private PreviewItem BuildPreviewItem(GameRowViewModel row)
@@ -103,7 +103,7 @@ public partial class MainViewModel
         }
         catch (Exception ex)
         {
-            ShowInfo("撤销失败", $"读取上次应用记录失败：{ex.Message}", InfoBarSeverity.Error);
+            ShowInfo("撤销失败", $"读取撤销记录失败：{ex.Message}", InfoBarSeverity.Error);
             AddLog($"撤销失败，读取记录出错：{ex.Message}");
             UpdateLastApplyState();
             return;
@@ -111,7 +111,7 @@ public partial class MainViewModel
 
         if (batch is null || batch.Items.Count == 0)
         {
-            ShowInfo("无可撤销记录", "没有上次应用记录。", InfoBarSeverity.Informational);
+            ShowInfo("无可撤销记录", "没有撤销记录。", InfoBarSeverity.Informational);
             UpdateLastApplyState();
             return;
         }
@@ -121,7 +121,7 @@ public partial class MainViewModel
             batch.Items.Select(item =>
                 $"• {item.AppliedName}（AppId {item.AppId}）→ 恢复为 {item.OriginalName}"));
         var confirm = new ConfirmDialog(
-            "撤销上次应用",
+            "撤销",
             $"将撤销以下 {batch.Items.Count} 个游戏的汉化名称，恢复为汉化前的原名" +
             $"（应用时间 {batch.AppliedAtUtc.ToLocalTime():yyyy-MM-dd HH:mm:ss}）：{Environment.NewLine}{undoLines}" +
             $"{Environment.NewLine}写入前会自动备份当前文件。",
@@ -147,7 +147,7 @@ public partial class MainViewModel
                 NameSource.None,
                 item.TargetFiles))
             .ToList();
-        await ExecuteApplyAsync(changes, DescribeChanges("撤销上次应用", changes), isUndo: true);
+        await ExecuteApplyAsync(changes, DescribeChanges("撤销", changes), isUndo: true);
     }
 
     /// <summary>备份描述带具体游戏名：最多列 3 款，其余以「等」收尾，完整明细在 manifest 中。</summary>
@@ -235,11 +235,11 @@ public partial class MainViewModel
                     }
 
                     _lastApplyStore.Delete();
-                    AddLog("已撤销上次应用并清除记录。");
+                    AddLog("已撤销并清除记录。");
                 }
                 else
                 {
-                    AddLog("撤销存在错误，保留上次应用记录以便重试。");
+                    AddLog("撤销存在错误，保留撤销记录以便重试。");
                 }
             }
             else if (verified.Count > 0)

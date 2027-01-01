@@ -169,52 +169,6 @@ public partial class MainViewModel
         }
     }
 
-    /// <summary>导出未汉化清单：单个入口，格式由保存对话框所选文件类型/扩展名决定。</summary>
-    [RelayCommand]
-    private void ExportUnlocalized()
-    {
-        var rows = _allRows
-            .Where(row => row.Status is GameStatus.NoTranslation or GameStatus.NotLocalized)
-            .OrderBy(row => row.AppId)
-            .Select(row => new ExportRow(
-                row.AppId, row.CurrentName, row.ChineseName, row.Source.ToString(), row.Installed))
-            .ToList();
-        if (rows.Count == 0)
-        {
-            ShowInfo("无可导出项", _allRows.Count == 0
-                ? "请先扫描游戏库。"
-                : "当前没有无译名或未汉化的游戏。", InfoBarSeverity.Informational);
-            return;
-        }
-
-        var dialog = new SaveFileDialog
-        {
-            Title = "导出未汉化清单",
-            Filter = "CSV 文件 (*.csv)|*.csv|JSON 文件 (*.json)|*.json",
-            FileName = "unlocalized.csv",
-            AddExtension = true,
-        };
-        if (dialog.ShowDialog() != true)
-        {
-            return;
-        }
-
-        try
-        {
-            var format = Exporter.ResolveFormat(dialog.FileName);
-            var content = Exporter.Serialize(rows, format);
-            // CSV 使用 UTF-8 BOM，方便 Excel 直接打开中文。
-            File.WriteAllText(dialog.FileName, content, new UTF8Encoding(format == ExportFormat.Csv));
-            AddLog($"已导出未汉化清单 {rows.Count} 条到 {dialog.FileName}。");
-            ShowInfo("导出完成", $"已导出 {rows.Count} 条未汉化清单。", InfoBarSeverity.Success);
-        }
-        catch (Exception ex)
-        {
-            ShowInfo("导出失败", ex.Message, InfoBarSeverity.Error);
-            AddLog($"导出未汉化清单失败：{ex.Message}");
-        }
-    }
-
     /// <summary>报告译名问题：打开 GitHub 译名纠错表单并预填 AppId/英文名/当前译名。</summary>
     [RelayCommand]
     private void ReportNameIssue(GameRowViewModel? row)

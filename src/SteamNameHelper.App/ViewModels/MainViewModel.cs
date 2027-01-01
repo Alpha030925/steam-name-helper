@@ -66,7 +66,7 @@ public partial class MainViewModel : ObservableObject
     private string _selectedFilter = "全部";
 
     [ObservableProperty]
-    private string _selectedSort = "状态";
+    private string _selectedSort = "名称";
 
     [ObservableProperty]
     private GameRowViewModel? _selectedGame;
@@ -82,10 +82,6 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(StatsText))]
     private int _notLocalizedCount;
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(StatsText))]
-    private int _noTranslationCount;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(StatsText))]
@@ -153,9 +149,9 @@ public partial class MainViewModel : ObservableObject
     public ObservableCollection<string> LogLines { get; } = [];
 
     public IReadOnlyList<string> FilterOptions { get; } =
-        ["全部", "已汉化", "未汉化", "无译名", "被覆盖"];
+        ["全部", "已汉化", "未汉化"];
 
-    public IReadOnlyList<string> SortOptions { get; } = ["状态", "名称", "AppId"];
+    public IReadOnlyList<string> SortOptions { get; } = ["名称", "AppId"];
 
     public string SteamPathDisplay =>
         string.IsNullOrWhiteSpace(SteamPath) ? "未设置 Steam 目录" : SteamPath;
@@ -171,8 +167,7 @@ public partial class MainViewModel : ObservableObject
 
     /// <summary>底部一行紧凑统计，替代原五张统计卡。</summary>
     public string StatsText =>
-        $"共 {TotalCount} 个游戏 · 已汉化 {LocalizedCount} · 未汉化 {NotLocalizedCount}" +
-        $" · 无译名 {NoTranslationCount} · 被覆盖 {OverwrittenCount}";
+        $"共 {TotalCount} 个游戏 · 已汉化 {LocalizedCount} · 未汉化 {NotLocalizedCount}";
 
     public int SelectedCount => _allRows.Count(row => row.IsSelected);
 
@@ -181,21 +176,6 @@ public partial class MainViewModel : ObservableObject
     public string CrashLogPath => CrashLog.CrashLogPath;
 
     public string AppVersion => CrashLog.AppVersion;
-
-    public int BuiltInCount
-    {
-        get
-        {
-            try
-            {
-                return BuiltInNames.Count;
-            }
-            catch
-            {
-                return 0;
-            }
-        }
-    }
 
     /// <summary>显示模式：中英双语开关（工具栏）与设置页单选共用。</summary>
     public bool IsBilingual
@@ -670,8 +650,7 @@ public partial class MainViewModel : ObservableObject
     {
         TotalCount = _allRows.Count;
         LocalizedCount = _allRows.Count(row => row.Status == GameStatus.Localized);
-        NotLocalizedCount = _allRows.Count(row => row.Status == GameStatus.NotLocalized);
-        NoTranslationCount = _allRows.Count(row => row.Status == GameStatus.NoTranslation);
+        NotLocalizedCount = _allRows.Count(row => row.Status != GameStatus.Localized);
         OverwrittenCount = _allRows.Count(row => row.Status == GameStatus.Overwritten);
     }
 
@@ -681,9 +660,8 @@ public partial class MainViewModel : ObservableObject
         query = SelectedFilter switch
         {
             "已汉化" => query.Where(row => row.Status == GameStatus.Localized),
-            "未汉化" => query.Where(row => row.Status == GameStatus.NotLocalized),
-            "无译名" => query.Where(row => row.Status == GameStatus.NoTranslation),
-            "被覆盖" => query.Where(row => row.Status == GameStatus.Overwritten),
+            // 未汉化含被覆盖与无译名：状态列仍逐项显示具体状态。
+            "未汉化" => query.Where(row => row.Status != GameStatus.Localized),
             _ => query,
         };
 
@@ -701,11 +679,8 @@ public partial class MainViewModel : ObservableObject
 
         query = SelectedSort switch
         {
-            "名称" => query.OrderBy(row => row.CurrentName, StringComparer.OrdinalIgnoreCase),
             "AppId" => query.OrderBy(row => row.AppId),
-            _ => query
-                .OrderBy(row => StatusSortOrder(row.Status))
-                .ThenBy(row => row.CurrentName, StringComparer.OrdinalIgnoreCase),
+            _ => query.OrderBy(row => row.CurrentName, StringComparer.OrdinalIgnoreCase),
         };
 
         var selected = SelectedGame;
@@ -722,14 +697,6 @@ public partial class MainViewModel : ObservableObject
 
         UpdateEmptyState();
     }
-
-    private static int StatusSortOrder(GameStatus status) => status switch
-    {
-        GameStatus.Overwritten => 0,
-        GameStatus.NotLocalized => 1,
-        GameStatus.NoTranslation => 2,
-        _ => 3,
-    };
 
     private void UpdateEmptyState()
     {
@@ -771,7 +738,7 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void SelectOverwritten()
     {
-        SelectedFilter = "被覆盖";
+        SelectedFilter = "未汉化";
         foreach (var row in _allRows)
         {
             row.IsSelected = row.Status == GameStatus.Overwritten;
