@@ -68,5 +68,5 @@ jobs:
           if ($LASTEXITCODE -eq 0) {
             gh release upload $tag publish/SteamNameHelper.exe publish/SteamNameHelper-self-contained.exe --clobber --repo $env:GITHUB_REPOSITORY
           } else {
-            gh release create $tag publish/SteamNameHelper.exe publish/SteamNameHelper-self-contained.exe --generate-notes --repo $env:GITHUB_REPOSITORY
+            gh release create $tag publish/SteamNameHelper.exe publish/SteamNameHelper-self-contained.exe --notes-file .github/RELEASE_NOTES.md --generate-notes --repo $env:GITHUB_REPOSITORY
           }
