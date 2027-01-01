@@ -223,6 +223,35 @@ public sealed class BackupService
         }
     }
 
+    /// <summary>
+    /// 纯函数：从按创建时间倒序的备份列表中选出应清理的备份 id。
+    /// keepCount &lt;= 0 表示关闭自动清理（返回空）；keepCount &gt;= 1 时保留最近
+    /// keepCount 份（最近一份即撤销所需，永不清理），其余全部选出。
+    /// </summary>
+    public static IReadOnlyList<string> SelectBackupsToDelete(
+        IReadOnlyList<BackupInfo> backupsNewestFirst, int keepCount)
+    {
+        ArgumentNullException.ThrowIfNull(backupsNewestFirst);
+        if (keepCount <= 0 || backupsNewestFirst.Count <= keepCount)
+        {
+            return Array.Empty<string>();
+        }
+
+        return backupsNewestFirst.Skip(keepCount).Select(backup => backup.Id).ToList();
+    }
+
+    /// <summary>按保留策略清理最旧备份，返回实际删除的备份 id。单份删除失败抛错由调用方记录。</summary>
+    public IReadOnlyList<string> CleanupOldBackups(int keepCount)
+    {
+        IReadOnlyList<string> toDelete = SelectBackupsToDelete(ListBackups(), keepCount);
+        foreach (string id in toDelete)
+        {
+            DeleteBackup(id);
+        }
+
+        return toDelete;
+    }
+
     /// <summary>校验 backupId 并解析其目录；含路径分隔符或 .. 直接抛错。</summary>
     private string ResolveBackupDirectory(string backupId)
     {

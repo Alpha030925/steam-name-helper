@@ -215,6 +215,31 @@ public partial class MainViewModel
         }
     }
 
+    /// <summary>报告译名问题：打开 GitHub 译名纠错表单并预填 AppId/英文名/当前译名。</summary>
+    [RelayCommand]
+    private void ReportNameIssue(GameRowViewModel? row)
+    {
+        row ??= SelectedGame;
+        if (row is null)
+        {
+            return;
+        }
+
+        string url = IssueReport.BuildNameCorrectionUrl(row.AppId, row.EnglishName, row.ChineseName);
+        try
+        {
+            Process.Start(new ProcessStartInfo { FileName = url, UseShellExecute = true });
+            AddLog($"已打开译名纠错表单：{row.AppId} {row.CurrentName}。");
+        }
+        catch (Exception ex)
+        {
+            ShowInfo("打开浏览器失败",
+                $"无法打开纠错表单（可能无网络或无默认浏览器）。链接：{url}",
+                InfoBarSeverity.Warning);
+            AddLog($"打开译名纠错表单失败：{ex.Message}；链接：{url}");
+        }
+    }
+
     [RelayCommand]
     private void RefreshBackups()
     {

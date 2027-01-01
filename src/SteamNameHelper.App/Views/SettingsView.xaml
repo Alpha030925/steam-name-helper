@@ -45,11 +45,26 @@
                         <RadioButton Content="浅色模式" GroupName="Theme"
                                      IsChecked="{Binding IsLightTheme}" />
                     </WrapPanel>
+                    <TextBlock Text="中文显示" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    <WrapPanel Margin="0,8,0,14">
+                        <RadioButton Content="简体中文" GroupName="Script" Margin="0,0,20,0"
+                                     IsChecked="{Binding IsSimplified}" />
+                        <RadioButton Content="繁體中文" GroupName="Script"
+                                     IsChecked="{Binding IsTraditional}" />
+                    </WrapPanel>
                     <ui:ToggleSwitch Content="启动时自动扫描"
                                      IsChecked="{Binding AutoScanOnStart}" />
                     <ui:ToggleSwitch Content="启动时检查更新（仅请求 GitHub 最新版信息）"
                                      Margin="0,10,0,0"
                                      IsChecked="{Binding CheckForUpdatesOnStart}" />
+                    <ui:ToggleSwitch Content="登录时自动修复被覆盖的汉化名（计划任务无界面运行）"
+                                     Margin="0,10,0,0"
+                                     IsChecked="{Binding AutoRepairOnLogon}" />
+                    <TextBlock Text="备份保留最近次数（0 表示关闭自动清理）" Margin="0,14,0,6"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    <ui:NumberBox Value="{Binding BackupRetentionCount}" Minimum="0" Maximum="100"
+                                  SpinButtonPlacementMode="Inline" Width="180"
+                                  HorizontalAlignment="Left" />
                 </StackPanel>
             </ui:Card>
 

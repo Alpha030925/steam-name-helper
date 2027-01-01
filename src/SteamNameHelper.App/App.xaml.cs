@@ -3,12 +3,27 @@ using SteamNameHelper.App.Services;
 
 namespace SteamNameHelper.App;
 
-/// <summary>应用入口：构造最早注册崩溃日志，再初始化界面资源。</summary>
+/// <summary>应用入口：构造最早注册崩溃日志；--repair 无界面修复后退出，否则打开主窗口。</summary>
 public partial class App : Application
 {
     public App()
     {
         CrashLog.Register(this);
         InitializeComponent();
+    }
+
+    protected override void OnStartup(StartupEventArgs e)
+    {
+        base.OnStartup(e);
+        if (e.Args.Any(arg => string.Equals(
+                arg, AutoRepairService.RepairArgument, StringComparison.OrdinalIgnoreCase)))
+        {
+            // 登录计划任务触发：无界面修复被覆盖的汉化名，日志落 repair.log，不弹窗、不常驻。
+            AutoRepairService.RunHeadlessRepair();
+            Shutdown();
+            return;
+        }
+
+        new MainWindow().Show();
     }
 }

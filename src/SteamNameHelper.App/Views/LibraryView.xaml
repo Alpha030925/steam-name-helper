@@ -176,6 +176,10 @@
                                HorizontalAlignment="Stretch"
                                Command="{Binding EditNameCommand}"
                                CommandParameter="{Binding SelectedGame}" />
+                    <ui:Button Content="报告译名问题" Margin="0,8,0,0"
+                               HorizontalAlignment="Stretch"
+                               Command="{Binding ReportNameIssueCommand}"
+                               CommandParameter="{Binding SelectedGame}" />
                     <TextBlock Text="{Binding SelectedGame.TargetFilesText}" Margin="0,12,0,0"
                                TextWrapping="Wrap" FontSize="11" LineHeight="16"
                                ToolTip="{Binding SelectedGame.TargetFilesText}"

@@ -88,6 +88,13 @@ public sealed record AppliedRecord(
     DisplayMode Mode,
     DateTimeOffset AppliedAtUtc);
 
+/// <summary>中文显示脚本：简体（默认）或繁体（拟显示名逐字转繁体，双语括号英文不受影响）。</summary>
+public enum ChineseScript
+{
+    Simplified,
+    Traditional,
+}
+
 /// <summary>界面主题。默认深色模式（与历史版本一致），用户可切换为浅色模式并持久化；枚举值名保持 Dark/Light，兼容旧 settings.json。</summary>
 public enum AppTheme
 {
@@ -111,6 +118,15 @@ public sealed class AppSettings
     public bool CheckForUpdatesOnStart { get; set; } = true;
 
     public AppTheme Theme { get; set; } = AppTheme.Dark;
+
+    /// <summary>中文显示脚本（简体/繁体），持久化。</summary>
+    public ChineseScript Script { get; set; } = ChineseScript.Simplified;
+
+    /// <summary>登录时自动修复被 Steam 覆盖的汉化名（计划任务无界面运行，默认关）。</summary>
+    public bool AutoRepairOnLogon { get; set; }
+
+    /// <summary>备份保留最近次数，超限自动清理最旧；0 表示关闭自动清理。默认 10。</summary>
+    public int BackupRetentionCount { get; set; } = 10;
 }
 
 /// <summary>一份备份涉及的单个游戏明细：备份前名称 → 本次写入名称。</summary>

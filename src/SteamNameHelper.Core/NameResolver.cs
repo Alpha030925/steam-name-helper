@@ -35,9 +35,14 @@ public sealed class NameResolver
     /// 或中文已包含英文时只返回中文。
     /// </summary>
     public static string FormatDisplayName(string chinese, string? english, DisplayMode mode)
+        => FormatDisplayName(chinese, english, mode, ChineseScript.Simplified);
+
+    /// <summary>同上，另按脚本转换中文部分（繁体模式逐字转繁体，括号内英文不受影响）。</summary>
+    public static string FormatDisplayName(
+        string chinese, string? english, DisplayMode mode, ChineseScript script)
     {
         ArgumentNullException.ThrowIfNull(chinese);
-        string trimmedChinese = chinese.Trim();
+        string trimmedChinese = ChineseConverter.Convert(chinese.Trim(), script);
         if (trimmedChinese.Length == 0)
         {
             return english?.Trim() ?? string.Empty;

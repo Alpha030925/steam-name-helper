@@ -87,10 +87,14 @@ public partial class GameRowViewModel : ObservableObject
         TargetFiles.Count == 0 ? "无可写入目标文件" : string.Join(Environment.NewLine, TargetFiles);
 
     /// <summary>按当前自定义译名与显示模式刷新译名与状态。</summary>
+    /// <summary>拼音搜索索引（中文名全拼+首字母），Refresh 时预计算。</summary>
+    public string PinyinIndex { get; private set; } = string.Empty;
+
     public void Refresh(
         NameResolver resolver,
         DisplayMode mode,
-        IReadOnlyDictionary<uint, AppliedRecord> appliedState)
+        IReadOnlyDictionary<uint, AppliedRecord> appliedState,
+        ChineseScript script = ChineseScript.Simplified)
     {
         var (chinese, source) = resolver.ResolveChinese(AppId);
         ChineseName = chinese;
@@ -104,7 +108,9 @@ public partial class GameRowViewModel : ObservableObject
 
         DisplayName = chinese is null
             ? string.Empty
-            : NameResolver.FormatDisplayName(chinese, english, mode);
+            : NameResolver.FormatDisplayName(chinese, english, mode, script);
+        PinyinIndex = PinyinSearch.BuildIndex(
+            string.Join(" ", new[] { chinese, CurrentName }.Where(t => !string.IsNullOrWhiteSpace(t))));
         Status = ComputeStatus(appliedState);
     }
 

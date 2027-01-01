@@ -9,7 +9,7 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
         <Grid Grid.Row="0" Margin="0,0,0,10">
-            <TextBlock Text="每次写入汉化或撤销前会自动备份目标文件。选中一份备份可查看涉及的具体游戏。"
+            <TextBlock Text="{Binding BackupPolicyText}"
                        VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0"
                        Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
             <ui:Button Content="刷新" HorizontalAlignment="Right"

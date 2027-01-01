@@ -208,6 +208,7 @@ public partial class MainViewModel
                 }
             }
             RefreshBackups();
+            CleanupBackups();
 
             // 重扫核实：仅把当前名确已变为新名的项记入已应用状态。
             IsBusy = false;

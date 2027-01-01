@@ -30,6 +30,7 @@ public partial class MainViewModel : ObservableObject
     private Dictionary<uint, AppliedRecord> _appliedState = [];
     private DisplayMode _displayMode = DisplayMode.ChineseOnly;
     private AppTheme _theme = AppTheme.Dark;
+    private ChineseScript _script = ChineseScript.Simplified;
     private bool _loading = true;
 
     [ObservableProperty]
@@ -41,6 +42,13 @@ public partial class MainViewModel : ObservableObject
 
     [ObservableProperty]
     private bool _autoScanOnStart;
+
+    [ObservableProperty]
+    private bool _autoRepairOnLogon;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(BackupPolicyText))]
+    private int _backupRetentionCount = 10;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ScanCommand))]
@@ -227,6 +235,50 @@ public partial class MainViewModel : ObservableObject
         }
     }
 
+    /// <summary>繁体显示（设置页单选）：拟显示名转繁体，持久化。</summary>
+    public bool IsTraditional
+    {
+        get => _script == ChineseScript.Traditional;
+        set => SetScript(value ? ChineseScript.Traditional : ChineseScript.Simplified);
+    }
+
+    public bool IsSimplified
+    {
+        get => _script == ChineseScript.Simplified;
+        set
+        {
+            if (value)
+            {
+                SetScript(ChineseScript.Simplified);
+            }
+        }
+    }
+
+    private void SetScript(ChineseScript script)
+    {
+        if (_script == script)
+        {
+            return;
+        }
+
+        _script = script;
+        OnPropertyChanged(nameof(IsTraditional));
+        OnPropertyChanged(nameof(IsSimplified));
+        if (!_loading)
+        {
+            SaveSettings();
+            RefreshRows();
+            AddLog(script == ChineseScript.Traditional
+                ? "显示脚本切换为繁体中文。"
+                : "显示脚本切换为简体中文。");
+        }
+    }
+
+    /// <summary>备份自动清理策略说明（备份页与设置页共用）。</summary>
+    public string BackupPolicyText => BackupRetentionCount > 0
+        ? $"自动清理：保留最近 {BackupRetentionCount} 次备份，超限删最旧（最近一次永不清理）。"
+        : "自动清理：已关闭，备份全部保留。";
+
     private void SetTheme(AppTheme theme)
     {
         if (_theme == theme)
@@ -337,6 +389,9 @@ public partial class MainViewModel : ObservableObject
             _theme = settings.Theme;
             AutoScanOnStart = settings.AutoScanOnStart;
             CheckForUpdatesOnStart = settings.CheckForUpdatesOnStart;
+            _script = settings.Script;
+            AutoRepairOnLogon = settings.AutoRepairOnLogon;
+            BackupRetentionCount = settings.BackupRetentionCount;
             SteamPath = SteamLocator.NormalizePath(settings.SteamPath) ?? string.Empty;
         }
     }
@@ -402,6 +457,9 @@ public partial class MainViewModel : ObservableObject
                 AutoScanOnStart = AutoScanOnStart,
                 CheckForUpdatesOnStart = CheckForUpdatesOnStart,
                 Theme = _theme,
+                Script = _script,
+                AutoRepairOnLogon = AutoRepairOnLogon,
+                BackupRetentionCount = BackupRetentionCount,
             });
         }
         catch (Exception ex)
@@ -425,6 +483,60 @@ public partial class MainViewModel : ObservableObject
         {
             SaveSettings();
             AddLog(value ? "已开启启动自动扫描。" : "已关闭启动自动扫描。");
+        }
+    }
+
+    partial void OnAutoRepairOnLogonChanged(bool value)
+    {
+        if (_loading)
+        {
+            return;
+        }
+
+        SaveSettings();
+        string? error = value
+            ? AutoRepairService.RegisterTask()
+            : AutoRepairService.UnregisterTask();
+        if (error is null)
+        {
+            AddLog(value
+                ? "已开启登录时自动修复（计划任务已注册，登录后无界面运行）。"
+                : "已关闭登录时自动修复（计划任务已删除）。");
+        }
+        else
+        {
+            AddLog($"计划任务{(value ? "注册" : "删除")}失败：{error}");
+            ShowInfo("计划任务操作失败", error, InfoBarSeverity.Warning);
+        }
+    }
+
+    partial void OnBackupRetentionCountChanged(int value)
+    {
+        if (_loading)
+        {
+            return;
+        }
+
+        SaveSettings();
+        CleanupBackups();
+        AddLog(BackupPolicyText);
+    }
+
+    /// <summary>按保留策略清理旧备份并刷新列表；失败只记日志不打扰。</summary>
+    internal void CleanupBackups()
+    {
+        try
+        {
+            IReadOnlyList<string> cleaned = _backupService.CleanupOldBackups(BackupRetentionCount);
+            if (cleaned.Count > 0)
+            {
+                AddLog($"已自动清理旧备份 {cleaned.Count} 份（保留最近 {BackupRetentionCount} 次）。");
+                RefreshBackups();
+            }
+        }
+        catch (Exception ex)
+        {
+            AddLog($"自动清理旧备份失败：{ex.Message}");
         }
     }
 
@@ -547,7 +659,7 @@ public partial class MainViewModel : ObservableObject
         var resolver = new NameResolver(_customNames);
         foreach (var row in _allRows)
         {
-            row.Refresh(resolver, _displayMode, _appliedState);
+            row.Refresh(resolver, _displayMode, _appliedState, _script);
         }
 
         UpdateStatistics();
@@ -583,7 +695,8 @@ public partial class MainViewModel : ObservableObject
                 || row.DisplayName.Contains(keyword, StringComparison.OrdinalIgnoreCase)
                 || (row.ChineseName?.Contains(keyword, StringComparison.OrdinalIgnoreCase) ?? false)
                 || (row.EnglishName?.Contains(keyword, StringComparison.OrdinalIgnoreCase) ?? false)
-                || row.AppId.ToString().Contains(keyword, StringComparison.Ordinal));
+                || row.AppId.ToString().Contains(keyword, StringComparison.Ordinal)
+                || PinyinSearch.MatchesIndex(row.PinyinIndex, keyword));
         }
 
         query = SelectedSort switch

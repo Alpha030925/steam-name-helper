@@ -13,6 +13,9 @@
          两文件由 tools/refresh-names/refresh_names.py 同步生成，
          单元测试校验解压内容与源文件逐字节一致，防手工改表后忘记同步。 -->
     <EmbeddedResource Include="Data\names.json.gz" LogicalName="SteamNameHelper.Core.Data.names.json.gz" />
+    <!-- 拼音/简繁映射表：源 .txt 入仓可审计，gzip 版嵌入（离线生成，零运行时依赖） -->
+    <EmbeddedResource Include="Data\pinyin.txt.gz" LogicalName="SteamNameHelper.Core.Data.pinyin.txt.gz" />
+    <EmbeddedResource Include="Data\s2t.txt.gz" LogicalName="SteamNameHelper.Core.Data.s2t.txt.gz" />
     <InternalsVisibleTo Include="SteamNameHelper.Core.Tests" />
   </ItemGroup>
 </Project>
