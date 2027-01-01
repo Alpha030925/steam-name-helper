@@ -12,7 +12,10 @@
      用 IStoreBrowseService/GetItems 批量查简中名与英文名；
   3. 同样扫描支持繁体中文的游戏子集，取繁体官方名转简体，
      只补简中通道未收录的 appid；
-  4. 质量过滤后合并，写出 names.json，并生成差异报告。
+  4. 全量通道：商店搜索全部游戏（category1=998，不带语言过滤）分页取 appid，
+     对前面未收录的逐个查简中名、再查繁体名，捞既不支持简体也不支持繁体、
+     但商店页挂了中文名的游戏；
+  5. 质量过滤后合并，写出 names.json，并生成差异报告。
 
 带限速、重试（429/5xx 退避）与断点续跑缓存（.cache.json，中断后重跑即可）。
 除繁简转换外仅用 Python 标准库；转换依赖 OpenCC（脚本侧依赖，不进 exe）：
@@ -23,11 +26,13 @@
 """
 
 import argparse
+import concurrent.futures
 import html
 import http.client
 import json
 import re
 import sys
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -79,14 +84,18 @@ class Fetcher:
         self.cache.setdefault("items", {})   # str(appid) -> {zh, en, type, success}
         self.cache.setdefault("pages_tw", {})  # start -> [appid, ...]（繁中搜索）
         self.cache.setdefault("items_tw", {})  # str(appid) -> {tw, en, type, success}
+        self.cache.setdefault("pages_all", {})  # start -> [appid, ...]（全量搜索，无语言过滤）
+        self.cache.setdefault("pages_all_name", {})  # 同上，按名称排序的第二遍补漏
         self.requests = 0
+        self._save_lock = threading.Lock()
 
     def save(self, force: bool = False):
         # 缓存文件随扫描增长，节流落盘；中断最多丢失最近几批，续跑会补抓。
-        self._save_count = getattr(self, "_save_count", 0) + 1
-        if force or self._save_count % 20 == 0:
-            self.cache_path.write_text(
-                json.dumps(self.cache, ensure_ascii=False), encoding="utf-8")
+        with self._save_lock:
+            self._save_count = getattr(self, "_save_count", 0) + 1
+            if force or self._save_count % 20 == 0:
+                self.cache_path.write_text(
+                    json.dumps(self.cache, ensure_ascii=False), encoding="utf-8")
 
     def _get_json(self, url: str):
         last_error = None
@@ -189,6 +198,82 @@ class Fetcher:
                 }
             self.save()
 
+    def search_page_all(self, start: int, count: int = 100, save: bool = True,
+                        sort: str = "") -> list:
+        """全量搜索分页：全部游戏（category1=998），不带语言过滤。
+
+        sort="" 为相关性排序；sort="Name_ASC" 为名称排序。
+        相关性排序在分页抓取期间会漂移、产生重叠与遗漏，故全量通道跑两遍：
+        先相关性、再名称排序补漏，靠 seen 集合去重。
+        """
+        pages = self.cache["pages_all_name" if sort else "pages_all"]
+        key = str(start)
+        if key in pages:
+            return pages[key]
+        url = (
+            "https://store.steampowered.com/search/results/?query="
+            f"&start={start}&count={count}&l=english&cc=US"
+            "&category1=998&json=1"
+            + (f"&sort_by={sort}" if sort else "")
+        )
+        data = self._get_json(url)
+        ids = []
+        for item in data.get("items", []):
+            match = re.search(r"/apps/(\d+)/", item.get("logo", ""))
+            if match:
+                ids.append(int(match.group(1)))
+        pages[key] = ids
+        if save:
+            self.save()
+        return ids
+
+    def ensure_names(self, appids: list, language: str):
+        """只查一种语言的商店名（每批 200，一次请求），保留缓存中已有的英文名。
+
+        全量通道用：先查简中、无效再查繁体，英文名仅对有效候选补查，
+        避免每个 appid 都查三遍。
+        """
+        cache_key = "items" if language == "schinese" else "items_tw"
+        field = "zh" if language == "schinese" else "tw"
+        missing = [a for a in appids if str(a) not in self.cache[cache_key]]
+        for i in range(0, len(missing), 200):
+            batch = missing[i:i + 200]
+            got = self._get_items(batch, language)
+            for appid in batch:
+                entry = self.cache[cache_key].setdefault(
+                    str(appid), {"en": ""})
+                item = got.get(appid) or {}
+                entry[field] = item.get("name") or ""
+                entry["type"] = item.get("type")
+                entry["success"] = item.get("success")
+                entry.setdefault("en", "")
+            self.save()
+
+    def ensure_english(self, appids: list):
+        """为有效候选补查英文名，写入简/繁两个缓存。"""
+        # 先在两个缓存间同步已有的英文名，再补查都缺的。
+        for appid in appids:
+            known = (self.cache["items"].get(str(appid), {}).get("en")
+                     or self.cache["items_tw"].get(str(appid), {}).get("en") or "")
+            if known:
+                for cache_key in ("items", "items_tw"):
+                    entry = self.cache[cache_key].get(str(appid))
+                    if entry is not None and not entry.get("en"):
+                        entry["en"] = known
+        missing = [a for a in appids
+                   if not self.cache["items"].get(str(a), {}).get("en")
+                   and not self.cache["items_tw"].get(str(a), {}).get("en")]
+        for i in range(0, len(missing), 200):
+            batch = missing[i:i + 200]
+            en = self._get_items(batch, "english")
+            for appid in batch:
+                name = (en.get(appid) or {}).get("name") or ""
+                for cache_key in ("items", "items_tw"):
+                    entry = self.cache[cache_key].get(str(appid))
+                    if entry is not None and not entry.get("en"):
+                        entry["en"] = name
+            self.save()
+
     def item(self, appid: int) -> dict:
         return self.cache["items"].get(str(appid), {})
 
@@ -261,6 +346,8 @@ def main():
                         help="词表总条数目标；0=不设上限，尽量扫完支持简中的全部游戏")
     parser.add_argument("--max-scan", type=int, default=100000, help="简中通道最多扫描的搜索结果数")
     parser.add_argument("--max-scan-tw", type=int, default=100000, help="繁中通道最多扫描的搜索结果数")
+    parser.add_argument("--max-scan-all", type=int, default=300000, help="全量通道最多扫描的搜索结果数")
+    parser.add_argument("--skip-full", action="store_true", help="跳过全量通道（只扫简/繁子集）")
     parser.add_argument("--delay", type=float, default=0.35, help="请求间隔秒数")
     parser.add_argument("--curated", type=Path, default=HERE / "curated.json")
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
@@ -352,8 +439,6 @@ def main():
         print(f"繁中扫描 {scanned_tw}，繁体转换新增 {len(store_tw)}", flush=True)
         start += 200
 
-    fetcher.save(force=True)
-
     # 4) 合并：简中商店 > 繁体转换 > 人工补位（已收录的不重复）。
     merged = dict(store)
     # 人工条目中商店有中文名但不在搜索子集内的（如不支持简中语言的游戏），也要收录商店名。
@@ -368,9 +453,98 @@ def main():
     rescued = len(residue & set(merged))
     for appid, entry in fallback.items():
         merged.setdefault(appid, entry)
+
+    # 5) 全量通道：全部游戏分页，对未收录的查简中名、再查繁体名。
+    full_zh, full_tw = {}, {}
+    filters_all = {}
+    scanned_all = 0
+    seen_all = set()
+    checked_all = 0
+    if not args.skip_full:
+        # 两遍：相关性排序 + 名称排序补漏（相关性分页会漂移重叠）。
+        for sort in ("", "Name_ASC"):
+            pages_key = "pages_all_name" if sort else "pages_all"
+            scanned_this = 0
+            # 预取全部搜索分页（4 线程；聚合请求率仍受每请求 delay 约束，429 退避不变）。
+            block = 4000
+            for block_start in range(0, args.max_scan_all, block):
+                starts = [s for s in range(block_start, block_start + block, 100)
+                          if str(s) not in fetcher.cache[pages_key]]
+                if starts:
+                    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+                        list(pool.map(
+                            lambda s: fetcher.search_page_all(s, save=False, sort=sort), starts))
+                    fetcher.save(force=True)
+                if any(not fetcher.cache[pages_key].get(str(s), [])
+                       for s in range(block_start, block_start + block, 100)):
+                    print(f"全量搜索分页预取到 start={block_start} 出现空页，停止预取",
+                          flush=True)
+                    break
+                print(f"全量搜索分页已预取到 {block_start + block}", flush=True)
+
+            start = 0
+            while scanned_this < args.max_scan_all:
+                ids = (fetcher.search_page_all(start, sort=sort)
+                       + fetcher.search_page_all(start + 100, sort=sort))
+                if not ids:
+                    print(f"全量搜索 start={start} 无结果，停止扫描", flush=True)
+                    break
+                fresh = [a for a in ids if a not in seen_all]
+                seen_all.update(ids)
+                scanned_all += len(ids)
+                scanned_this += len(ids)
+                candidates = [a for a in fresh if a not in merged]
+                checked_all += len(candidates)
+                # 简/繁名并行查（繁体只对简中无效者用，多查的极少）；
+                # 有效候选补英文名后复核。
+                with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+                    list(pool.map(
+                        lambda lang: fetcher.ensure_names(candidates, lang),
+                        ["schinese", "tchinese"]))
+                zh_valid, zh_invalid = [], []
+                for appid in candidates:
+                    chinese, _, reason = evaluate(fetcher.item(appid))
+                    if chinese:
+                        zh_valid.append(appid)
+                    else:
+                        zh_invalid.append((appid, reason))
+                fetcher.ensure_english(zh_valid)
+                for appid in zh_valid:
+                    chinese, english, reason = evaluate(fetcher.item(appid))
+                    if chinese:
+                        full_zh[appid] = {"appId": appid, "english": english,
+                                          "chinese": chinese}
+                    else:
+                        zh_invalid.append((appid, reason))
+                tw_valid = []
+                for appid, zh_reason in zh_invalid:
+                    chinese, _, _ = evaluate_tw(fetcher.item_tw(appid))
+                    if chinese:
+                        tw_valid.append(appid)
+                    else:
+                        key = f"简:{zh_reason}"
+                        filters_all[key] = filters_all.get(key, 0) + 1
+                fetcher.ensure_english(tw_valid)
+                for appid in tw_valid:
+                    chinese, english, reason = evaluate_tw(fetcher.item_tw(appid))
+                    if chinese:
+                        full_tw[appid] = {"appId": appid, "english": english,
+                                          "chinese": chinese}
+                    else:
+                        key = f"繁:{reason}"
+                        filters_all[key] = filters_all.get(key, 0) + 1
+                print(f"全量扫描 {scanned_all}（唯一 {len(seen_all)}），"
+                      f"新增简中 {len(full_zh)}、繁体转换 {len(full_tw)}", flush=True)
+                start += 200
+        for appid, entry in full_zh.items():
+            merged.setdefault(appid, entry)
+        for appid, entry in full_tw.items():
+            merged.setdefault(appid, entry)
+
+    fetcher.save(force=True)
     entries = [merged[a] for a in sorted(merged)]
 
-    # 5) 写出词表（一行一条，便于 diff）与差异报告。
+    # 6) 写出词表（一行一条，便于 diff）与差异报告。
     lines = ["["]
     for i, entry in enumerate(entries):
         comma = "," if i < len(entries) - 1 else ""
@@ -385,8 +559,8 @@ def main():
     report = {
         "total": len(entries),
         "storeEntries": len(store),
-        "simplifiedStoreEntries": simplified_count,
-        "traditionalConvertedEntries": traditional_count,
+        "simplifiedStoreEntries": simplified_count + len(full_zh),
+        "traditionalConvertedEntries": traditional_count + len(full_tw),
         "curatedFallback": len(fallback),
         "curatedCoveredByStore": len(covered),
         "curatedCoveredByTraditional": len(covered_tw),
@@ -406,6 +580,12 @@ def main():
         "filters": filters,
         "scannedTraditional": scanned_tw,
         "filtersTraditional": filters_tw,
+        "scannedAll": scanned_all,
+        "uniqueAll": len(seen_all),
+        "checkedAll": checked_all,
+        "fullAddedSimplified": len(full_zh),
+        "fullAddedTraditional": len(full_tw),
+        "filtersAll": filters_all,
         "diffVsPrevious": {
             "added": len(added), "removed": len(removed), "renamed": len(renamed),
             "renamedExamples": [

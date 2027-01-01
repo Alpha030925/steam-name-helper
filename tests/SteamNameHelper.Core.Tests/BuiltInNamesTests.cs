@@ -10,9 +10,9 @@ namespace SteamNameHelper.Core.Tests;
 public class BuiltInNamesTableTests
 {
     [Fact]
-    public void CountAtLeast18000()
+    public void CountAtLeast22000()
     {
-        Assert.True(BuiltInNames.Count >= 18000, $"内置词表仅 {BuiltInNames.Count} 条，应不少于 18000 条");
+        Assert.True(BuiltInNames.Count >= 22000, $"内置词表仅 {BuiltInNames.Count} 条，应不少于 22000 条");
     }
 
     [Fact]
@@ -51,6 +51,7 @@ public class BuiltInNamesTableTests
     [InlineData(4766400u, "童话 Online")] // Fairyland Online（繁体官方名转简体）
     [InlineData(1361510u, "忍者龟：施莱德的复仇")] // 简中名曾被繁体误判过滤，现已救回
     [InlineData(17470u, "《绝命异次元》 (2008年)")] // Dead Space（人工译名被繁体官方名覆盖）
+    [InlineData(2840u, "X:超越边界")] // X: Beyond the Frontier（全量扫描补入）
     public void KnownEntries(uint appId, string expectedChinese)
     {
         Assert.True(BuiltInNames.TryGet(appId, out BuiltInName entry), $"词表缺少 appid {appId}");

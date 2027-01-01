@@ -1,8 +1,8 @@
 {
-  "total": 18954,
+  "total": 22629,
   "storeEntries": 16998,
-  "simplifiedStoreEntries": 17037,
-  "traditionalConvertedEntries": 1334,
+  "simplifiedStoreEntries": 20613,
+  "traditionalConvertedEntries": 1433,
   "curatedFallback": 583,
   "curatedCoveredByStore": 330,
   "curatedCoveredByTraditional": 12,
@@ -128,62 +128,25 @@
     "中文名=英文名(原名已含中文)": 824,
     "含HTML标签": 1
   },
-  "diffVsPrevious": {
-    "added": 1653,
-    "removed": 0,
-    "renamed": 103,
-    "renamedExamples": [
-      {
-        "appId": 17470,
-        "before": "死亡空间",
-        "after": "《绝命异次元》 (2008年)"
-      },
-      {
-        "appId": 363150,
-        "before": "三国志 13",
-        "after": "三国志13"
-      },
-      {
-        "appId": 413420,
-        "before": "超级弹丸论破 2",
-        "after": "超级枪弹辩驳2 再会了绝望学园"
-      },
-      {
-        "appId": 555580,
-        "before": "魔神少女 Episode 2 -願望的代價-",
-        "after": "魔神少女 Episode 2 -愿望的代价-"
-      },
-      {
-        "appId": 601050,
-        "before": "进击的巨人 2",
-        "after": "进击的巨人２"
-      },
-      {
-        "appId": 799640,
-        "before": "餐癮地城",
-        "after": "餐瘾地城"
-      },
-      {
-        "appId": 831560,
-        "before": "WARRIORS OROCHI 4 / 無雙OROCHI 蛇魔３",
-        "after": "WARRIORS OROCHI 4 / 无双OROCHI 蛇魔３"
-      },
-      {
-        "appId": 892970,
-        "before": "英灵神殿",
-        "after": "Valheim: 英灵神殿"
-      },
-      {
-        "appId": 928440,
-        "before": "Azure Reflections / 舞華蒼魔鏡",
-        "after": "Azure Reflections / 舞华苍魔镜"
-      },
-      {
-        "appId": 943260,
-        "before": "落難航船:詛咒之島的探險者",
-        "after": "落难航船:诅咒之岛的探险者"
-      }
-    ]
+  "scannedAll": 402636,
+  "uniqueAll": 201326,
+  "checkedAll": 182850,
+  "fullAddedSimplified": 3576,
+  "fullAddedTraditional": 99,
+  "filtersAll": {
+    "简:无汉字(商店无中文名)": 173482,
+    "简:过长>40字": 199,
+    "简:查不到/下架": 19,
+    "简:中文名=英文名(原名已含中文)": 4851,
+    "简:含HTML标签": 21,
+    "简:非游戏(type≠0)": 1,
+    "繁:中文名=英文名(原名已含中文)": 598
   },
-  "requests": 0
+  "diffVsPrevious": {
+    "added": 1032,
+    "removed": 0,
+    "renamed": 0,
+    "renamedExamples": []
+  },
+  "requests": 4576
 }
