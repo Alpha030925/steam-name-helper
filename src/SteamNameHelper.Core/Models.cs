@@ -107,6 +107,9 @@ public sealed class AppSettings
 
     public bool AutoScanOnStart { get; set; } = true;
 
+    /// <summary>启动时检查 GitHub Releases 最新版（唯一联网行为，可在设置页关闭）。</summary>
+    public bool CheckForUpdatesOnStart { get; set; } = true;
+
     public AppTheme Theme { get; set; } = AppTheme.Dark;
 }
 

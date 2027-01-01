@@ -265,6 +265,8 @@ public partial class MainViewModel : ObservableObject
     /// <summary>窗口 Loaded 后调用：按设置自动扫描，重活不阻塞首帧。</summary>
     public async Task InitializeAsync()
     {
+        // 检查更新与扫描并行，不阻塞首帧；失败静默。
+        _ = CheckForUpdatesOnStartAsync();
         try
         {
             if (string.IsNullOrWhiteSpace(SteamPath))
@@ -334,6 +336,7 @@ public partial class MainViewModel : ObservableObject
             _displayMode = settings.DisplayMode;
             _theme = settings.Theme;
             AutoScanOnStart = settings.AutoScanOnStart;
+            CheckForUpdatesOnStart = settings.CheckForUpdatesOnStart;
             SteamPath = SteamLocator.NormalizePath(settings.SteamPath) ?? string.Empty;
         }
     }
@@ -397,6 +400,7 @@ public partial class MainViewModel : ObservableObject
                 SteamPath = string.IsNullOrWhiteSpace(SteamPath) ? null : SteamPath,
                 DisplayMode = _displayMode,
                 AutoScanOnStart = AutoScanOnStart,
+                CheckForUpdatesOnStart = CheckForUpdatesOnStart,
                 Theme = _theme,
             });
         }

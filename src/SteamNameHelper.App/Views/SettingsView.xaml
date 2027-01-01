@@ -47,6 +47,9 @@
                     </WrapPanel>
                     <ui:ToggleSwitch Content="启动时自动扫描"
                                      IsChecked="{Binding AutoScanOnStart}" />
+                    <ui:ToggleSwitch Content="启动时检查更新（仅请求 GitHub 最新版信息）"
+                                     Margin="0,10,0,0"
+                                     IsChecked="{Binding CheckForUpdatesOnStart}" />
                 </StackPanel>
             </ui:Card>
 
@@ -76,6 +79,15 @@
                         <Run Text="{Binding BuiltInCount, Mode=OneWay}" />
                         <Run Text=" 条。译名优先级：自定义 &gt; 内置词表。写入前自动备份，可在备份管理中还原。" />
                     </TextBlock>
+                    <TextBlock Text="{Binding UpdateStatusText}" Margin="0,12,0,10" TextWrapping="Wrap"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    <WrapPanel>
+                        <ui:Button Content="检查更新" Margin="0,0,8,0"
+                                   Command="{Binding CheckForUpdatesCommand}" />
+                        <ui:Button Content="打开下载页"
+                                   Visibility="{Binding HasUpdate, Converter={StaticResource BoolToVisibility}}"
+                                   Command="{Binding OpenUpdateDownloadPageCommand}" />
+                    </WrapPanel>
                 </StackPanel>
             </ui:Card>
         </StackPanel>
