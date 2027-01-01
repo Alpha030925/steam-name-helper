@@ -17,6 +17,12 @@
      但商店页挂了中文名的游戏；
   5. 质量过滤后合并，写出 names.json，并生成差异报告。
 
+增量模式另维护「新增未译清单」untranslated-new.json：枚举到的未收录游戏若
+商店无简/繁官方中文名，记入清单（appid、英文名、发现日期、来源与排名），
+累积去重；人工补译入 curated.json 或商店官方名出现后，下次增量运行自动
+从清单移除。人工补译流程：对着清单逐条译名写入 curated.json 即可，
+无需重新枚举。清单变化只提交、不单独发版（见 refresh-names.yml）。
+
 带限速、重试（429/5xx 退避）与断点续跑缓存（.cache.json，中断后重跑即可）。
 除繁简转换外仅用 Python 标准库；转换依赖 OpenCC（脚本侧依赖，不进 exe）：
   pip install opencc-python-reimplemented   # Apache License
@@ -27,6 +33,7 @@
 
 import argparse
 import concurrent.futures
+import datetime
 import html
 import http.client
 import json
@@ -549,6 +556,72 @@ def evaluate_tw(item: dict):
     return chinese, english, None
 
 
+UNTRANSLATED_DESCRIPTION = (
+    "新增未译清单：每月增量刷新枚举到的未收录游戏，商店无简/繁官方中文名时"
+    "记入此处（累积去重）。人工补译：逐条把译名写入 curated.json，"
+    "下次增量运行会自动从本清单移除；商店官方中文名出现时同样自动移除。"
+    "entries 按发现日期倒序、同日按来源排名升序（recent 为发行日期倒序排名，"
+    "schinese/tchinese-subset 为对应子集相关性排名）。"
+)
+
+
+def _beijing_today() -> str:
+    return (datetime.datetime.now(datetime.timezone.utc)
+            + datetime.timedelta(hours=8)).date().isoformat()
+
+
+def update_untranslated(existing: list, discovered: dict, covered_ids: set,
+                        today: str):
+    """合并未译清单（纯函数，便于本地验证）。
+
+    existing: 上次清单条目 [{appId, english, firstSeen, source, rank}]；
+    discovered: 本轮枚举到且无官方中文名的 {appId: {english, source, rank}}；
+    covered_ids: 已入词表（人工补译或官方名出现）的 appid，须从清单移除。
+    返回 (entries, added_count, removed_count)；旧条目保留首次发现日期，
+    本轮未再枚举到的旧条目不删除（可能只是超出本轮扫描范围）。
+    """
+    entries = {}
+    removed = 0
+    for entry in existing:
+        appid = entry["appId"]
+        if appid in covered_ids:
+            removed += 1
+            continue
+        entries[appid] = dict(entry)
+    added = 0
+    for appid, info in discovered.items():
+        if appid in covered_ids:
+            continue
+        if appid in entries:
+            if info.get("english"):
+                entries[appid]["english"] = info["english"]
+            continue
+        entries[appid] = {"appId": appid, "english": info.get("english", ""),
+                          "firstSeen": today, "source": info.get("source", ""),
+                          "rank": info.get("rank")}
+        added += 1
+    ordered = sorted(
+        entries.values(),
+        key=lambda e: (e.get("rank") if e.get("rank") is not None else 1 << 30,
+                        e["appId"]))
+    # 发现日期倒序为主序（stable sort 保留同日内的排名序）。
+    ordered.sort(key=lambda e: e.get("firstSeen", ""), reverse=True)
+    return ordered, added, removed
+
+
+def _untranslated_candidate(item: dict, english: str) -> bool:
+    """无官方中文名且值得人工补译：商店查得到、是游戏、英文名无汉字。
+
+    纯数字名（如 2048）无需汉化，不入清单；英文名本身含汉字的
+    （原名已是中文）同样不入。
+    """
+    if item.get("success") != 1 or item.get("type") != 0:
+        return False
+    english = clean(english or "")
+    return bool(english) and not CJK.search(english) \
+        and bool(re.search(r"[A-Za-z]", english))
+
+
 def _scan_search_ids(fetch_page, max_entries: int) -> list:
     """分页收集搜索结果 appid（去重保序），空页或达上限停止；4 线程预取。"""
     ids, seen, start = [], set(), 0
@@ -594,6 +667,7 @@ def run_incremental(args) -> int:
     merged = dict(previous)
     fetcher = Fetcher(args.cache, args.delay)
     added_zh, added_tw, replaced_curated = {}, {}, []
+    discovered_untranslated = {}  # appId -> {english, source, rank}，无官方中文名者
 
     # 人工条目复查：补位条目若商店已有中文名，按官方优先替换。
     fetcher.ensure_items(sorted(curated))
@@ -620,12 +694,18 @@ def run_incremental(args) -> int:
 
     # 1) 简体子集未收录者。
     zh_ids = _scan_search_ids(lambda s: fetcher.search_page(s), args.max_scan)
+    zh_rank = {appid: i + 1 for i, appid in enumerate(zh_ids)}
     candidates = [a for a in zh_ids if a not in merged]
     fetcher.ensure_items(candidates)
     for appid in candidates:
         chinese, english, _ = evaluate(fetcher.item(appid))
         if chinese:
             added_zh[appid] = {"appId": appid, "english": english, "chinese": chinese}
+        elif _untranslated_candidate(fetcher.item(appid),
+                                     fetcher.item(appid).get("en", "")):
+            discovered_untranslated.setdefault(appid, {
+                "english": clean(fetcher.item(appid).get("en", "")),
+                "source": "schinese-subset", "rank": zh_rank[appid]})
     merged.update(added_zh)
     print(f"增量简中：子集 {len(zh_ids)}，未收录 {len(candidates)}，新增 {len(added_zh)}",
           flush=True)
@@ -633,12 +713,18 @@ def run_incremental(args) -> int:
     # 2) 繁体子集未收录者。
     tw_ids = _scan_search_ids(
         lambda s: fetcher.search_page(s, language="tchinese"), args.max_scan_tw)
+    tw_rank = {appid: i + 1 for i, appid in enumerate(tw_ids)}
     candidates = [a for a in tw_ids if a not in merged]
     fetcher.ensure_items_tw(candidates)
     for appid in candidates:
         chinese, english, _ = evaluate_tw(fetcher.item_tw(appid))
         if chinese:
             added_tw[appid] = {"appId": appid, "english": english, "chinese": chinese}
+        elif _untranslated_candidate(fetcher.item_tw(appid),
+                                     fetcher.item_tw(appid).get("en", "")):
+            discovered_untranslated.setdefault(appid, {
+                "english": clean(fetcher.item_tw(appid).get("en", "")),
+                "source": "tchinese-subset", "rank": tw_rank[appid]})
     merged.update(added_tw)
     print(f"增量繁中：子集 {len(tw_ids)}，未收录 {len(candidates)}，新增 {len(added_tw)}",
           flush=True)
@@ -646,6 +732,7 @@ def run_incremental(args) -> int:
     # 3) 近期新游（发行日期倒序）：补既不支持简/繁但商店挂中文名的新游。
     recent_ids = _scan_search_ids(
         lambda s: fetcher.search_page_all(s, sort="Released_DESC"), args.max_scan_all)
+    recent_rank = {appid: i + 1 for i, appid in enumerate(recent_ids)}
     candidates = [a for a in recent_ids if a not in merged]
     with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
         list(pool.map(lambda lang: fetcher.ensure_names(candidates, lang),
@@ -666,8 +753,34 @@ def run_incremental(args) -> int:
             recent_tw[appid] = {"appId": appid, "english": english, "chinese": chinese}
     merged.update(recent_zh)
     merged.update(recent_tw)
+    # 近期新游中仍无官方中文名者入未译清单（补英文名供人工补译）；
+    # recent 来源的发行日期排名最能反映新旧，覆盖子集来源的记录。
+    still_untranslated = [a for a in candidates if a not in merged]
+    fetcher.ensure_english(still_untranslated)
+    for appid in still_untranslated:
+        english = (fetcher.item(appid).get("en")
+                   or fetcher.item_tw(appid).get("en") or "")
+        if _untranslated_candidate(fetcher.item(appid), english):
+            discovered_untranslated[appid] = {
+                "english": clean(english), "source": "recent",
+                "rank": recent_rank[appid]}
     print(f"增量新游：近期 {len(recent_ids)}，未收录 {len(candidates)}，"
           f"新增简中 {len(recent_zh)}、繁体转换 {len(recent_tw)}", flush=True)
+
+    # 未译清单合并：累积去重；已入词表（人工补译/官方名出现）者自动移除。
+    existing_untranslated = []
+    if args.untranslated.exists():
+        existing_untranslated = json.loads(
+            args.untranslated.read_text(encoding="utf-8")).get("entries", [])
+    untranslated_entries, untranslated_added, untranslated_removed = \
+        update_untranslated(existing_untranslated, discovered_untranslated,
+                            set(merged), _beijing_today())
+    args.untranslated.write_text(
+        json.dumps({"description": UNTRANSLATED_DESCRIPTION,
+                    "entries": untranslated_entries},
+                   ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"未译清单：本轮新发现 {untranslated_added}，自动移除 "
+          f"{untranslated_removed}，现存 {len(untranslated_entries)}", flush=True)
 
     fetcher.save(force=True)
     # 存量条目同样过全中文化清洗（口径变更后首次增量运行即完成全表清洗）。
@@ -697,6 +810,9 @@ def run_incremental(args) -> int:
         "addedSimplified": len(added_zh) + len(recent_zh),
         "addedTraditional": len(added_tw) + len(recent_tw),
         "replacedCurated": len(replaced_curated),
+        "untranslatedAdded": untranslated_added,
+        "untranslatedRemoved": untranslated_removed,
+        "untranslatedTotal": len(untranslated_entries),
         "requests": fetcher.requests,
     }
     args.report.write_text(json.dumps(report, ensure_ascii=False, indent=2),
@@ -722,6 +838,9 @@ def main():
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
     parser.add_argument("--cache", type=Path, default=HERE / ".cache.json")
     parser.add_argument("--report", type=Path, default=HERE / "last-report.json")
+    parser.add_argument("--untranslated", type=Path,
+                        default=HERE / "untranslated-new.json",
+                        help="新增未译清单路径（增量模式维护；验证时可指向临时文件）")
     args = parser.parse_args()
     if args.incremental:
         return run_incremental(args)
