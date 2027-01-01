@@ -86,6 +86,7 @@ class Fetcher:
         self.cache.setdefault("items_tw", {})  # str(appid) -> {tw, en, type, success}
         self.cache.setdefault("pages_all", {})  # start -> [appid, ...]（全量搜索，无语言过滤）
         self.cache.setdefault("pages_all_name", {})  # 同上，按名称排序的第二遍补漏
+        self.cache.setdefault("pages_recent", {})  # 全量搜索，按发行日期倒序（增量模式查新游）
         self.requests = 0
         self._save_lock = threading.Lock()
 
@@ -206,7 +207,8 @@ class Fetcher:
         相关性排序在分页抓取期间会漂移、产生重叠与遗漏，故全量通道跑两遍：
         先相关性、再名称排序补漏，靠 seen 集合去重。
         """
-        pages = self.cache["pages_all_name" if sort else "pages_all"]
+        pages = self.cache[{"": "pages_all", "Name_ASC": "pages_all_name"}.get(
+            sort, "pages_recent")]
         key = str(start)
         if key in pages:
             return pages[key]
@@ -340,6 +342,152 @@ def evaluate_tw(item: dict):
     return chinese, english, None
 
 
+def _scan_search_ids(fetch_page, max_entries: int) -> list:
+    """分页收集搜索结果 appid（去重保序），空页或达上限停止；4 线程预取。"""
+    ids, seen, start = [], set(), 0
+    while start < max_entries:
+        starts = list(range(start, min(start + 2000, max_entries), 100))
+        with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+            pages = list(pool.map(fetch_page, starts))
+        empty = False
+        for page in pages:
+            if not page:
+                empty = True
+                break
+            for appid in page:
+                if appid not in seen:
+                    seen.add(appid)
+                    ids.append(appid)
+        if empty:
+            break
+        start += 2000
+    return ids
+
+
+def run_incremental(args) -> int:
+    """增量刷新（每月自动运行）：以现有词表为底，只查未收录的游戏。
+
+    不依赖大缓存文件（36 MB 的 .cache.json 不入仓，actions/cache 月度运行
+    也会因 7 天未访问被淘汰）：状态就是 names.json 本身 + state.json 的
+    来源构成计数。查三处新来源：
+      1. 支持简体中文子集里未收录的（新游 + 此前无中文名、后来补了本地化的）；
+      2. 支持繁体中文子集里未收录的；
+      3. 按发行日期倒序的近期新游（既不支持简/繁、但商店页挂中文名的）。
+    已有条目不删除；仅人工补位条目在商店出现中文名时按官方优先替换。
+    """
+    curated = {e["appId"]: e for e in json.loads(args.curated.read_text(encoding="utf-8"))}
+    previous = {e["appId"]: e for e in json.loads(args.out.read_text(encoding="utf-8"))}
+    state_path = HERE / "state.json"
+    state = json.loads(state_path.read_text(encoding="utf-8"))
+    merged = dict(previous)
+    fetcher = Fetcher(args.cache, args.delay)
+    added_zh, added_tw, replaced_curated = {}, {}, []
+
+    # 人工条目复查：补位条目若商店已有中文名，按官方优先替换。
+    fetcher.ensure_items(sorted(curated))
+    fetcher.ensure_items_tw(sorted(curated))
+    for appid, entry in curated.items():
+        chinese, english, _ = evaluate(fetcher.item(appid))
+        source = "zh"
+        if not chinese:
+            chinese, english, _ = evaluate_tw(fetcher.item_tw(appid))
+            source = "tw"
+        if not chinese:
+            merged.setdefault(appid, {"appId": appid, "english": entry["english"],
+                                      "chinese": entry["chinese"]})
+            continue
+        old = merged.get(appid)
+        if old is None or old["chinese"] == entry["chinese"]:
+            if old is not None and old["chinese"] != chinese:
+                replaced_curated.append(appid)
+                state["curatedFallback"] -= 1
+                state["simplifiedStoreEntries" if source == "zh"
+                      else "traditionalConvertedEntries"] += 1
+            merged[appid] = {"appId": appid, "english": english, "chinese": chinese}
+
+    # 1) 简体子集未收录者。
+    zh_ids = _scan_search_ids(lambda s: fetcher.search_page(s), args.max_scan)
+    candidates = [a for a in zh_ids if a not in merged]
+    fetcher.ensure_items(candidates)
+    for appid in candidates:
+        chinese, english, _ = evaluate(fetcher.item(appid))
+        if chinese:
+            added_zh[appid] = {"appId": appid, "english": english, "chinese": chinese}
+    merged.update(added_zh)
+    print(f"增量简中：子集 {len(zh_ids)}，未收录 {len(candidates)}，新增 {len(added_zh)}",
+          flush=True)
+
+    # 2) 繁体子集未收录者。
+    tw_ids = _scan_search_ids(
+        lambda s: fetcher.search_page(s, language="tchinese"), args.max_scan_tw)
+    candidates = [a for a in tw_ids if a not in merged]
+    fetcher.ensure_items_tw(candidates)
+    for appid in candidates:
+        chinese, english, _ = evaluate_tw(fetcher.item_tw(appid))
+        if chinese:
+            added_tw[appid] = {"appId": appid, "english": english, "chinese": chinese}
+    merged.update(added_tw)
+    print(f"增量繁中：子集 {len(tw_ids)}，未收录 {len(candidates)}，新增 {len(added_tw)}",
+          flush=True)
+
+    # 3) 近期新游（发行日期倒序）：补既不支持简/繁但商店挂中文名的新游。
+    recent_ids = _scan_search_ids(
+        lambda s: fetcher.search_page_all(s, sort="Released_DESC"), args.max_scan_all)
+    candidates = [a for a in recent_ids if a not in merged]
+    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+        list(pool.map(lambda lang: fetcher.ensure_names(candidates, lang),
+                      ["schinese", "tchinese"]))
+    recent_zh, recent_tw = {}, {}
+    zh_valid = [a for a in candidates if evaluate(fetcher.item(a))[0]]
+    fetcher.ensure_english(zh_valid)
+    for appid in zh_valid:
+        chinese, english, _ = evaluate(fetcher.item(appid))
+        if chinese:
+            recent_zh[appid] = {"appId": appid, "english": english, "chinese": chinese}
+    tw_valid = [a for a in candidates
+                if a not in recent_zh and evaluate_tw(fetcher.item_tw(a))[0]]
+    fetcher.ensure_english(tw_valid)
+    for appid in tw_valid:
+        chinese, english, _ = evaluate_tw(fetcher.item_tw(appid))
+        if chinese:
+            recent_tw[appid] = {"appId": appid, "english": english, "chinese": chinese}
+    merged.update(recent_zh)
+    merged.update(recent_tw)
+    print(f"增量新游：近期 {len(recent_ids)}，未收录 {len(candidates)}，"
+          f"新增简中 {len(recent_zh)}、繁体转换 {len(recent_tw)}", flush=True)
+
+    fetcher.save(force=True)
+    entries = [merged[a] for a in sorted(merged)]
+    lines = ["["]
+    for i, entry in enumerate(entries):
+        comma = "," if i < len(entries) - 1 else ""
+        lines.append("  " + json.dumps(entry, ensure_ascii=False) + comma)
+    lines.append("]")
+    args.out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    state["simplifiedStoreEntries"] += len(added_zh) + len(recent_zh)
+    state["traditionalConvertedEntries"] += len(added_tw) + len(recent_tw)
+    state["total"] = len(entries)
+    if args.out == DEFAULT_OUT:  # 小样本验证写临时文件时不污染正式状态
+        state_path.write_text(json.dumps(state, ensure_ascii=False) + "\n",
+                              encoding="utf-8")
+    report = {
+        "mode": "incremental",
+        "total": len(entries),
+        "simplifiedStoreEntries": state["simplifiedStoreEntries"],
+        "traditionalConvertedEntries": state["traditionalConvertedEntries"],
+        "curatedFallback": state["curatedFallback"],
+        "addedSimplified": len(added_zh) + len(recent_zh),
+        "addedTraditional": len(added_tw) + len(recent_tw),
+        "replacedCurated": len(replaced_curated),
+        "requests": fetcher.requests,
+    }
+    args.report.write_text(json.dumps(report, ensure_ascii=False, indent=2),
+                           encoding="utf-8")
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    return 0
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--target", type=int, default=0,
@@ -348,12 +496,18 @@ def main():
     parser.add_argument("--max-scan-tw", type=int, default=100000, help="繁中通道最多扫描的搜索结果数")
     parser.add_argument("--max-scan-all", type=int, default=300000, help="全量通道最多扫描的搜索结果数")
     parser.add_argument("--skip-full", action="store_true", help="跳过全量通道（只扫简/繁子集）")
+    parser.add_argument("--incremental", action="store_true",
+                        help="增量模式：以现有词表为底，只查未收录游戏（每月自动刷新用）；"
+                             "此时 --max-scan/--max-scan-tw 为简/繁子集扫描上限，"
+                             "--max-scan-all 为近期新游扫描上限")
     parser.add_argument("--delay", type=float, default=0.35, help="请求间隔秒数")
     parser.add_argument("--curated", type=Path, default=HERE / "curated.json")
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
     parser.add_argument("--cache", type=Path, default=HERE / ".cache.json")
     parser.add_argument("--report", type=Path, default=HERE / "last-report.json")
     args = parser.parse_args()
+    if args.incremental:
+        return run_incremental(args)
 
     curated = {e["appId"]: e for e in json.loads(args.curated.read_text(encoding="utf-8"))}
     previous = {}

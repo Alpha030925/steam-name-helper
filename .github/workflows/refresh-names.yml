@@ -1,0 +1,146 @@
+name: Refresh name table
+
+# 每月 1 号 UTC 02:00（北京时间 10:00）自动增量刷新内置词表：
+# 只查未收录的游戏（简/繁子集 + 近期新游），有新增才升补丁版并发布，
+# 无变化不提交、不发版。也可手动触发（workflow_dispatch）。
+on:
+  schedule:
+    - cron: "0 2 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-names
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    outputs:
+      changed: ${{ steps.diff.outputs.changed }}
+      version: ${{ steps.bump.outputs.version }}
+      sha: ${{ steps.commit.outputs.sha }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install OpenCC (script-side dependency, pinned)
+        run: pip install opencc-python-reimplemented==0.1.7
+
+      - name: Incremental refresh
+        run: >-
+          python3 tools/refresh-names/refresh_names.py --incremental
+          --max-scan-all 10000
+
+      - name: Check for changes
+        id: diff
+        run: |
+          if git diff --quiet -- src/SteamNameHelper.Core/Data/names.json tools/refresh-names/state.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "词表无变化，本月不发版。" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            cat tools/refresh-names/last-report.json >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Bump patch version and update README counts
+        if: steps.diff.outputs.changed == 'true'
+        id: bump
+        run: |
+          python3 - <<'PY'
+          import json, os, re
+          from pathlib import Path
+
+          csproj = Path("src/SteamNameHelper.App/SteamNameHelper.App.csproj")
+          text = csproj.read_text(encoding="utf-8")
+          match = re.search(r"<Version>(\d+)\.(\d+)\.(\d+)</Version>", text)
+          major, minor, patch = (int(match.group(i)) for i in (1, 2, 3))
+          version = f"{major}.{minor}.{patch + 1}"
+          csproj.write_text(text[:match.start()] + f"<Version>{version}</Version>"
+                            + text[match.end():], encoding="utf-8")
+
+          state = json.loads(Path("tools/refresh-names/state.json").read_text(encoding="utf-8"))
+          readme = Path("README.md")
+          text = readme.read_text(encoding="utf-8")
+          text = re.sub(r"现收录 [\d,]+ 条", f"现收录 {state['total']:,} 条", text)
+          text = re.sub(r"商店简中官方名 [\d,]+ 条",
+                        f"商店简中官方名 {state['simplifiedStoreEntries']:,} 条", text)
+          text = re.sub(r"商店繁体官方名转简体 [\d,]+ 条",
+                        f"商店繁体官方名转简体 {state['traditionalConvertedEntries']:,} 条", text)
+          text = re.sub(r"人工译名补位 [\d,]+ 条",
+                        f"人工译名补位 {state['curatedFallback']:,} 条", text)
+          readme.write_text(text, encoding="utf-8")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"version={version}\n")
+          PY
+
+      - name: Commit, tag and push
+        if: steps.diff.outputs.changed == 'true'
+        id: commit
+        env:
+          VERSION: ${{ steps.bump.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/SteamNameHelper.Core/Data/names.json \
+                  tools/refresh-names/state.json \
+                  src/SteamNameHelper.App/SteamNameHelper.App.csproj \
+                  README.md
+          git commit -m "chore: monthly name-table refresh v${VERSION}"
+          git tag "v${VERSION}"
+          git push origin main "v${VERSION}"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  release:
+    needs: refresh
+    if: needs.refresh.outputs.changed == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout refreshed commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.refresh.outputs.sha }}
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Test core library
+        run: dotnet test tests/SteamNameHelper.Core.Tests -c Release
+
+      - name: Publish app (framework-dependent single file, win-x64)
+        run: dotnet publish src/SteamNameHelper.App -c Release -r win-x64 --self-contained false -o publish
+
+      - name: Verify single-file publish output
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem publish -File
+          if ($files.Count -ne 1 -or $files[0].Name -ne "SteamNameHelper.exe") {
+            throw "Publish output must be a single SteamNameHelper.exe"
+          }
+
+      - name: Create Release and delete old releases (keep latest only)
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.refresh.outputs.version }}
+        run: |
+          $tag = "v$env:VERSION"
+          gh release create $tag publish/SteamNameHelper.exe --generate-notes --repo $env:GITHUB_REPOSITORY
+          if ($LASTEXITCODE -ne 0) { throw "gh release create failed" }
+          $old = gh release list --repo $env:GITHUB_REPOSITORY --limit 100 --json tagName |
+            ConvertFrom-Json | Where-Object { $_.tagName -ne $tag }
+          foreach ($release in $old) {
+            gh release delete $release.tagName --yes --repo $env:GITHUB_REPOSITORY
+            if ($LASTEXITCODE -ne 0) { throw "failed to delete old release $($release.tagName)" }
+          }

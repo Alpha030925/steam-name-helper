@@ -104,6 +104,11 @@ python3 tools/refresh-names/refresh_names.py
 `tools/refresh-names/curated.json` 的人工译名合并，写回 `names.json` 并输出差异报告
 （含各来源构成）。带限速、重试与断点续跑缓存，中断后重跑即可。
 
+词表每月自动更新：GitHub Actions 工作流 `refresh-names.yml` 在每月 1 号
+北京时间 10:00 增量刷新（只查未收录的游戏：简/繁子集与近期新游），
+有新增时自动升补丁版本号、构建并发布新 Release（只保留最新版）；
+无变化则不发版。也可在 Actions 页手动触发该工作流。
+
 ## 许可证
 
 本项目采用 [MIT 许可证](LICENSE)。
