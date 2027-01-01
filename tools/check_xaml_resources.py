@@ -26,6 +26,7 @@ def static_refs(text: str) -> set[str]:
 
 
 def main() -> int:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     app_keys = defined_keys(APP_XAML.read_text(encoding="utf-8"))
     problems = []
     for xaml in sorted((ROOT / "src").rglob("*.xaml")):
@@ -33,12 +34,12 @@ def main() -> int:
         local = defined_keys(text)
         for key in sorted(static_refs(text)):
             if key not in local and key not in app_keys:
-                problems.append(f"{xaml.relative_to(ROOT)}: StaticResource '{key}' 无定义")
+                problems.append(f"{xaml.relative_to(ROOT)}: StaticResource '{key}' not defined")
     if problems:
-        print("XAML 资源引用核查失败：")
+        print("XAML static resource check FAILED:")
         print("\n".join(problems))
         return 1
-    print("XAML 资源引用核查通过：全部 StaticResource 键均有定义。")
+    print("XAML static resource check passed.")
     return 0
 
 
