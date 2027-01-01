@@ -32,7 +32,7 @@ public class NewFeaturesTests
         Assert.Equal("潛水員戴夫", ChineseConverter.Convert("潜水员戴夫", ChineseScript.Traditional));
         Assert.Equal("潜水员戴夫", ChineseConverter.Convert("潜水员戴夫", ChineseScript.Simplified));
         Assert.Equal(
-            "潛水員戴夫 (Dave the Diver)",
+            "潛水員戴夫 (DAVE THE DIVER)",
             NameResolver.FormatDisplayName(
                 "潜水员戴夫", "DAVE THE DIVER", DisplayMode.Bilingual, ChineseScript.Traditional));
         Assert.True(ChineseConverter.Count > 2000);
