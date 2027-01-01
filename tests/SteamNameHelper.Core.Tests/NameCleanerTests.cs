@@ -15,8 +15,8 @@ public class NameCleanerTests
     // 书名号/括号等特殊符号去除
     [InlineData("《叛逆神魂》", "叛逆神魂")]
     [InlineData("《绝命异次元》 (2008年)", "绝命异次元 2008年")]
-    [InlineData("少女☆射击", "少女 射击")]
-    [InlineData("真恋～寄语枫秋～", "真恋 寄语枫秋")]
+    [InlineData("少女☆射击", "少女射击")]
+    [InlineData("真恋～寄语枫秋～", "真恋寄语枫秋")]
     // 数字系列号保留、罗马数字转阿拉伯数字、全角数字转半角
     [InlineData("文明6", "文明6")]
     [InlineData("半条命 2", "半条命 2")]

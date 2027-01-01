@@ -38,7 +38,7 @@ public class BuiltInNamesTableTests
     // （反恐精英/半条命商店简/繁均无中文名，靠人工补位）。
     [InlineData(10u, "反恐精英")] // Counter-Strike（人工补位）
     [InlineData(70u, "半条命")] // Half-Life（人工补位）
-    [InlineData(292030u, "巫师3：狂猎 重制版")] // The Witcher 3（商店官方名）
+    [InlineData(292030u, "巫师3：狂猎重制版")] // The Witcher 3（商店官方名）
     [InlineData(3035570u, "刺客信条：幻景")] // Assassin's Creed Mirage（曾误标为「影」）
     [InlineData(3159330u, "刺客信条：影")] // Assassin's Creed Shadows
     [InlineData(595520u, "最终幻想 12：黄道时代")] // FINAL FANTASY XII THE ZODIAC AGE

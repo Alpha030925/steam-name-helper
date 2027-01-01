@@ -268,7 +268,7 @@ def clean_chinese(name: str) -> str:
     # 汉字与数字间空格保留（刀塔 2、文明 4 的既有口径）。
     name = re.sub(r"(?<=[\u4e00-\u9fff]) (?=[\u4e00-\u9fff])", "", name)
     # 英文主名带走后剩下的重复数字头（SiNKR 2 / 冰钩 2→冰钩 2）。
-    name = re.sub(r"^(\d+) (?=.*(?<!\d)\1(?!\d))", "", name)
+    name = re.sub(r"^(\d+) (?=.*[\s：]\1(?=$|[\s：]))", "", name)
     name = re.sub(r"\s*：\s*", "：", name)
     name = re.sub(r"：{2,}", "：", name)
     return name.strip(" ：！？、，。")

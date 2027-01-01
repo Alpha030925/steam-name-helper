@@ -37,7 +37,7 @@ public static partial class NameCleaner
     [GeneratedRegex(@"(?<=[\u4e00-\u9fff]) (?=[\u4e00-\u9fff])")]
     private static partial Regex CjkSpaceRegex();
 
-    [GeneratedRegex(@"^(\d+) (?=.*(?<!\d)\1(?!\d))")]
+    [GeneratedRegex(@"^(\d+) (?=.*[\s：]\1(?=$|[\s：]))")]
     private static partial Regex DuplicateDigitHeadRegex();
 
     // 日文汉字变体转简体（与 refresh_names.py 的 _JAPANESE_KANJI 保持一致）。
