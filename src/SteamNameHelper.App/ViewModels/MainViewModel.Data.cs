@@ -169,13 +169,9 @@ public partial class MainViewModel
         }
     }
 
+    /// <summary>导出未汉化清单：单个入口，格式由保存对话框所选文件类型/扩展名决定。</summary>
     [RelayCommand]
-    private void ExportUnlocalizedCsv() => ExportUnlocalized(asCsv: true);
-
-    [RelayCommand]
-    private void ExportUnlocalizedJson() => ExportUnlocalized(asCsv: false);
-
-    private void ExportUnlocalized(bool asCsv)
+    private void ExportUnlocalized()
     {
         var rows = _allRows
             .Where(row => row.Status is GameStatus.NoTranslation or GameStatus.NotLocalized)
@@ -194,8 +190,9 @@ public partial class MainViewModel
         var dialog = new SaveFileDialog
         {
             Title = "导出未汉化清单",
-            Filter = asCsv ? "CSV 文件 (*.csv)|*.csv" : "JSON 文件 (*.json)|*.json",
-            FileName = asCsv ? "unlocalized.csv" : "unlocalized.json",
+            Filter = "CSV 文件 (*.csv)|*.csv|JSON 文件 (*.json)|*.json",
+            FileName = "unlocalized.csv",
+            AddExtension = true,
         };
         if (dialog.ShowDialog() != true)
         {
@@ -204,9 +201,10 @@ public partial class MainViewModel
 
         try
         {
-            var content = asCsv ? Exporter.ToCsv(rows) : Exporter.ToJson(rows);
+            var format = Exporter.ResolveFormat(dialog.FileName);
+            var content = Exporter.Serialize(rows, format);
             // CSV 使用 UTF-8 BOM，方便 Excel 直接打开中文。
-            File.WriteAllText(dialog.FileName, content, new UTF8Encoding(asCsv));
+            File.WriteAllText(dialog.FileName, content, new UTF8Encoding(format == ExportFormat.Csv));
             AddLog($"已导出未汉化清单 {rows.Count} 条到 {dialog.FileName}。");
             ShowInfo("导出完成", $"已导出 {rows.Count} 条未汉化清单。", InfoBarSeverity.Success);
         }
@@ -233,10 +231,8 @@ public partial class MainViewModel
             }
 
             HasBackups = Backups.Count > 0;
-            if (SelectedBackup is not null && Backups.All(b => b.Id != SelectedBackup.Id))
-            {
-                SelectedBackup = null;
-            }
+            SelectedBackup = Backups.FirstOrDefault(b => b.Id == SelectedBackup?.Id)
+                ?? Backups.FirstOrDefault();
         }
         catch (Exception ex)
         {
@@ -256,7 +252,9 @@ public partial class MainViewModel
 
         var confirm = new ConfirmDialog(
             "还原备份",
-            $"将还原 {backup.CreatedText} 的备份（{backup.Description}，{backup.FileCount} 个文件），当前对应的 Steam 文件将被覆盖。还原后已应用状态与撤销记录将被清空。是否继续？",
+            $"将还原 {backup.CreatedText} 的备份（{backup.Description}，{backup.FileCount} 个文件，{backup.SizeText}）。" +
+            $"{Environment.NewLine}涉及游戏：{Environment.NewLine}{FormatBackupGames(backup)}" +
+            $"{Environment.NewLine}当前对应的 Steam 文件将被覆盖，还原后已应用状态与撤销记录将被清空。是否继续？",
             "还原",
             isDanger: true)
         {
@@ -264,13 +262,6 @@ public partial class MainViewModel
         };
         if (confirm.ShowDialog() != true)
         {
-            return;
-        }
-
-        if (IsDemoMode)
-        {
-            AddLog($"演示模式模拟还原备份 {backup.Id}，未写入任何文件。");
-            ShowInfo("演示模式", "已模拟还原备份，未写入任何 Steam 文件。", InfoBarSeverity.Success);
             return;
         }
 
@@ -284,7 +275,18 @@ public partial class MainViewModel
             SaveAppliedState();
             _lastApplyStore.Delete();
             UpdateLastApplyState();
-            AddLog($"已还原备份 {id}，并清空已应用状态。");
+            AddLog($"已还原备份 {id}（{backup.Description}），并清空已应用状态。");
+            if (backup.HasGameDetails)
+            {
+                foreach (var game in backup.Games)
+                {
+                    AddLog($"还原涉及游戏：{game.OriginalName} → {game.NewName}（AppId {game.AppId}）");
+                }
+            }
+            else
+            {
+                AddLog("该备份为旧版备份，无游戏明细记录。");
+            }
             ShowInfo("还原完成", "备份已还原，正在重新扫描游戏库。", InfoBarSeverity.Success);
             RefreshBackups();
             IsBusy = false;
@@ -316,7 +318,9 @@ public partial class MainViewModel
 
         var confirm = new ConfirmDialog(
             "删除备份",
-            $"确定删除 {backup.CreatedText} 的备份（{backup.Description}，{backup.SizeText}）？删除后无法恢复。",
+            $"确定删除 {backup.CreatedText} 的备份（{backup.Description}，{backup.SizeText}）？" +
+            $"{Environment.NewLine}涉及游戏：{Environment.NewLine}{FormatBackupGames(backup)}" +
+            $"{Environment.NewLine}删除后无法恢复。",
             "删除",
             isDanger: true)
         {
@@ -330,7 +334,7 @@ public partial class MainViewModel
         try
         {
             _backupService.DeleteBackup(backup.Id);
-            AddLog($"已删除备份 {backup.Id}。");
+            AddLog($"已删除备份 {backup.Id}（{backup.Description}）。");
             ShowInfo("已删除", "备份已删除。", InfoBarSeverity.Success);
             RefreshBackups();
         }
@@ -340,6 +344,15 @@ public partial class MainViewModel
             AddLog($"删除备份失败：{ex.Message}");
         }
     }
+
+    /// <summary>备份涉及游戏的逐行清单；旧版备份明确标注无明细。</summary>
+    private static string FormatBackupGames(BackupRowViewModel backup) =>
+        backup.HasGameDetails
+            ? string.Join(
+                Environment.NewLine,
+                backup.Games.Select(game =>
+                    $"• {game.OriginalName} → {game.NewName}（AppId {game.AppId}）"))
+            : "旧版备份，无游戏明细记录。";
 
     [RelayCommand]
     private void ClearLog()

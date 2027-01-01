@@ -8,6 +8,7 @@ using CommunityToolkit.Mvvm.Input;
 using Microsoft.Win32;
 using SteamNameHelper.App.Services;
 using SteamNameHelper.Core;
+using Wpf.Ui.Appearance;
 using Wpf.Ui.Controls;
 
 namespace SteamNameHelper.App.ViewModels;
@@ -30,6 +31,7 @@ public partial class MainViewModel : ObservableObject
     private readonly object _storeCacheGate = new();
     private Dictionary<uint, AppliedRecord> _appliedState = [];
     private DisplayMode _displayMode = DisplayMode.ChineseOnly;
+    private AppTheme _theme = AppTheme.Dark;
     private bool _loading = true;
     private CancellationTokenSource? _storeQueryCts;
 
@@ -39,9 +41,6 @@ public partial class MainViewModel : ObservableObject
 
     [ObservableProperty]
     private string _steamPathInput = string.Empty;
-
-    [ObservableProperty]
-    private bool _isDemoMode;
 
     [ObservableProperty]
     private bool _autoScanOnStart;
@@ -99,18 +98,23 @@ public partial class MainViewModel : ObservableObject
     private GameRowViewModel? _selectedGame;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(StatsText))]
     private int _totalCount;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(StatsText))]
     private int _localizedCount;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(StatsText))]
     private int _notLocalizedCount;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(StatsText))]
     private int _noTranslationCount;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(StatsText))]
     [NotifyPropertyChangedFor(nameof(HasOverwritten))]
     [NotifyPropertyChangedFor(nameof(OverwrittenMessage))]
     private int _overwrittenCount;
@@ -159,6 +163,7 @@ public partial class MainViewModel : ObservableObject
         _lastApplyStore = new LastApplyStore(CrashLog.DataDirectory);
 
         LoadPersistedState();
+        ApplyTheme();
         ResolveInitialSteamPath();
         RefreshBackups();
         UpdateLastApplyState();
@@ -186,9 +191,14 @@ public partial class MainViewModel : ObservableObject
     public string OverwrittenMessage =>
         $"检测到 {OverwrittenCount} 个游戏的汉化名称已被覆盖（可能由 Steam 更新引起），可重新应用汉化。";
 
-    public string EmptyStateText => IsDemoMode
-        ? "演示模式下暂无数据。"
-        : "暂无游戏数据。请先选择 Steam 目录并扫描，或开启演示模式查看示例数据。";
+    public string EmptyStateText =>
+        "暂无游戏数据。未检测到 Steam 时，请点击下方「选择 Steam 目录」手动选择 Steam 安装目录" +
+        "（包含 steam.exe 与 steamapps 的文件夹），随后自动扫描；也可在「设置」页修改目录。";
+
+    /// <summary>底部一行紧凑统计，替代原五张统计卡。</summary>
+    public string StatsText =>
+        $"共 {TotalCount} 个游戏 · 已汉化 {LocalizedCount} · 未汉化 {NotLocalizedCount}" +
+        $" · 无译名 {NoTranslationCount} · 被覆盖 {OverwrittenCount}";
 
     public int SelectedCount => _allRows.Count(row => row.IsSelected);
 
@@ -232,21 +242,68 @@ public partial class MainViewModel : ObservableObject
         }
     }
 
-    /// <summary>窗口 Loaded 后调用：按设置决定演示数据或自动扫描，重活不阻塞首帧。</summary>
+    /// <summary>亮色模式开关（标题栏）与设置页单选共用，选择持久化到 settings.json。</summary>
+    public bool IsLightTheme
+    {
+        get => _theme == AppTheme.Light;
+        set => SetTheme(value ? AppTheme.Light : AppTheme.Dark);
+    }
+
+    public bool IsDarkTheme
+    {
+        get => _theme == AppTheme.Dark;
+        set
+        {
+            if (value)
+            {
+                SetTheme(AppTheme.Dark);
+            }
+        }
+    }
+
+    private void SetTheme(AppTheme theme)
+    {
+        if (_theme == theme)
+        {
+            return;
+        }
+
+        _theme = theme;
+        OnPropertyChanged(nameof(IsLightTheme));
+        OnPropertyChanged(nameof(IsDarkTheme));
+        ApplyTheme();
+        if (!_loading)
+        {
+            SaveSettings();
+            AddLog(theme == AppTheme.Light ? "已切换为亮色模式。" : "已切换为暗色模式。");
+        }
+    }
+
+    /// <summary>用 WPF-UI 主题机制切换亮/暗资源字典；背景保持纯色以保证文字对比度。</summary>
+    private void ApplyTheme()
+    {
+        try
+        {
+            ApplicationThemeManager.Apply(
+                _theme == AppTheme.Light ? ApplicationTheme.Light : ApplicationTheme.Dark,
+                WindowBackdropType.None,
+                updateAccent: false);
+        }
+        catch (Exception ex)
+        {
+            CrashLog.Write(ex, "MainViewModel.ApplyTheme");
+            AddLog($"切换主题失败：{ex.Message}");
+        }
+    }
+
+    /// <summary>窗口 Loaded 后调用：按设置自动扫描，重活不阻塞首帧。</summary>
     public async Task InitializeAsync()
     {
         try
         {
-            if (IsDemoMode)
-            {
-                LoadDemoGames();
-                ShowInfo("演示模式", "当前显示示例数据，不会写入任何 Steam 文件。", InfoBarSeverity.Informational);
-                return;
-            }
-
             if (string.IsNullOrWhiteSpace(SteamPath))
             {
-                ShowInfo("未检测到 Steam", "未能从注册表定位 Steam，请手动选择 Steam 目录，或开启演示模式。", InfoBarSeverity.Warning);
+                ShowInfo("未检测到 Steam", "未能从注册表定位 Steam，请在游戏库页点击「选择 Steam 目录」手动选择安装目录。", InfoBarSeverity.Warning);
                 return;
             }
 
@@ -331,8 +388,8 @@ public partial class MainViewModel : ObservableObject
         if (settings is not null)
         {
             _displayMode = settings.DisplayMode;
+            _theme = settings.Theme;
             AutoScanOnStart = settings.AutoScanOnStart;
-            IsDemoMode = settings.DemoMode;
             SteamPath = SteamLocator.NormalizePath(settings.SteamPath) ?? string.Empty;
         }
     }
@@ -396,7 +453,7 @@ public partial class MainViewModel : ObservableObject
                 SteamPath = string.IsNullOrWhiteSpace(SteamPath) ? null : SteamPath,
                 DisplayMode = _displayMode,
                 AutoScanOnStart = AutoScanOnStart,
-                DemoMode = IsDemoMode,
+                Theme = _theme,
             });
         }
         catch (Exception ex)
@@ -423,35 +480,6 @@ public partial class MainViewModel : ObservableObject
         }
     }
 
-    partial void OnIsDemoModeChanged(bool value)
-    {
-        OnPropertyChanged(nameof(EmptyStateText));
-        if (_loading)
-        {
-            return;
-        }
-
-        SaveSettings();
-        if (value)
-        {
-            LoadDemoGames();
-            ShowInfo("演示模式", "当前显示示例数据，汉化、还原与商店查询仅模拟，不会写入 Steam 文件。", InfoBarSeverity.Informational);
-        }
-        else
-        {
-            AddLog("已关闭演示模式。");
-            ClearGames();
-            if (IsValidSteamRoot(SteamPath))
-            {
-                _ = ScanInternalAsync();
-            }
-            else
-            {
-                ShowInfo("已退出演示模式", "请选择有效的 Steam 目录并扫描。", InfoBarSeverity.Informational);
-            }
-        }
-    }
-
     partial void OnSelectedGameChanged(GameRowViewModel? value)
     {
         if (!IsQueryingSingle)
@@ -469,16 +497,7 @@ public partial class MainViewModel : ObservableObject
     private bool CanScan() => !IsBusy && !IsQuerying && !IsQueryingSingle;
 
     [RelayCommand(CanExecute = nameof(CanScan))]
-    private async Task ScanAsync()
-    {
-        if (IsDemoMode)
-        {
-            LoadDemoGames();
-            return;
-        }
-
-        await ScanInternalAsync();
-    }
+    private Task ScanAsync() => ScanInternalAsync();
 
     /// <summary>真实扫描。内部捕获全部异常并反映到界面，不向上抛。</summary>
     private async Task ScanInternalAsync()
@@ -491,7 +510,7 @@ public partial class MainViewModel : ObservableObject
         if (string.IsNullOrWhiteSpace(SteamPath))
         {
             HasScanError = true;
-            ScanErrorMessage = "尚未设置 Steam 目录，请先选择目录或开启演示模式。";
+            ScanErrorMessage = "尚未设置 Steam 目录，请先手动选择 Steam 安装目录。";
             ShowInfo("无法扫描", ScanErrorMessage, InfoBarSeverity.Warning);
             return;
         }
@@ -549,31 +568,6 @@ public partial class MainViewModel : ObservableObject
             BusyText = string.Empty;
             UpdateEmptyState();
         }
-    }
-
-    private void LoadDemoGames()
-    {
-        try
-        {
-            SetGames(DemoData.CreateGames());
-            HasScanError = false;
-            AddLog($"已载入演示数据：共 {TotalCount} 个示例游戏。");
-        }
-        catch (Exception ex)
-        {
-            ShowInfo("演示数据载入失败", ex.Message, InfoBarSeverity.Error);
-            AddLog($"演示数据载入失败：{ex.Message}");
-        }
-        finally
-        {
-            UpdateEmptyState();
-        }
-    }
-
-    private void ClearGames()
-    {
-        SetGames([]);
-        UpdateEmptyState();
     }
 
     private void SetGames(IReadOnlyList<GameEntry> games)
@@ -699,6 +693,9 @@ public partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private void CloseDetail() => SelectedGame = null;
+
+    [RelayCommand]
     private void SelectAll()
     {
         foreach (var row in FilteredGames)
@@ -799,15 +796,7 @@ public partial class MainViewModel : ObservableObject
         SteamPath = normalized;
         HasScanError = false;
         AddLog($"{logPrefix}：{normalized}");
-        if (IsDemoMode)
-        {
-            // 关闭演示模式的副作用即按新路径扫描，避免重复触发。
-            IsDemoMode = false;
-        }
-        else
-        {
-            _ = ScanInternalAsync();
-        }
+        _ = ScanInternalAsync();
     }
 
     private void UpdateLastApplyState()

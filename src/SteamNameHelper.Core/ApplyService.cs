@@ -82,7 +82,13 @@ public sealed class ApplyService
         BackupInfo backup;
         try
         {
-            backup = _backups.CreateBackup(fileOrder, description);
+            backup = _backups.CreateBackup(
+                fileOrder,
+                description,
+                changes
+                    .Select(change => new BackupGameDetail(
+                        change.AppId, change.CurrentName, change.NewName))
+                    .ToList());
         }
         catch (SteamDataException ex)
         {

@@ -8,7 +8,9 @@ namespace SteamNameHelper.Core;
 /// <summary>
 /// 文件备份：布局 baseDirectory/backups/&lt;id&gt;/manifest.json + files/&lt;序号&gt;_&lt;原文件名&gt;。
 /// id 形如 yyyyMMdd-HHmmss-fff（本地时间，同毫秒冲突加数字后缀）。
-/// manifest 记录每个文件的原始绝对路径、备份内相对路径、大小、SHA-256、创建时间与描述。
+/// manifest 记录每个文件的原始绝对路径、备份内相对路径、大小、SHA-256、创建时间、描述，
+/// 以及本次写入涉及的游戏明细（games：appid、备份前名称、写入名称）。
+/// 旧版本 manifest 无 games 字段：按无明细处理（HasGameDetails=false），还原不受影响。
 /// 还原前校验相对路径不穿越备份目录、原路径为绝对路径、备份文件哈希一致。
 /// </summary>
 public sealed class BackupService
@@ -39,10 +41,18 @@ public sealed class BackupService
         string Id,
         DateTimeOffset CreatedAtUtc,
         string Description,
-        List<ManifestFile> Files);
+        List<ManifestFile> Files,
+        // 旧版本 manifest 无此字段，反序列化为 null，表示无游戏明细记录。
+        List<BackupGameDetail>? Games = null);
 
-    /// <summary>备份一组文件。任一源文件不存在抛 <see cref="SteamDataException"/>，不静默漏备。</summary>
-    public BackupInfo CreateBackup(IEnumerable<string> files, string description)
+    /// <summary>
+    /// 备份一组文件。任一源文件不存在抛 <see cref="SteamDataException"/>，不静默漏备。
+    /// games 为本次写入涉及的游戏明细（可空），写入 manifest 供备份管理展示。
+    /// </summary>
+    public BackupInfo CreateBackup(
+        IEnumerable<string> files,
+        string description,
+        IReadOnlyList<BackupGameDetail>? games = null)
     {
         ArgumentNullException.ThrowIfNull(files);
         ArgumentNullException.ThrowIfNull(description);
@@ -91,7 +101,9 @@ public sealed class BackupService
                     ComputeSha256(destination)));
             }
 
-            var manifest = new Manifest(id, createdAtUtc, description, manifestFiles);
+            var manifest = new Manifest(
+                id, createdAtUtc, description, manifestFiles,
+                games is null ? null : new List<BackupGameDetail>(games));
             FileIo.WriteAllTextAtomic(
                 Path.Combine(backupDirectory, "manifest.json"),
                 JsonSerializer.Serialize(manifest, SerializerOptions) + "\n");
@@ -102,7 +114,9 @@ public sealed class BackupService
             throw new SteamDataException($"创建备份失败：{ex.Message}", ex);
         }
 
-        return ToInfo(backupDirectory, id, createdAtUtc, sources.Count, description);
+        return ToInfo(
+            backupDirectory, id, createdAtUtc, sources.Count, description,
+            games ?? Array.Empty<BackupGameDetail>(), games is not null);
     }
 
     /// <summary>列出全部备份，按创建时间倒序。manifest 损坏的备份目录跳过（无法确认其内容，不呈现）。</summary>
@@ -127,7 +141,9 @@ public sealed class BackupService
                 Path.GetFileName(directory),
                 manifest.CreatedAtUtc,
                 manifest.Files.Count,
-                manifest.Description));
+                manifest.Description,
+                manifest.Games ?? (IReadOnlyList<BackupGameDetail>)Array.Empty<BackupGameDetail>(),
+                manifest.Games is not null));
         }
 
         result.Sort((a, b) =>
@@ -274,6 +290,15 @@ public sealed class BackupService
                 }
             }
 
+            if (manifest.Games is not null
+                && manifest.Games.Any(game => game is null
+                    || string.IsNullOrWhiteSpace(game.OriginalName)
+                    || string.IsNullOrWhiteSpace(game.NewName)))
+            {
+                // 游戏明细损坏只降级为「无明细」展示，文件备份本身仍可校验还原。
+                return manifest with { Games = null };
+            }
+
             return manifest;
         }
         catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
@@ -283,7 +308,13 @@ public sealed class BackupService
     }
 
     private static BackupInfo ToInfo(
-        string directory, string id, DateTimeOffset createdAtUtc, int fileCount, string description)
+        string directory,
+        string id,
+        DateTimeOffset createdAtUtc,
+        int fileCount,
+        string description,
+        IReadOnlyList<BackupGameDetail> games,
+        bool hasGameDetails)
     {
         long size = 0;
         foreach (string file in Directory.EnumerateFiles(directory, "*", SearchOption.AllDirectories))
@@ -291,7 +322,8 @@ public sealed class BackupService
             size += new FileInfo(file).Length;
         }
 
-        return new BackupInfo(id, directory, createdAtUtc, size, fileCount, description);
+        return new BackupInfo(
+            id, directory, createdAtUtc, size, fileCount, description, games, hasGameDetails);
     }
 
     private static string ComputeSha256(string path)

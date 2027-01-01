@@ -5,30 +5,42 @@
              xmlns:converters="clr-namespace:SteamNameHelper.App.Converters">
     <UserControl.Resources>
         <converters:InverseBooleanToVisibilityConverter x:Key="InverseBoolToVisibility" />
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
     </UserControl.Resources>
-    <Grid Margin="16,12,16,16">
+    <Grid Margin="16,10,16,12">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
-        <WrapPanel Grid.Row="0" VerticalAlignment="Center">
-            <ui:Button Content="刷新" Margin="0,0,8,8" Command="{Binding RefreshBackupsCommand}" />
-            <TextBlock Text="每次写入汉化或撤销前会自动备份目标文件，可在此还原或删除。"
-                       VerticalAlignment="Center" Margin="8,0,0,8"
+        <Grid Grid.Row="0" Margin="0,0,0,10">
+            <TextBlock Text="每次写入汉化或撤销前会自动备份目标文件。选中一份备份可查看涉及的具体游戏。"
+                       VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0"
                        Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-        </WrapPanel>
+            <ui:Button Content="刷新" HorizontalAlignment="Right"
+                       Command="{Binding RefreshBackupsCommand}" />
+        </Grid>
         <Grid Grid.Row="1">
             <DataGrid ItemsSource="{Binding Backups}" SelectedItem="{Binding SelectedBackup}"
                       AutoGenerateColumns="False" IsReadOnly="True"
                       CanUserAddRows="False" CanUserDeleteRows="False"
                       HeadersVisibility="Column" GridLinesVisibility="Horizontal"
-                      SelectionMode="Single" RowHeight="38">
+                      SelectionMode="Single" RowHeight="38"
+                      RowDetailsVisibilityMode="VisibleWhenSelected">
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="时间" Binding="{Binding CreatedText}" Width="170" />
-                    <DataGridTextColumn Header="描述" Binding="{Binding Description}" Width="*" />
-                    <DataGridTextColumn Header="文件数" Binding="{Binding FileCount}" Width="80" />
-                    <DataGridTextColumn Header="大小" Binding="{Binding SizeText}" Width="100" />
-                    <DataGridTemplateColumn Header="操作" Width="170">
+                    <DataGridTextColumn Header="备份时间" Binding="{Binding CreatedText}" Width="168" />
+                    <DataGridTextColumn Header="描述" Binding="{Binding Description}" Width="*">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                                <Setter Property="ToolTip" Value="{Binding Description}" />
+                                <Setter Property="VerticalAlignment" Value="Center" />
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+                    <DataGridTextColumn Header="游戏" Binding="{Binding GameCountText}" Width="64" />
+                    <DataGridTextColumn Header="文件数" Binding="{Binding FileCount}" Width="64" />
+                    <DataGridTextColumn Header="大小" Binding="{Binding SizeText}" Width="96" />
+                    <DataGridTemplateColumn Header="操作" Width="164">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <StackPanel Orientation="Horizontal">
@@ -43,6 +55,43 @@
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
                 </DataGrid.Columns>
+                <!-- 选中备份的游戏明细：AppId / 备份前名称 → 写入名称；旧版备份标注无明细 -->
+                <DataGrid.RowDetailsTemplate>
+                    <DataTemplate>
+                        <StackPanel Margin="16,8,16,14">
+                            <TextBlock Text="{Binding DetailHeaderText}" FontWeight="SemiBold"
+                                       Margin="0,0,0,8" />
+                            <DataGrid ItemsSource="{Binding Games}"
+                                      Visibility="{Binding HasGameDetails, Converter={StaticResource BoolToVisibility}}"
+                                      AutoGenerateColumns="False" IsReadOnly="True"
+                                      CanUserAddRows="False" CanUserDeleteRows="False"
+                                      HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                                      SelectionMode="Single" RowHeight="32" MaxHeight="320">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="AppId" Binding="{Binding AppId}" Width="84" />
+                                    <DataGridTextColumn Header="备份前名称" Binding="{Binding OriginalName}" Width="*">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                                                <Setter Property="ToolTip" Value="{Binding OriginalName}" />
+                                                <Setter Property="VerticalAlignment" Value="Center" />
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Header="写入名称" Binding="{Binding NewName}" Width="*">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                                                <Setter Property="ToolTip" Value="{Binding NewName}" />
+                                                <Setter Property="VerticalAlignment" Value="Center" />
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </StackPanel>
+                    </DataTemplate>
+                </DataGrid.RowDetailsTemplate>
             </DataGrid>
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="440"
                         Visibility="{Binding HasBackups, Converter={StaticResource InverseBoolToVisibility}}">

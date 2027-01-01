@@ -57,6 +57,15 @@ public class ApplyServiceTests
         Assert.Single(listed);
         Assert.Equal(result.BackupId, listed[0].Id);
         Assert.Equal(2, listed[0].FileCount); // manifest + appinfo 各一份，去重
+        // 备份 manifest 记录每款游戏明细（原名 -> 汉化名）。
+        Assert.True(listed[0].HasGameDetails);
+        Assert.Equal(
+            new[]
+            {
+                new BackupGameDetail(730, "Counter-Strike 2", "反恐精英 2"),
+                new BackupGameDetail(570, "Dota 2", "刀塔 2"),
+            },
+            listed[0].Games);
     }
 
     [Fact]
@@ -297,7 +306,7 @@ public class LibraryScannerTests
     }
 }
 
-public class ExporterAndDemoTests
+public class ExporterTests
 {
     [Fact]
     public void CsvEscaping()
@@ -327,20 +336,4 @@ public class ExporterAndDemoTests
         Assert.Contains("\"installed\": true", json);
     }
 
-    [Fact]
-    public void DemoDataMixed()
-    {
-        IReadOnlyList<GameEntry> games = DemoData.CreateGames();
-        Assert.True(games.Count >= 20, $"演示游戏仅 {games.Count} 条");
-        Assert.Contains(games, g => g.Installed);
-        Assert.Contains(games, g => !g.Installed);
-        Assert.Contains(games, g => NameResolver.ContainsCjk(g.CurrentName));
-        Assert.Equal(games.Count, games.Select(g => g.AppId).Distinct().Count());
-        Assert.All(games, g =>
-        {
-            Assert.Null(g.AppInfoPath);
-            Assert.Null(g.ManifestPath);
-            Assert.False(string.IsNullOrWhiteSpace(g.CurrentName));
-        });
-    }
 }

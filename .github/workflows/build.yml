@@ -27,8 +27,17 @@ jobs:
       - name: Test core library
         run: dotnet test tests/SteamNameHelper.Core.Tests -c Release
 
-      - name: Publish app (framework-dependent, win-x64)
+      - name: Publish app (framework-dependent single file, win-x64)
         run: dotnet publish src/SteamNameHelper.App -c Release -r win-x64 --self-contained false -o publish
+
+      - name: Verify single-file publish output
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem publish -File
+          $files | ForEach-Object { "{0}  {1:N2} MB" -f $_.Name, ($_.Length / 1MB) }
+          if ($files.Count -ne 1 -or $files[0].Name -ne "SteamNameHelper.exe") {
+            throw "Publish output must be a single SteamNameHelper.exe"
+          }
 
       - name: Package publish output
         shell: pwsh

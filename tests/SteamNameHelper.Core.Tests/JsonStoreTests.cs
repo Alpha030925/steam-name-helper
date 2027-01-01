@@ -13,14 +13,14 @@ public class JsonStoreTests
         Assert.Null(defaults.SteamPath);
         Assert.Equal(DisplayMode.ChineseOnly, defaults.DisplayMode);
         Assert.True(defaults.AutoScanOnStart);
-        Assert.False(defaults.DemoMode);
+        Assert.Equal(AppTheme.Dark, defaults.Theme); // 默认暗色
 
         store.SaveSettings(new AppSettings
         {
             SteamPath = @"D:\Steam",
             DisplayMode = DisplayMode.Bilingual,
             AutoScanOnStart = false,
-            DemoMode = true,
+            Theme = AppTheme.Light,
         });
 
         string json = File.ReadAllText(Path.Combine(store.BaseDirectory, "settings.json"));
@@ -30,7 +30,24 @@ public class JsonStoreTests
         Assert.Equal(@"D:\Steam", loaded.SteamPath);
         Assert.Equal(DisplayMode.Bilingual, loaded.DisplayMode);
         Assert.False(loaded.AutoScanOnStart);
-        Assert.True(loaded.DemoMode);
+        Assert.Equal(AppTheme.Light, loaded.Theme);
+    }
+
+    [Fact]
+    public void LegacySettingsWithDemoModeFieldLoadsAndIgnoresIt()
+    {
+        using var temp = new TempDir();
+        var store = new JsonStore(temp.Combine("data"));
+        // 旧版本 settings.json 残留 demoMode 字段：应兼容忽略、不报错、不隔离文件。
+        File.WriteAllText(
+            Path.Combine(store.BaseDirectory, "settings.json"),
+            """{"steamPath":"D:\\Steam","displayMode":"Bilingual","autoScanOnStart":false,"demoMode":true}""");
+        AppSettings loaded = store.LoadSettings();
+        Assert.Equal(@"D:\Steam", loaded.SteamPath);
+        Assert.Equal(DisplayMode.Bilingual, loaded.DisplayMode);
+        Assert.False(loaded.AutoScanOnStart);
+        Assert.Equal(AppTheme.Dark, loaded.Theme);
+        Assert.True(File.Exists(Path.Combine(store.BaseDirectory, "settings.json")));
     }
 
     [Fact]

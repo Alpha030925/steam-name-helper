@@ -11,10 +11,10 @@
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <SelfContained>false</SelfContained>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
-    <PublishSingleFile>false</PublishSingleFile>
+    <PublishSingleFile>true</PublishSingleFile>
     <Version>1.0.0</Version>
     <Authors>Alpha030925</Authors>
-    <Description>Steam 游戏名称汉化工具</Description>
+    <Description>SteamNameHelper — Steam 游戏名汉化工具</Description>
       <DebugType Condition="'$(Configuration)'=='Release'">none</DebugType>
   </PropertyGroup>
   <ItemGroup>

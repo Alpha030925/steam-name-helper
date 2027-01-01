@@ -19,7 +19,7 @@ public sealed class PreviewItem
 
     public required bool CanWrite { get; init; }
 
-    /// <summary>可写入时对应的 Core 变更；不可写入或演示模式下为 null。</summary>
+    /// <summary>可写入时对应的 Core 变更；不可写入时为 null。</summary>
     public PlannedChange? Change { get; init; }
 }
 

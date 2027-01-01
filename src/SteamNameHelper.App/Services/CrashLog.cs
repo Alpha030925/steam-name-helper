@@ -44,7 +44,7 @@ public static class CrashLog
             {
                 MessageBox.Show(
                     $"程序遇到未预期错误，已记录到崩溃日志：\n{CrashLogPath}\n\n{e.Exception.Message}",
-                    "Steam 游戏名汉化工具",
+                    "SteamNameHelper",
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
             }

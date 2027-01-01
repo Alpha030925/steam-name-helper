@@ -24,6 +24,17 @@ public sealed class BackupRowViewModel
 
     public string DirectoryPath => Info.DirectoryPath;
 
+    /// <summary>备份涉及的游戏明细（旧版备份为空）。</summary>
+    public IReadOnlyList<BackupGameDetail> Games => Info.Games;
+
+    public bool HasGameDetails => Info.HasGameDetails;
+
+    public string GameCountText => HasGameDetails ? $"{Games.Count} 个" : "旧版";
+
+    public string DetailHeaderText => HasGameDetails
+        ? $"涉及 {Games.Count} 个游戏（备份前名称 → 写入名称）"
+        : "旧版备份，无游戏明细记录（还原不受影响）";
+
     public static string FormatSize(long bytes)
     {
         string[] units = ["B", "KB", "MB", "GB"];

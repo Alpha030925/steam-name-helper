@@ -82,7 +82,17 @@ public sealed record AppliedRecord(
     DisplayMode Mode,
     DateTimeOffset AppliedAtUtc);
 
-/// <summary>应用设置，持久化为 settings.json。</summary>
+/// <summary>界面主题。默认暗色（与历史版本一致），用户可切换为亮色并持久化。</summary>
+public enum AppTheme
+{
+    Dark,
+    Light,
+}
+
+/// <summary>
+/// 应用设置，持久化为 settings.json。
+/// 旧版本 settings.json 中的未知字段（如已移除的 demoMode）在反序列化时被忽略，不报错。
+/// </summary>
 public sealed class AppSettings
 {
     public string? SteamPath { get; set; }
@@ -91,17 +101,25 @@ public sealed class AppSettings
 
     public bool AutoScanOnStart { get; set; } = true;
 
-    public bool DemoMode { get; set; }
+    public AppTheme Theme { get; set; } = AppTheme.Dark;
 }
 
-/// <summary>一份备份的摘要信息。</summary>
+/// <summary>一份备份涉及的单个游戏明细：备份前名称 → 本次写入名称。</summary>
+public sealed record BackupGameDetail(uint AppId, string OriginalName, string NewName);
+
+/// <summary>
+/// 一份备份的摘要信息。Games 为备份涉及的游戏明细；
+/// HasGameDetails 为 false 表示旧版本备份（manifest 无明细记录），Games 为空，还原不受影响。
+/// </summary>
 public sealed record BackupInfo(
     string Id,
     string DirectoryPath,
     DateTimeOffset CreatedAtUtc,
     long SizeBytes,
     int FileCount,
-    string Description);
+    string Description,
+    IReadOnlyList<BackupGameDetail> Games,
+    bool HasGameDetails);
 
 /// <summary>
 /// 一次扫描的计数统计：Games 只含真游戏（type=game 或类型未知）；

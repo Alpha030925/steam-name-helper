@@ -24,7 +24,7 @@ public partial class MainViewModel
 
         var items = selected.Select(BuildPreviewItem).ToList();
         var writable = items.Where(item => item.CanWrite).ToList();
-        var dialog = new PreviewDialog(items, IsDemoMode)
+        var dialog = new PreviewDialog(items)
         {
             Owner = Application.Current.MainWindow,
         };
@@ -40,20 +40,13 @@ public partial class MainViewModel
             return;
         }
 
-        if (IsDemoMode)
-        {
-            AddLog($"演示模式模拟汉化 {writable.Count} 个游戏，未写入任何文件。");
-            ShowInfo("演示模式", $"已模拟汉化 {writable.Count} 个游戏，未写入任何 Steam 文件。", InfoBarSeverity.Success);
-            return;
-        }
-
         if (!ConfirmIfSteamRunning("汉化"))
         {
             return;
         }
 
         var changes = writable.Select(item => item.Change!).ToList();
-        await ExecuteApplyAsync(changes, $"一键汉化 {changes.Count} 个游戏", isUndo: false);
+        await ExecuteApplyAsync(changes, DescribeChanges("一键汉化", changes), isUndo: false);
     }
 
     private PreviewItem BuildPreviewItem(GameRowViewModel row)
@@ -73,14 +66,14 @@ public partial class MainViewModel
             note = "已是拟显示名称，无需写入";
             canWrite = false;
         }
-        else if (!IsDemoMode && targets.Count == 0)
+        else if (targets.Count == 0)
         {
             note = "无可写入目标文件，已排除";
             canWrite = false;
         }
         else
         {
-            note = IsDemoMode ? "演示模式，仅模拟" : "可写入";
+            note = "可写入";
             canWrite = true;
             change = new PlannedChange(row.AppId, row.CurrentName, row.DisplayName, row.Source, targets);
         }
@@ -91,7 +84,7 @@ public partial class MainViewModel
             CurrentName = row.CurrentName,
             NewName = row.DisplayNameText,
             SourceText = row.SourceText,
-            TargetFilesText = IsDemoMode ? "演示模式，不写入文件" : row.TargetFilesText,
+            TargetFilesText = row.TargetFilesText,
             Note = note,
             CanWrite = canWrite,
             Change = change,
@@ -123,22 +116,21 @@ public partial class MainViewModel
             return;
         }
 
+        var undoLines = string.Join(
+            Environment.NewLine,
+            batch.Items.Select(item =>
+                $"• {item.AppliedName}（AppId {item.AppId}）→ 恢复为 {item.OriginalName}"));
         var confirm = new ConfirmDialog(
             "撤销上次应用",
-            $"将把 {batch.Items.Count} 个游戏的名称恢复为汉化前的原名（应用时间 {batch.AppliedAtUtc.ToLocalTime():yyyy-MM-dd HH:mm:ss}）。写入前会自动备份当前文件。",
+            $"将撤销以下 {batch.Items.Count} 个游戏的汉化名称，恢复为汉化前的原名" +
+            $"（应用时间 {batch.AppliedAtUtc.ToLocalTime():yyyy-MM-dd HH:mm:ss}）：{Environment.NewLine}{undoLines}" +
+            $"{Environment.NewLine}写入前会自动备份当前文件。",
             "撤销")
         {
             Owner = Application.Current.MainWindow,
         };
         if (confirm.ShowDialog() != true)
         {
-            return;
-        }
-
-        if (IsDemoMode)
-        {
-            AddLog($"演示模式模拟撤销 {batch.Items.Count} 个游戏，未写入任何文件。");
-            ShowInfo("演示模式", "已模拟撤销，未写入任何 Steam 文件。", InfoBarSeverity.Success);
             return;
         }
 
@@ -155,7 +147,15 @@ public partial class MainViewModel
                 NameSource.None,
                 item.TargetFiles))
             .ToList();
-        await ExecuteApplyAsync(changes, $"撤销上次应用 {changes.Count} 个游戏", isUndo: true);
+        await ExecuteApplyAsync(changes, DescribeChanges("撤销上次应用", changes), isUndo: true);
+    }
+
+    /// <summary>备份描述带具体游戏名：最多列 3 款，其余以「等」收尾，完整明细在 manifest 中。</summary>
+    private static string DescribeChanges(string action, IReadOnlyList<PlannedChange> changes)
+    {
+        var names = string.Join("、", changes.Take(3).Select(change => change.NewName));
+        var suffix = changes.Count > 3 ? " 等" : string.Empty;
+        return $"{action} {changes.Count} 个游戏：{names}{suffix}";
     }
 
     /// <summary>Steam 运行中时弹出风险警告，返回是否继续。</summary>
@@ -199,6 +199,14 @@ public partial class MainViewModel
 
             AddLog($"{description}：成功 {result.ChangedGames} 个" +
                 (result.BackupId is null ? "。" : $"，备份 {result.BackupId}。"));
+            if (result.Errors.Count == 0)
+            {
+                foreach (var change in changes)
+                {
+                    AddLog($"{(isUndo ? "撤销" : "汉化")}：{change.CurrentName}" +
+                        $"（AppId {change.AppId}）→ {change.NewName}");
+                }
+            }
             RefreshBackups();
 
             // 重扫核实：仅把当前名确已变为新名的项记入已应用状态。
@@ -303,13 +311,6 @@ public partial class MainViewModel
     [RelayCommand(CanExecute = nameof(CanQueryStore))]
     private async Task QueryStoreAsync()
     {
-        if (IsDemoMode)
-        {
-            ShowInfo("演示模式", "演示模式下不查询商店中文名。", InfoBarSeverity.Informational);
-            AddLog("演示模式下跳过商店查询。");
-            return;
-        }
-
         // 只查尚无译名且缓存未命中的游戏：正缓存已有译名不会进 targets；
         // 负缓存未过期（30 天内已确认商店无中文名）的跳过，不重复发请求。
         var now = DateTimeOffset.UtcNow;
@@ -433,13 +434,6 @@ public partial class MainViewModel
         var row = SelectedGame;
         if (row is null)
         {
-            return;
-        }
-
-        if (IsDemoMode)
-        {
-            ShowInfo("演示模式", "演示模式下不查询商店中文名。", InfoBarSeverity.Informational);
-            AddLog("演示模式下跳过单游戏商店查询。");
             return;
         }
 

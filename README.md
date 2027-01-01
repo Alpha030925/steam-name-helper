@@ -9,25 +9,30 @@ Steam 游戏名汉化工具：将 Steam 游戏库中以英文显示的游戏名�
 - 内置常用游戏中文译名词表（`src/SteamNameHelper.Core/Data/names.json`，随版本持续扩充）。
 - 支持自定义译名，可导入、导出，优先级高于内置词表。
 - 未收录于词表的游戏，可尝试采用 Steam 商店的简体中文名：可批量查询全部无译名游戏（有界并发），也可在游戏详情面板点「查询商店中文名」只查单个游戏。
-- 应用前自动备份原始数据，支持一键还原与撤销上一次应用。
+- 应用前自动备份原始数据，支持一键还原与撤销上一次应用；备份管理中可展开每份备份，查看涉及的具体游戏（原名 → 汉化名），撤销前也会逐款列出将恢复的游戏。
 - 检测 Steam 更新对已汉化名称的覆盖，提示重新汉化。
-- 内置演示模式，可在不触碰真实 Steam 数据的情况下体验界面与流程。
+- 支持亮色 / 暗色主题切换（标题栏开关或设置页），选择会被记住。
+- 未汉化清单可导出为 CSV 或 JSON（导出时在保存对话框中选择格式）。
 
 ## 界面截图
 
 > 截图待补充：后续版本将在此处放置主界面、预览确认与备份还原等界面的实际截图。
+
+界面分为游戏库、备份管理、操作日志、设置四个页签；主题可在标题栏右侧切换亮色 / 暗色。未检测到 Steam 时，游戏库页会提示手动选择 Steam 安装目录。
 
 ## 系统要求
 
 - Windows 10 或 Windows 11（64 位）。
 - [.NET 10 Desktop Runtime（x64）](https://dotnet.microsoft.com/zh-cn/download/dotnet/10.0)：打开微软官方下载页后，在「.NET Desktop Runtime」一栏选择 Windows x64 安装程序。
 
-本项目采用**框架依赖（framework-dependent）**发布：发布包不内含 .NET 运行时，因此包体较小；但运行前必须预先安装上述 Desktop Runtime，否则程序无法启动。若启动时提示缺少运行时，请先完成安装再重新运行。
+本项目采用**框架依赖（framework-dependent）单文件**发布：发布包解压后只有一个 `SteamNameHelper.exe`，不内含 .NET 运行时，因此包体较小；但运行前必须预先安装上述 Desktop Runtime，否则程序无法启动。若启动时提示缺少运行时，请先完成安装再重新运行。
+
+单文件程序首次启动时，.NET 会把内含的程序集解压到系统临时目录（`%TEMP%\.net\SteamNameHelper\...`）再运行，这是单文件发布的正常行为，稍等片刻即可；程序数据与备份仍保存在 `%LocalAppData%\SteamNameHelper`，不受影响。
 
 ## 下载与使用
 
 1. 下载发布包：优先从本仓库的 Releases 页面下载 `SteamNameHelper-win-x64.zip`；若暂无正式 Release，也可从 GitHub Actions 的构建产物（artifact `SteamNameHelper-win-x64-framework-dependent`）中下载。
-2. 将压缩包解压到任意目录，运行其中的 `SteamNameHelper.exe`。请保持解压后的文件完整，不要只单独拷走 exe。
+2. 将压缩包解压到任意目录，运行其中的 `SteamNameHelper.exe`（解压后只有一个 exe，可单独移动或创建快捷方式）。
 3. 汉化前请先**完全关闭 Steam 客户端**（包括系统托盘中的 Steam），避免 Steam 正在写入的数据与汉化操作冲突。
 4. 在程序中扫描游戏库，勾选需要汉化的游戏，查看预览结果，确认无误后再点击应用。
 5. 重新启动 Steam，即可在游戏库中看到中文名称。
@@ -82,7 +87,7 @@ dotnet build -c Release
 # 运行核心库单元测试
 dotnet test tests/SteamNameHelper.Core.Tests -c Release
 
-# 发布框架依赖的 win-x64 版本（多文件，需预装 .NET 10 Desktop Runtime）
+# 发布框架依赖单文件 win-x64 版本（单个 exe，需预装 .NET 10 Desktop Runtime）
 dotnet publish src/SteamNameHelper.App -c Release -r win-x64 --self-contained false -o publish
 ```
 

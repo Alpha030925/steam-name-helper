@@ -38,10 +38,15 @@
                         <RadioButton Content="中英双语" GroupName="DisplayMode"
                                      IsChecked="{Binding IsBilingual}" />
                     </WrapPanel>
-                    <ui:ToggleSwitch Content="启动时自动扫描" Margin="0,0,0,12"
+                    <TextBlock Text="主题" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    <WrapPanel Margin="0,8,0,14">
+                        <RadioButton Content="暗色" GroupName="Theme" Margin="0,0,20,0"
+                                     IsChecked="{Binding IsDarkTheme}" />
+                        <RadioButton Content="亮色" GroupName="Theme"
+                                     IsChecked="{Binding IsLightTheme}" />
+                    </WrapPanel>
+                    <ui:ToggleSwitch Content="启动时自动扫描"
                                      IsChecked="{Binding AutoScanOnStart}" />
-                    <ui:ToggleSwitch Content="演示模式（示例数据，不写入 Steam 文件）"
-                                     IsChecked="{Binding IsDemoMode}" />
                 </StackPanel>
             </ui:Card>
 
@@ -60,7 +65,9 @@
             <TextBlock Text="关于" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,10" />
             <ui:Card Padding="16">
                 <StackPanel>
-                    <TextBlock Text="Steam 游戏名汉化工具" FontWeight="SemiBold" />
+                    <TextBlock Text="SteamNameHelper" FontWeight="SemiBold" />
+                    <TextBlock Text="Steam 游戏名汉化工具" Margin="0,4,0,0"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                     <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" LineHeight="22"
                                Foreground="{DynamicResource TextFillColorSecondaryBrush}">
                         <Run Text="版本 " />
