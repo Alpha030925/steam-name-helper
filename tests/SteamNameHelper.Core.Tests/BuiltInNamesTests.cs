@@ -10,9 +10,9 @@ namespace SteamNameHelper.Core.Tests;
 public class BuiltInNamesTableTests
 {
     [Fact]
-    public void CountAtLeast600()
+    public void CountAtLeast10000()
     {
-        Assert.True(BuiltInNames.Count >= 600, $"内置词表仅 {BuiltInNames.Count} 条，应不少于 600 条");
+        Assert.True(BuiltInNames.Count >= 10000, $"内置词表仅 {BuiltInNames.Count} 条，应不少于 10000 条");
     }
 
     [Fact]
@@ -34,14 +34,17 @@ public class BuiltInNamesTableTests
     }
 
     [Theory]
-    // 扩充时经 Steam 商店接口核对修正过的条目，防止 appid 再次错位。
+    // 商店官方名为主、人工译名补位（反恐精英/半条命商店无中文名，靠人工补位）。
+    [InlineData(10u, "反恐精英")] // Counter-Strike（人工补位）
+    [InlineData(70u, "半条命")] // Half-Life（人工补位）
+    [InlineData(292030u, "巫师3：狂猎 — 重制版")] // The Witcher 3（商店官方名）
     [InlineData(3035570u, "刺客信条：幻景")] // Assassin's Creed Mirage（曾误标为「影」）
     [InlineData(3159330u, "刺客信条：影")] // Assassin's Creed Shadows
     [InlineData(595520u, "最终幻想 12：黄道时代")] // FINAL FANTASY XII THE ZODIAC AGE
-    [InlineData(977880u, "风来之国")] // Eastward
-    [InlineData(949230u, "城市：天际线 2")] // Cities: Skylines II
+    [InlineData(977880u, "风来之国 (Eastward)")] // Eastward（商店官方名）
+    [InlineData(949230u, "《都市：天际线2》")] // Cities: Skylines II（商店官方名）
     [InlineData(2379780u, "小丑牌")] // Balatro
-    [InlineData(1086940u, "博德之门 3")] // Baldur's Gate 3
+    [InlineData(1086940u, "博德之门3")] // Baldur's Gate 3（商店官方名）
     public void KnownEntries(uint appId, string expectedChinese)
     {
         Assert.True(BuiltInNames.TryGet(appId, out BuiltInName entry), $"词表缺少 appid {appId}");
