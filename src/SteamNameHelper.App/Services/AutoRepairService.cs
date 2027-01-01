@@ -151,13 +151,13 @@ public static class AutoRepairService
 
             if (changes.Count == 0)
             {
-                Log("扫描完成，无被覆盖的汉化名。");
+                Log("扫描完成，无需修复。");
                 return;
             }
 
             var backupService = new BackupService(CrashLog.DataDirectory);
             var applyService = new ApplyService(backupService);
-            ApplyResult result = applyService.Apply(changes, "登录自动修复被覆盖的汉化名");
+            ApplyResult result = applyService.Apply(changes, "登录自动修复");
             if (result.Errors.Count > 0)
             {
                 Log($"修复失败：{string.Join("；", result.Errors)}");

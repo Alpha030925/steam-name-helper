@@ -57,27 +57,14 @@ public partial class GameRowViewModel : ObservableObject
         _ => "无",
     };
 
-    public string StatusText => Status switch
-    {
-        GameStatus.Localized => "已汉化",
-        GameStatus.NotLocalized => "未汉化",
-        GameStatus.Overwritten => "已被覆盖",
-        _ => "无译名",
-    };
+    // 界面状态只分已汉化/未汉化两种；内部细分（曾汉化被改回、暂无中文名）统一显示未汉化。
+    public string StatusText => Status == GameStatus.Localized ? "已汉化" : "未汉化";
 
-    /// <summary>状态色点颜色：已汉化绿、未汉化蓝、被覆盖橙红提醒、无译名灰；浅/深模式均清晰。</summary>
-    public Brush StatusBrush => Status switch
-    {
-        GameStatus.Localized => LocalizedBrush,
-        GameStatus.NotLocalized => NotLocalizedBrush,
-        GameStatus.Overwritten => OverwrittenBrush,
-        _ => NoTranslationBrush,
-    };
+    /// <summary>状态色点颜色：已汉化绿、未汉化蓝；浅/深模式均清晰。</summary>
+    public Brush StatusBrush => Status == GameStatus.Localized ? LocalizedBrush : NotLocalizedBrush;
 
     private static readonly Brush LocalizedBrush = Frozen(0x2E, 0xA6, 0x4E);
     private static readonly Brush NotLocalizedBrush = Frozen(0x3B, 0x82, 0xC4);
-    private static readonly Brush OverwrittenBrush = Frozen(0xE0, 0x6C, 0x2B);
-    private static readonly Brush NoTranslationBrush = Frozen(0x8A, 0x8A, 0x8A);
 
     private static Brush Frozen(byte r, byte g, byte b)
     {

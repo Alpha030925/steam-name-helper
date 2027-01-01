@@ -36,7 +36,7 @@ public partial class MainViewModel
 
         if (writable.Count == 0)
         {
-            ShowInfo("无可写入项", "勾选项均无法写入（无译名、已汉化或无目标文件）。", InfoBarSeverity.Warning);
+            ShowInfo("无可写入项", "勾选项均无法写入（未汉化、已汉化或无目标文件）。", InfoBarSeverity.Warning);
             return;
         }
 
@@ -58,7 +58,7 @@ public partial class MainViewModel
 
         if (row.ChineseName is null)
         {
-            note = "无译名，无法写入";
+            note = "未汉化，无法写入";
             canWrite = false;
         }
         else if (string.Equals(row.CurrentName, row.DisplayName, StringComparison.Ordinal))

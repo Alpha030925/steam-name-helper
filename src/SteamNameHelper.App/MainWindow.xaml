@@ -43,10 +43,10 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <ui:InfoBar Grid.Column="0" Title="汉化名称已被覆盖"
+                <ui:InfoBar Grid.Column="0" Title="有游戏未汉化"
                             Message="{Binding OverwrittenMessage}" Severity="Warning"
                             IsClosable="False" IsOpen="True" />
-                <ui:Button Grid.Column="1" Content="选中被覆盖项" Margin="10,0,0,0"
+                <ui:Button Grid.Column="1" Content="选中这些游戏" Margin="10,0,0,0"
                            VerticalAlignment="Center" Command="{Binding SelectOverwrittenCommand}" />
             </Grid>
             <Grid Margin="0,0,0,8"

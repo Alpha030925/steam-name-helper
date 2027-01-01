@@ -166,7 +166,7 @@ public partial class MainViewModel : ObservableObject
     public bool HasOverwritten => OverwrittenCount > 0;
 
     public string OverwrittenMessage =>
-        $"检测到 {OverwrittenCount} 个游戏的汉化名称已被覆盖（可能由 Steam 更新引起），可重新应用汉化。";
+        $"检测到 {OverwrittenCount} 个游戏未汉化（可能由 Steam 更新引起），可重新汉化。";
 
     public string EmptyStateText =>
         "暂无游戏数据。未检测到 Steam 时，请点击下方「选择 Steam 目录」手动选择 Steam 安装目录" +
@@ -639,7 +639,7 @@ public partial class MainViewModel : ObservableObject
             AddLog($"总数构成：{stats.DescribeComposition()}。若与 Steam 入库数不一致，请把本行发给开发者核对。");
             if (OverwrittenCount > 0)
             {
-                AddLog($"检测到 {OverwrittenCount} 个游戏的汉化名称已被覆盖。");
+                AddLog($"检测到 {OverwrittenCount} 个游戏未汉化。");
             }
         }
         catch (SteamDataException ex)
@@ -722,7 +722,7 @@ public partial class MainViewModel : ObservableObject
         query = SelectedFilter switch
         {
             "已汉化" => query.Where(row => row.Status == GameStatus.Localized),
-            // 未汉化含被覆盖与无译名：状态列仍逐项显示具体状态。
+            // 未汉化含内部细分状态，界面统一显示未汉化。
             "未汉化" => query.Where(row => row.Status != GameStatus.Localized),
             _ => query,
         };
@@ -806,7 +806,7 @@ public partial class MainViewModel : ObservableObject
             row.IsSelected = row.Status == GameStatus.Overwritten;
         }
 
-        AddLog($"已选中 {SelectedCount} 个被覆盖的游戏。");
+        AddLog($"已选中 {SelectedCount} 个未汉化的游戏。");
     }
 
     [RelayCommand]
