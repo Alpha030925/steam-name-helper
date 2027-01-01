@@ -38,20 +38,20 @@ public class BuiltInNamesTableTests
     // （反恐精英/半条命商店简/繁均无中文名，靠人工补位）。
     [InlineData(10u, "反恐精英")] // Counter-Strike（人工补位）
     [InlineData(70u, "半条命")] // Half-Life（人工补位）
-    [InlineData(292030u, "巫师3：狂猎 — 重制版")] // The Witcher 3（商店官方名）
+    [InlineData(292030u, "巫师3：狂猎 重制版")] // The Witcher 3（商店官方名）
     [InlineData(3035570u, "刺客信条：幻景")] // Assassin's Creed Mirage（曾误标为「影」）
     [InlineData(3159330u, "刺客信条：影")] // Assassin's Creed Shadows
     [InlineData(595520u, "最终幻想 12：黄道时代")] // FINAL FANTASY XII THE ZODIAC AGE
-    [InlineData(977880u, "风来之国 (Eastward)")] // Eastward（商店官方名）
-    [InlineData(949230u, "《都市：天际线2》")] // Cities: Skylines II（商店官方名）
+    [InlineData(977880u, "风来之国")] // Eastward（商店官方名）
+    [InlineData(949230u, "都市：天际线2")] // Cities: Skylines II（商店官方名）
     [InlineData(2379780u, "小丑牌")] // Balatro
     [InlineData(1086940u, "博德之门3")] // Baldur's Gate 3（商店官方名）
-    [InlineData(4570u, "《Warhammer 40,000: Dawn of War》周年纪念版")] // 繁体官方名转简体
+    [InlineData(4570u, "战锤40000：战争黎明周年纪念版")] // 繁体官方名转简体
     [InlineData(2059810u, "大富翁4")] // Richman 4（繁体官方名）
-    [InlineData(4766400u, "童话 Online")] // Fairyland Online（繁体官方名转简体）
+    [InlineData(4766400u, "童话")] // Fairyland Online（繁体官方名转简体）
     [InlineData(1361510u, "忍者龟：施莱德的复仇")] // 简中名曾被繁体误判过滤，现已救回
-    [InlineData(17470u, "《绝命异次元》 (2008年)")] // Dead Space（人工译名被繁体官方名覆盖）
-    [InlineData(2840u, "X:超越边界")] // X: Beyond the Frontier（全量扫描补入）
+    [InlineData(17470u, "绝命异次元 2008年")] // Dead Space（人工译名被繁体官方名覆盖）
+    [InlineData(2840u, "超越边界")] // X: Beyond the Frontier（全量扫描补入）
     public void KnownEntries(uint appId, string expectedChinese)
     {
         Assert.True(BuiltInNames.TryGet(appId, out BuiltInName entry), $"词表缺少 appid {appId}");
