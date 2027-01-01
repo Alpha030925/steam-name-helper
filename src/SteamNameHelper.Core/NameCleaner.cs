@@ -91,7 +91,7 @@ public static partial class NameCleaner
             kept.Append(keep ? ch : ' ');
         }
 
-        result = SpacesRegex().Replace(kept.ToString(), " ");
+        result = SpacesRegex().Replace(kept.ToString(), " ").Trim();
         // 汉字间空格多为假名/符号被删后的残留（真 三国无双→真三国无双）；
         // 英文主名带走后剩下的重复数字头去掉（SiNKR 2 / 冰钩 2→冰钩 2）。
         result = CjkSpaceRegex().Replace(result, "");
