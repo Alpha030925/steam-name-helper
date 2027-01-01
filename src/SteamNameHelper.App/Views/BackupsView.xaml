@@ -3,99 +3,138 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
 
-    <Grid Margin="16,10,16,12">
+    <Grid Margin="20,14,20,14">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
-        <Grid Grid.Row="0" Margin="0,0,0,10">
-            <TextBlock Text="{Binding BackupPolicyText}"
-                       VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0"
-                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-            <ui:Button Content="刷新" HorizontalAlignment="Right"
-                       Command="{Binding RefreshBackupsCommand}" />
+
+        <!-- 页头：图标 + 标题 + 策略说明；右侧刷新 / 清理 -->
+        <Grid Grid.Row="0" Margin="0,0,0,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Border Grid.Column="0" Width="48" Height="48" CornerRadius="12"
+                    Margin="0,0,14,0" VerticalAlignment="Center"
+                    Background="{StaticResource AccentSoftBrush}">
+                <ui:SymbolIcon Symbol="Database24" FontSize="24"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                               Foreground="{StaticResource AccentBrush}" />
+            </Border>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock Text="备份管理" FontSize="20" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding BackupPolicyText}" Margin="0,4,12,0"
+                           TextWrapping="Wrap"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+            </StackPanel>
+            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                <ui:Button Content="刷新" Margin="0,0,8,0"
+                           Command="{Binding RefreshBackupsCommand}">
+                    <ui:Button.Icon>
+                        <ui:SymbolIcon Symbol="ArrowSync24" />
+                    </ui:Button.Icon>
+                </ui:Button>
+                <ui:Button Content="清理旧备份"
+                           Command="{Binding CleanupOldBackupsCommand}">
+                    <ui:Button.Icon>
+                        <ui:SymbolIcon Symbol="Broom24" />
+                    </ui:Button.Icon>
+                </ui:Button>
+            </StackPanel>
         </Grid>
+
+        <!-- 卡片式备份列表：最新一份高亮 + 标签 -->
         <Grid Grid.Row="1">
-            <DataGrid ItemsSource="{Binding Backups}" SelectedItem="{Binding SelectedBackup}"
-                      AutoGenerateColumns="False" IsReadOnly="True"
-                      CanUserAddRows="False" CanUserDeleteRows="False" CanUserSortColumns="False"
-                      HeadersVisibility="Column" RowHeaderWidth="0" GridLinesVisibility="Horizontal"
-                      SelectionMode="Single" RowHeight="38"
-                      RowDetailsVisibilityMode="VisibleWhenSelected">
-                <DataGrid.Columns>
-                    <DataGridTextColumn Header="备份时间" Binding="{Binding CreatedText}" Width="168" />
-                    <DataGridTextColumn Header="描述" Binding="{Binding Description}" Width="*">
-                        <DataGridTextColumn.ElementStyle>
-                            <Style TargetType="TextBlock">
-                                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
-                                <Setter Property="ToolTip" Value="{Binding Description}" />
-                                <Setter Property="VerticalAlignment" Value="Center" />
-                            </Style>
-                        </DataGridTextColumn.ElementStyle>
-                    </DataGridTextColumn>
-                    <DataGridTextColumn Header="游戏" Binding="{Binding GameCountText}" Width="64" />
-                    <DataGridTextColumn Header="文件数" Binding="{Binding FileCount}" Width="64" />
-                    <DataGridTextColumn Header="大小" Binding="{Binding SizeText}" Width="96" />
-                    <DataGridTemplateColumn Header="操作" Width="164">
-                        <DataGridTemplateColumn.CellTemplate>
-                            <DataTemplate>
-                                <StackPanel Orientation="Horizontal">
-                                    <ui:Button Content="还原" Padding="12,2" Margin="0,0,8,0"
-                                        Command="{Binding DataContext.RestoreBackupCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
-                                        CommandParameter="{Binding}" />
-                                    <ui:Button Content="删除" Padding="12,2"
-                                        Command="{Binding DataContext.DeleteBackupCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
-                                        CommandParameter="{Binding}" />
-                                </StackPanel>
-                            </DataTemplate>
-                        </DataGridTemplateColumn.CellTemplate>
-                    </DataGridTemplateColumn>
-                </DataGrid.Columns>
-                <!-- 选中备份的游戏明细：AppId / 备份前名称 → 写入名称；旧版备份标注无明细 -->
-                <DataGrid.RowDetailsTemplate>
+            <ListBox ItemsSource="{Binding Backups}" SelectedItem="{Binding SelectedBackup}"
+                     HorizontalContentAlignment="Stretch"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.ItemTemplate>
                     <DataTemplate>
-                        <StackPanel Margin="16,8,16,14">
-                            <TextBlock Text="{Binding DetailHeaderText}" FontWeight="SemiBold"
-                                       Margin="0,0,0,8" />
-                            <DataGrid ItemsSource="{Binding Games}"
-                                      Visibility="{Binding HasGameDetails, Converter={StaticResource BoolToVisibility}}"
-                                      AutoGenerateColumns="False" IsReadOnly="True"
-                                      CanUserAddRows="False" CanUserDeleteRows="False"
-                                      CanUserSortColumns="False"
-                                      HeadersVisibility="Column" RowHeaderWidth="0"
-                                      GridLinesVisibility="Horizontal"
-                                      SelectionMode="Single" RowHeight="32" MaxHeight="320"
-                                      HorizontalAlignment="Stretch"
-                                      ScrollViewer.HorizontalScrollBarVisibility="Auto"
-                                      ScrollViewer.VerticalScrollBarVisibility="Auto">
-                                <DataGrid.Columns>
-                                    <DataGridTextColumn Header="AppId" Binding="{Binding AppId}" Width="90" MinWidth="90" />
-                                    <DataGridTextColumn Header="备份前名称" Binding="{Binding OriginalName}" Width="*" MinWidth="180">
-                                        <DataGridTextColumn.ElementStyle>
-                                            <Style TargetType="TextBlock">
-                                                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
-                                                <Setter Property="ToolTip" Value="{Binding OriginalName}" />
-                                                <Setter Property="VerticalAlignment" Value="Center" />
+                        <Border CornerRadius="12" Padding="16,14" BorderThickness="1"
+                                Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsLatest}" Value="True">
+                                            <Setter Property="Background"
+                                                    Value="{StaticResource AccentSoftBrush}" />
+                                            <Setter Property="BorderBrush"
+                                                    Value="{StaticResource AccentBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" Width="44" Height="44" CornerRadius="10"
+                                        Margin="0,0,14,0" VerticalAlignment="Center"
+                                        Background="{StaticResource HoverSoftBrush}">
+                                    <ui:SymbolIcon Symbol="Database24" FontSize="22"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding CreatedText}" FontSize="15"
+                                                   FontWeight="SemiBold" VerticalAlignment="Center" />
+                                        <Border CornerRadius="9" Padding="8,2" Margin="10,0,0,0"
+                                                VerticalAlignment="Center"
+                                                Background="{StaticResource AccentBrush}"
+                                                Visibility="{Binding IsLatest, Converter={StaticResource BoolToVisibility}}">
+                                            <TextBlock Text="最新备份" FontSize="11.5"
+                                                       Foreground="White" />
+                                        </Border>
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding Description}" Margin="0,4,0,0"
+                                               TextTrimming="CharacterEllipsis"
+                                               ToolTip="{Binding Description}" />
+                                    <TextBlock Text="{Binding MetaText}" Margin="0,3,0,0" FontSize="12.5"
+                                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Orientation="Horizontal"
+                                            VerticalAlignment="Center">
+                                    <ui:Button Content="还原" Margin="0,0,8,0"
+                                        Command="{Binding DataContext.RestoreBackupCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                        CommandParameter="{Binding}">
+                                        <ui:Button.Style>
+                                            <Style TargetType="ui:Button"
+                                                   BasedOn="{StaticResource {x:Type ui:Button}}">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsLatest}" Value="True">
+                                                        <Setter Property="Appearance" Value="Primary" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
                                             </Style>
-                                        </DataGridTextColumn.ElementStyle>
-                                    </DataGridTextColumn>
-                                    <DataGridTextColumn Header="写入名称" Binding="{Binding NewName}" Width="*" MinWidth="180">
-                                        <DataGridTextColumn.ElementStyle>
-                                            <Style TargetType="TextBlock">
-                                                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
-                                                <Setter Property="ToolTip" Value="{Binding NewName}" />
-                                                <Setter Property="VerticalAlignment" Value="Center" />
-                                            </Style>
-                                        </DataGridTextColumn.ElementStyle>
-                                    </DataGridTextColumn>
-                                </DataGrid.Columns>
-                            </DataGrid>
-                        </StackPanel>
+                                        </ui:Button.Style>
+                                    </ui:Button>
+                                    <ui:Button Content="删除"
+                                        Command="{Binding DataContext.DeleteBackupCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                        CommandParameter="{Binding}">
+                                        <ui:Button.Icon>
+                                            <ui:SymbolIcon Symbol="Delete24" />
+                                        </ui:Button.Icon>
+                                    </ui:Button>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
                     </DataTemplate>
-                </DataGrid.RowDetailsTemplate>
-            </DataGrid>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="440"
                         Visibility="{Binding HasBackups, Converter={StaticResource InverseBoolToVisibility}}">
+                <ui:SymbolIcon Symbol="Database24" FontSize="36" HorizontalAlignment="Center"
+                               Margin="0,0,0,12"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                 <TextBlock Text="暂无备份" FontSize="18" FontWeight="SemiBold"
                            HorizontalAlignment="Center" />
                 <TextBlock Text="执行汉化或撤销时将自动创建备份，并显示在此处。"
@@ -103,5 +142,51 @@
                            Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
             </StackPanel>
         </Grid>
+
+        <!-- 选中备份的游戏明细：AppId / 备份前名称 → 写入名称；旧版备份标注无明细 -->
+        <StackPanel Grid.Row="2" Margin="0,14,0,0"
+                    Visibility="{Binding HasBackups, Converter={StaticResource BoolToVisibility}}">
+            <TextBlock Text="{Binding SelectedBackup.DetailHeaderText}" FontWeight="SemiBold"
+                       Margin="0,0,0,8" />
+            <DataGrid ItemsSource="{Binding SelectedBackup.Games}"
+                      Visibility="{Binding SelectedBackup.HasGameDetails, Converter={StaticResource BoolToVisibility}}"
+                      AutoGenerateColumns="False" IsReadOnly="True"
+                      CanUserAddRows="False" CanUserDeleteRows="False"
+                      CanUserSortColumns="False"
+                      HeadersVisibility="Column" RowHeaderWidth="0"
+                      SelectionMode="Single" RowHeight="36" MaxHeight="240"
+                      HorizontalAlignment="Stretch"
+                      ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                      ScrollViewer.VerticalScrollBarVisibility="Auto">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="AppId" Binding="{Binding AppId}" Width="90" MinWidth="90">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="VerticalAlignment" Value="Center" />
+                                <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+                    <DataGridTextColumn Header="备份前名称" Binding="{Binding OriginalName}" Width="*" MinWidth="180">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                                <Setter Property="ToolTip" Value="{Binding OriginalName}" />
+                                <Setter Property="VerticalAlignment" Value="Center" />
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+                    <DataGridTextColumn Header="写入名称" Binding="{Binding NewName}" Width="*" MinWidth="180">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                                <Setter Property="ToolTip" Value="{Binding NewName}" />
+                                <Setter Property="VerticalAlignment" Value="Center" />
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </StackPanel>
     </Grid>
 </UserControl>

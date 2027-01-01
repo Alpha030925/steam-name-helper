@@ -64,7 +64,7 @@
         </StackPanel>
 
         <!-- 导航紧贴标题栏；工具栏与统计只在游戏库页内 -->
-        <TabControl Grid.Row="2" Margin="8,2,8,8">
+        <TabControl Grid.Row="2" Margin="12,2,12,6">
             <TabItem Header="游戏库">
                 <views:LibraryView />
             </TabItem>

@@ -155,6 +155,9 @@ public partial class MainViewModel : ObservableObject
 
     public ObservableCollection<string> LogLines { get; } = [];
 
+    /// <summary>日志时间轴行（与 LogLines 同步，LogLines 保留原始文本供复制）。</summary>
+    public ObservableCollection<LogRowViewModel> LogEntries { get; } = [];
+
     public IReadOnlyList<string> FilterOptions { get; } =
         ["全部", "已汉化", "未汉化"];
 
@@ -908,10 +911,15 @@ public partial class MainViewModel : ObservableObject
         if (_dispatcher.CheckAccess())
         {
             LogLines.Add(line);
+            LogEntries.Add(new LogRowViewModel(line));
         }
         else
         {
-            _dispatcher.BeginInvoke(() => LogLines.Add(line));
+            _dispatcher.BeginInvoke(() =>
+            {
+                LogLines.Add(line);
+                LogEntries.Add(new LogRowViewModel(line));
+            });
         }
     }
 }

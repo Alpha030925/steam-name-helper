@@ -28,7 +28,18 @@ APP_XAML = ROOT / "src/SteamNameHelper.App/App.xaml"
 VERIFIED_SYMBOLS = {
     "ArrowSync24",
     "ArrowUndo24",
+    "Broom24",
+    "Copy24",
+    "Database24",
+    "Delete24",
+    "Desktop24",
+    "Eraser24",
+    "Folder24",
+    "FolderOpen24",
+    "HardDrive24",
     "Image24",
+    "Info24",
+    "PaintBrush24",
     "Search24",
     "Translate24",
 }
@@ -75,6 +86,8 @@ def main() -> int:
         rel = xaml.relative_to(ROOT)
         local = defined_keys(text)
         for key in sorted(static_refs(text)):
+            if key.startswith("{x:Type"):
+                continue
             if key not in local and key not in app_keys:
                 problems.append(f"{rel}: StaticResource '{key}' not defined")
         for symbol in attr_values(text, "Symbol"):

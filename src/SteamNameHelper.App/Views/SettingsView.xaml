@@ -3,113 +3,218 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <Grid Margin="16,12,16,16">
+        <Grid Margin="20,14,20,16">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
+
             <StackPanel Grid.Column="0" Margin="0,0,10,0">
-            <TextBlock Text="Steam 目录" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,10" />
-            <ui:Card Padding="16" Margin="0,0,0,20">
-                <StackPanel>
-                    <TextBlock Text="当前路径" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                    <TextBlock Text="{Binding SteamPathDisplay}" Margin="0,4,0,12" TextWrapping="Wrap" />
-                    <TextBlock Text="手动输入路径" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                    <Grid Margin="0,6,0,12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <ui:TextBox Grid.Column="0" PlaceholderText="例如 D:\Steam"
-                                    Text="{Binding SteamPathInput, UpdateSourceTrigger=PropertyChanged}" />
-                        <ui:Button Grid.Column="1" Content="使用此路径" Margin="10,0,0,0"
-                                   Command="{Binding ApplySteamPathInputCommand}" />
-                    </Grid>
-                    <WrapPanel>
-                        <ui:Button Content="浏览选择目录" Margin="0,0,8,0"
-                                   Command="{Binding ChooseSteamPathCommand}" />
-                        <ui:Button Content="自动检测" Command="{Binding AutoDetectSteamPathCommand}" />
-                    </WrapPanel>
-                </StackPanel>
-            </ui:Card>
+                <ui:Card Padding="20" Margin="0,0,0,20">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                            <Border Width="40" Height="40" CornerRadius="10" Margin="0,0,12,0"
+                                    Background="{StaticResource AccentSoftBrush}">
+                                <ui:SymbolIcon Symbol="Folder24" FontSize="20"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                                               Foreground="{StaticResource AccentBrush}" />
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Steam 目录" FontSize="16" FontWeight="SemiBold" />
+                                <TextBlock Text="设置 Steam 安装路径，用于扫描游戏库" FontSize="12.5"
+                                           Margin="0,2,0,0"
+                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                        </StackPanel>
+                        <TextBlock Text="当前路径" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        <Border CornerRadius="8" Padding="12,9" Margin="0,6,0,14"
+                                Background="{StaticResource HoverSoftBrush}">
+                            <TextBlock Text="{Binding SteamPathDisplay}" TextWrapping="Wrap" />
+                        </Border>
+                        <TextBlock Text="手动输入路径" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        <Grid Margin="0,6,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ui:TextBox Grid.Column="0" PlaceholderText="例如 D:\Steam"
+                                        Text="{Binding SteamPathInput, UpdateSourceTrigger=PropertyChanged}" />
+                            <ui:Button Grid.Column="1" Content="使用此路径" Margin="10,0,0,0"
+                                       Command="{Binding ApplySteamPathInputCommand}" />
+                        </Grid>
+                        <WrapPanel>
+                            <ui:Button Content="浏览选择目录" Margin="0,0,8,0"
+                                       Command="{Binding ChooseSteamPathCommand}">
+                                <ui:Button.Icon>
+                                    <ui:SymbolIcon Symbol="FolderOpen24" />
+                                </ui:Button.Icon>
+                            </ui:Button>
+                            <ui:Button Content="自动检测" Command="{Binding AutoDetectSteamPathCommand}">
+                                <ui:Button.Icon>
+                                    <ui:SymbolIcon Symbol="Search24" />
+                                </ui:Button.Icon>
+                            </ui:Button>
+                        </WrapPanel>
+                    </StackPanel>
+                </ui:Card>
 
-            <TextBlock Text="显示与启动" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,10" />
-            <ui:Card Padding="16" Margin="0,0,0,20">
-                <StackPanel>
-                    <TextBlock Text="显示模式" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                    <WrapPanel Margin="0,8,0,14">
-                        <RadioButton Content="纯中文" GroupName="DisplayMode" Margin="0,0,20,0"
-                                     IsChecked="{Binding IsChineseOnly}" />
-                        <RadioButton Content="中英双语" GroupName="DisplayMode"
-                                     IsChecked="{Binding IsBilingual}" />
-                    </WrapPanel>
-                    <TextBlock Text="主题" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                    <WrapPanel Margin="0,8,0,14">
-                        <RadioButton Content="深色模式" GroupName="Theme" Margin="0,0,20,0"
-                                     IsChecked="{Binding IsDarkTheme}" />
-                        <RadioButton Content="浅色模式" GroupName="Theme"
-                                     IsChecked="{Binding IsLightTheme}" />
-                    </WrapPanel>
-                    <TextBlock Text="中文显示" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                    <WrapPanel Margin="0,8,0,14">
-                        <RadioButton Content="简体中文" GroupName="Script" Margin="0,0,20,0"
-                                     IsChecked="{Binding IsSimplified}" />
-                        <RadioButton Content="繁體中文" GroupName="Script"
-                                     IsChecked="{Binding IsTraditional}" />
-                    </WrapPanel>
-                    <ui:ToggleSwitch Content="启动时自动扫描"
-                                     IsChecked="{Binding AutoScanOnStart}" />
-                    <ui:ToggleSwitch Content="启动时检查更新"
-                                     Margin="0,10,0,0"
-                                     IsChecked="{Binding CheckForUpdatesOnStart}" />
-                    <ui:ToggleSwitch Content="显示游戏封面图"
-                                     Margin="0,10,0,0"
-                                     IsChecked="{Binding ShowCoverArt}" />
-                    <ui:ToggleSwitch Content="登录时自动修复汉化名"
-                                     Margin="0,10,0,0"
-                                     IsChecked="{Binding AutoRepairOnLogon}" />
-                    <TextBlock Text="备份保留最近次数" Margin="0,14,0,6"
-                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                    <ui:NumberBox Value="{Binding BackupRetentionCount}" Minimum="0" Maximum="100"
-                                  SpinButtonPlacementMode="Inline" Width="180"
-                                  HorizontalAlignment="Left" />
-                </StackPanel>
-            </ui:Card>
-
+                <ui:Card Padding="20">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                            <Border Width="40" Height="40" CornerRadius="10" Margin="0,0,12,0"
+                                    Background="{StaticResource AccentSoftBrush}">
+                                <ui:SymbolIcon Symbol="Desktop24" FontSize="20"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                                               Foreground="{StaticResource AccentBrush}" />
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="显示与启动" FontSize="16" FontWeight="SemiBold" />
+                                <TextBlock Text="自定义界面显示与应用启动行为" FontSize="12.5"
+                                           Margin="0,2,0,0"
+                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                        </StackPanel>
+                        <Grid Margin="0,0,0,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="110" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="显示模式" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                            <WrapPanel Grid.Column="1">
+                                <RadioButton Content="纯中文" GroupName="DisplayMode" Margin="0,0,24,0"
+                                             IsChecked="{Binding IsChineseOnly}" />
+                                <RadioButton Content="中英双语" GroupName="DisplayMode"
+                                             IsChecked="{Binding IsBilingual}" />
+                            </WrapPanel>
+                        </Grid>
+                        <Grid Margin="0,0,0,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="110" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="主题" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                            <WrapPanel Grid.Column="1">
+                                <RadioButton Content="深色模式" GroupName="Theme" Margin="0,0,24,0"
+                                             IsChecked="{Binding IsDarkTheme}" />
+                                <RadioButton Content="浅色模式" GroupName="Theme"
+                                             IsChecked="{Binding IsLightTheme}" />
+                            </WrapPanel>
+                        </Grid>
+                        <Grid Margin="0,0,0,18">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="110" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="中文显示" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                            <WrapPanel Grid.Column="1">
+                                <RadioButton Content="简体中文" GroupName="Script" Margin="0,0,24,0"
+                                             IsChecked="{Binding IsSimplified}" />
+                                <RadioButton Content="繁體中文" GroupName="Script"
+                                             IsChecked="{Binding IsTraditional}" />
+                            </WrapPanel>
+                        </Grid>
+                        <ui:ToggleSwitch Content="启动时自动扫描"
+                                         IsChecked="{Binding AutoScanOnStart}" />
+                        <ui:ToggleSwitch Content="启动时检查更新"
+                                         Margin="0,14,0,0"
+                                         IsChecked="{Binding CheckForUpdatesOnStart}" />
+                        <ui:ToggleSwitch Content="显示游戏封面图"
+                                         Margin="0,14,0,0"
+                                         IsChecked="{Binding ShowCoverArt}" />
+                        <ui:ToggleSwitch Content="登录时自动修复汉化名"
+                                         Margin="0,14,0,0"
+                                         IsChecked="{Binding AutoRepairOnLogon}" />
+                    </StackPanel>
+                </ui:Card>
             </StackPanel>
-            <StackPanel Grid.Column="1" Margin="10,0,0,0">
-            <TextBlock Text="数据与日志" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,10" />
-            <ui:Card Padding="16" Margin="0,0,0,20">
-                <StackPanel>
-                    <TextBlock Text="数据目录" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                    <TextBlock Text="{Binding DataDirectory}" Margin="0,4,0,12" TextWrapping="Wrap" />
-                    <TextBlock Text="崩溃日志" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                    <TextBlock Text="{Binding CrashLogPath}" Margin="0,4,0,12" TextWrapping="Wrap" />
-                    <ui:Button Content="打开数据目录" HorizontalAlignment="Left"
-                               Command="{Binding OpenDataDirectoryCommand}" />
-                </StackPanel>
-            </ui:Card>
 
-            <TextBlock Text="关于" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,10" />
-            <ui:Card Padding="16">
-                <StackPanel>
-                    <TextBlock Text="SteamNameHelper" FontWeight="SemiBold" />
-                    <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" LineHeight="22"
-                               Foreground="{DynamicResource TextFillColorSecondaryBrush}">
-                        <Run Text="版本 " />
-                        <Run Text="{Binding AppVersion, Mode=OneWay}" />
-                    </TextBlock>
-                    <TextBlock Text="{Binding UpdateStatusText}" Margin="0,12,0,10" TextWrapping="Wrap"
-                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                    <WrapPanel>
-                        <ui:Button Content="检查更新" Margin="0,0,8,0"
-                                   Command="{Binding CheckForUpdatesCommand}" />
-                        <ui:Button Content="打开下载页"
+            <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                <ui:Card Padding="20" Margin="0,0,0,20">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                            <Border Width="40" Height="40" CornerRadius="10" Margin="0,0,12,0"
+                                    Background="{StaticResource AccentSoftBrush}">
+                                <ui:SymbolIcon Symbol="HardDrive24" FontSize="20"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                                               Foreground="{StaticResource AccentBrush}" />
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="数据与日志" FontSize="16" FontWeight="SemiBold" />
+                                <TextBlock Text="管理备份保留与日志文件" FontSize="12.5"
+                                           Margin="0,2,0,0"
+                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                        </StackPanel>
+                        <TextBlock Text="备份保留最近次数"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        <TextBlock Text="超过此数量的旧备份将被自动删除（0 为不清理）" FontSize="12.5"
+                                   Margin="0,3,0,8"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                            <ui:NumberBox Value="{Binding BackupRetentionCount}" Minimum="0" Maximum="100"
+                                          SpinButtonPlacementMode="Inline" Width="180" />
+                            <TextBlock Text="次" VerticalAlignment="Center" Margin="10,0,0,0"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                        <TextBlock Text="数据目录" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        <TextBlock Text="{Binding DataDirectory}" Margin="0,4,0,12" TextWrapping="Wrap" />
+                        <TextBlock Text="崩溃日志" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        <TextBlock Text="{Binding CrashLogPath}" Margin="0,4,0,14" TextWrapping="Wrap" />
+                        <ui:Button Content="打开数据目录" HorizontalAlignment="Left"
+                                   Command="{Binding OpenDataDirectoryCommand}">
+                            <ui:Button.Icon>
+                                <ui:SymbolIcon Symbol="FolderOpen24" />
+                            </ui:Button.Icon>
+                        </ui:Button>
+                    </StackPanel>
+                </ui:Card>
+
+                <ui:Card Padding="20">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                            <Border Width="40" Height="40" CornerRadius="10" Margin="0,0,12,0"
+                                    Background="{StaticResource AccentSoftBrush}">
+                                <ui:SymbolIcon Symbol="Info24" FontSize="20"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                                               Foreground="{StaticResource AccentBrush}" />
+                            </Border>
+                            <TextBlock Text="关于" FontSize="16" FontWeight="SemiBold"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                        <!-- logo 由代码加载嵌入资源（XAML 不引用图片资源） -->
+                        <Image x:Name="AboutLogoImage" Width="64" Height="64"
+                               HorizontalAlignment="Center" Stretch="Uniform"
+                               RenderOptions.BitmapScalingMode="HighQuality"
+                               SnapsToDevicePixels="True" />
+                        <TextBlock Text="SteamNameHelper" FontSize="17" FontWeight="SemiBold"
+                                   HorizontalAlignment="Center" Margin="0,12,0,0" />
+                        <Border CornerRadius="9" Padding="10,3" Margin="0,8,0,0"
+                                HorizontalAlignment="Center"
+                                Background="{StaticResource HoverSoftBrush}">
+                            <TextBlock FontSize="12.5"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                                <Run Text="{Binding AppVersion, Mode=OneWay}" />
+                            </TextBlock>
+                        </Border>
+                        <TextBlock Text="{Binding UpdateStatusText}" Margin="0,14,0,12"
+                                   TextWrapping="Wrap" TextAlignment="Center"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        <ui:Button Content="检查更新" Appearance="Primary"
+                                   HorizontalAlignment="Stretch"
+                                   Command="{Binding CheckForUpdatesCommand}">
+                            <ui:Button.Icon>
+                                <ui:SymbolIcon Symbol="ArrowSync24" />
+                            </ui:Button.Icon>
+                        </ui:Button>
+                        <ui:Button Content="打开下载页" Margin="0,8,0,0"
+                                   HorizontalAlignment="Stretch"
                                    Visibility="{Binding HasUpdate, Converter={StaticResource BoolToVisibility}}"
                                    Command="{Binding OpenUpdateDownloadPageCommand}" />
-                    </WrapPanel>
-                </StackPanel>
-            </ui:Card>
+                    </StackPanel>
+                </ui:Card>
             </StackPanel>
         </Grid>
     </ScrollViewer>

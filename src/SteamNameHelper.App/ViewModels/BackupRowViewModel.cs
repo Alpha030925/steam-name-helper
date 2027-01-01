@@ -14,6 +14,14 @@ public sealed class BackupRowViewModel
 
     public string Id => Info.Id;
 
+    /// <summary>是否为最新一份备份（列表按时间倒序，首项置 true）。</summary>
+    public bool IsLatest { get; set; }
+
+    /// <summary>卡片次行：游戏数 · 文件数 · 大小（真实记录字段）。</summary>
+    public string MetaText => HasGameDetails
+        ? $"{Games.Count} 款游戏 · {FileCount} 个文件 · {SizeText}"
+        : $"{FileCount} 个文件 · {SizeText}";
+
     public string Description => string.IsNullOrWhiteSpace(Info.Description) ? "（无描述）" : Info.Description;
 
     public string CreatedText => Info.CreatedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss");

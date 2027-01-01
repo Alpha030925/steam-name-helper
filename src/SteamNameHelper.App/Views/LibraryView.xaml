@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
 
-    <Grid Margin="16,10,16,12">
+    <Grid Margin="20,14,20,14">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -12,7 +12,7 @@
         </Grid.RowDefinitions>
 
         <!-- 主操作行：扫描在左，撤销 / 汉化在右并突出汉化 -->
-        <Grid Grid.Row="0" Margin="0,0,0,10">
+        <Grid Grid.Row="0" Margin="0,0,0,12">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
                 <ui:Button Content="扫描" Command="{Binding ScanCommand}">
                     <ui:Button.Icon>
@@ -37,7 +37,7 @@
         </Grid>
 
         <!-- 搜索 / 筛选 / 排序一行；批量选择与导入导出收进菜单 -->
-        <Grid Grid.Row="1" Margin="0,0,0,10">
+        <Grid Grid.Row="1" Margin="0,0,0,12">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
@@ -47,7 +47,11 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <ui:TextBox Grid.Column="0" PlaceholderText="搜索名称或 AppId"
-                        Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+                        Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}">
+                <ui:TextBox.Icon>
+                    <ui:SymbolIcon Symbol="Search24" />
+                </ui:TextBox.Icon>
+            </ui:TextBox>
             <ComboBox Grid.Column="1" Width="110" Margin="10,0,0,0"
                       ItemsSource="{Binding FilterOptions}" SelectedItem="{Binding SelectedFilter}" />
             <ComboBox Grid.Column="2" Width="100" Margin="10,0,0,0"
@@ -92,23 +96,9 @@
                           AutoGenerateColumns="False" CanUserAddRows="False"
                           CanUserDeleteRows="False" CanUserSortColumns="False"
                           HeadersVisibility="Column" RowHeaderWidth="0"
-                          GridLinesVisibility="Horizontal" SelectionMode="Single"
-                          RowHeight="40" MouseDoubleClick="OnGridMouseDoubleClick"
+                          GridLinesVisibility="None" SelectionMode="Single"
+                          RowHeight="44" MouseDoubleClick="OnGridMouseDoubleClick"
                           FocusVisualStyle="{x:Null}">
-                    <DataGrid.CellStyle>
-                        <Style TargetType="DataGridCell">
-                            <Setter Property="Padding" Value="6,0" />
-                            <Setter Property="VerticalContentAlignment" Value="Center" />
-                            <!-- 去掉选中单元格的黑色焦点框，选中行保留蓝色高亮 -->
-                            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
-                            <Setter Property="BorderThickness" Value="0" />
-                        </Style>
-                    </DataGrid.CellStyle>
-                    <DataGrid.RowStyle>
-                        <Style TargetType="DataGridRow">
-                            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
-                        </Style>
-                    </DataGrid.RowStyle>
                     <DataGrid.Columns>
                         <DataGridCheckBoxColumn Header="勾选" Width="44" MinWidth="44"
                             Binding="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
@@ -119,10 +109,11 @@
                                 </Style>
                             </DataGridCheckBoxColumn.ElementStyle>
                         </DataGridCheckBoxColumn>
-                        <DataGridTextColumn Header="AppId" Binding="{Binding AppId}" Width="70" MinWidth="70" IsReadOnly="True">
+                        <DataGridTextColumn Header="AppId" Binding="{Binding AppId}" Width="76" MinWidth="76" IsReadOnly="True">
                             <DataGridTextColumn.ElementStyle>
                                 <Style TargetType="TextBlock">
                                     <Setter Property="VerticalAlignment" Value="Center" />
+                                    <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
                                 </Style>
                             </DataGridTextColumn.ElementStyle>
                         </DataGridTextColumn>
@@ -132,6 +123,7 @@
                                     <Setter Property="TextTrimming" Value="CharacterEllipsis" />
                                     <Setter Property="ToolTip" Value="{Binding CurrentName}" />
                                     <Setter Property="VerticalAlignment" Value="Center" />
+                                    <Setter Property="FontSize" Value="14" />
                                 </Style>
                             </DataGridTextColumn.ElementStyle>
                         </DataGridTextColumn>
@@ -141,32 +133,41 @@
                                     <Setter Property="TextTrimming" Value="CharacterEllipsis" />
                                     <Setter Property="ToolTip" Value="{Binding DisplayNameText}" />
                                     <Setter Property="VerticalAlignment" Value="Center" />
+                                    <Setter Property="FontSize" Value="14" />
                                 </Style>
                             </DataGridTextColumn.ElementStyle>
                         </DataGridTextColumn>
-                        <DataGridTextColumn Header="来源" Binding="{Binding SourceText}" Width="68" IsReadOnly="True">
+                        <DataGridTextColumn Header="来源" Binding="{Binding SourceText}" Width="76" IsReadOnly="True">
                             <DataGridTextColumn.ElementStyle>
                                 <Style TargetType="TextBlock">
                                     <Setter Property="VerticalAlignment" Value="Center" />
+                                    <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
                                 </Style>
                             </DataGridTextColumn.ElementStyle>
                         </DataGridTextColumn>
-                        <DataGridTemplateColumn Header="状态" Width="86" MinWidth="86" IsReadOnly="True">
+                        <DataGridTemplateColumn Header="状态" Width="96" MinWidth="96" IsReadOnly="True">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
-                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <Ellipse Width="9" Height="9" Margin="0,0,7,0"
-                                                 VerticalAlignment="Center"
-                                                 Fill="{Binding StatusBrush}" />
-                                        <TextBlock Text="{Binding StatusText}" VerticalAlignment="Center" />
-                                    </StackPanel>
+                                    <Border CornerRadius="11" Padding="9,3" HorizontalAlignment="Left"
+                                            VerticalAlignment="Center"
+                                            Background="{Binding StatusPillBrush}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Ellipse Width="8" Height="8" Margin="0,0,6,0"
+                                                     VerticalAlignment="Center"
+                                                     Fill="{Binding StatusBrush}" />
+                                            <TextBlock Text="{Binding StatusText}" FontSize="12.5"
+                                                       VerticalAlignment="Center"
+                                                       Foreground="{Binding StatusBrush}" />
+                                        </StackPanel>
+                                    </Border>
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
-                        <DataGridTextColumn Header="安装" Binding="{Binding InstalledText}" Width="56" IsReadOnly="True">
+                        <DataGridTextColumn Header="安装" Binding="{Binding InstalledText}" Width="64" IsReadOnly="True">
                             <DataGridTextColumn.ElementStyle>
                                 <Style TargetType="TextBlock">
                                     <Setter Property="VerticalAlignment" Value="Center" />
+                                    <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
                                 </Style>
                             </DataGridTextColumn.ElementStyle>
                         </DataGridTextColumn>
@@ -213,11 +214,11 @@
             </Grid>
 
             <!-- 详情面板：选中才显示，只留关键信息与操作 -->
-            <ui:Card Grid.Column="1" Width="264" Margin="12,0,0,0" Padding="16"
+            <ui:Card Grid.Column="1" Width="284" Margin="16,0,0,0" Padding="18"
                      VerticalAlignment="Top"
                      Visibility="{Binding SelectedGame, Converter={StaticResource NotNullToVisibility}}">
                 <StackPanel>
-                    <Border CornerRadius="8" Margin="0,0,0,14" Height="110"
+                    <Border CornerRadius="10" Margin="0,0,0,16" Height="124"
                             Background="{DynamicResource CardBackgroundFillColorSecondaryBrush}"
                             Visibility="{Binding ShowCoverArt, Converter={StaticResource BoolToVisibility}}">
                         <Grid>
@@ -271,41 +272,26 @@
         </Grid>
 
         <!-- 底部状态行：一行统计 + Steam 目录（次要信息） -->
-        <Grid Grid.Row="3" Margin="0,10,0,0">
+        <Grid Grid.Row="3" Margin="0,12,0,0">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                <Border CornerRadius="6" Padding="12,5" Margin="0,0,8,0"
-                        Background="{DynamicResource CardBackgroundFillColorDefaultBrush}">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="总数" VerticalAlignment="Center"
-                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                        <TextBlock Text="{Binding TotalCount}" Margin="8,0,0,0"
-                                   FontWeight="SemiBold" VerticalAlignment="Center" />
-                    </StackPanel>
-                </Border>
-                <Border CornerRadius="6" Padding="12,5" Margin="0,0,8,0"
-                        Background="{DynamicResource CardBackgroundFillColorDefaultBrush}">
-                    <StackPanel Orientation="Horizontal">
-                        <Ellipse Width="9" Height="9" Margin="0,0,7,0" VerticalAlignment="Center" Fill="#2EA64E" />
-                        <TextBlock Text="已汉化" VerticalAlignment="Center"
-                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                        <TextBlock Text="{Binding LocalizedCount}" Margin="8,0,0,0"
-                                   FontWeight="SemiBold" VerticalAlignment="Center" />
-                    </StackPanel>
-                </Border>
-                <Border CornerRadius="6" Padding="12,5"
-                        Background="{DynamicResource CardBackgroundFillColorDefaultBrush}">
-                    <StackPanel Orientation="Horizontal">
-                        <Ellipse Width="9" Height="9" Margin="0,0,7,0" VerticalAlignment="Center" Fill="#D64545" />
-                        <TextBlock Text="未汉化" VerticalAlignment="Center"
-                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                        <TextBlock Text="{Binding NotLocalizedCount}" Margin="8,0,0,0"
-                                   FontWeight="SemiBold" VerticalAlignment="Center" />
-                    </StackPanel>
-                </Border>
+                <TextBlock Text="总数" VerticalAlignment="Center"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                <TextBlock Text="{Binding TotalCount}" Margin="7,0,22,0"
+                           FontWeight="SemiBold" FontSize="15" VerticalAlignment="Center" />
+                <Ellipse Width="9" Height="9" Margin="0,0,7,0" VerticalAlignment="Center" Fill="#2EA64E" />
+                <TextBlock Text="已汉化" VerticalAlignment="Center"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                <TextBlock Text="{Binding LocalizedCount}" Margin="7,0,22,0"
+                           FontWeight="SemiBold" FontSize="15" VerticalAlignment="Center" />
+                <Ellipse Width="9" Height="9" Margin="0,0,7,0" VerticalAlignment="Center" Fill="#D64545" />
+                <TextBlock Text="未汉化" VerticalAlignment="Center"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                <TextBlock Text="{Binding NotLocalizedCount}" Margin="7,0,0,0"
+                           FontWeight="SemiBold" FontSize="15" VerticalAlignment="Center" />
             </StackPanel>
             <TextBlock Grid.Column="1" VerticalAlignment="Center" MaxWidth="420"
                        TextTrimming="CharacterEllipsis" ToolTip="{Binding SteamPathDisplay}"

@@ -25,6 +25,7 @@ public partial class GameRowViewModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(StatusText))]
     [NotifyPropertyChangedFor(nameof(StatusBrush))]
+    [NotifyPropertyChangedFor(nameof(StatusPillBrush))]
     private GameStatus _status = GameStatus.NoTranslation;
 
     public GameRowViewModel(GameEntry entry)
@@ -63,12 +64,19 @@ public partial class GameRowViewModel : ObservableObject
     /// <summary>状态色点颜色：已汉化绿、未汉化红；浅/深模式均清晰。</summary>
     public Brush StatusBrush => Status == GameStatus.Localized ? LocalizedBrush : NotLocalizedBrush;
 
+    /// <summary>状态胶囊底色：同色半透明，浅/深主题下均成立。</summary>
+    public Brush StatusPillBrush => Status == GameStatus.Localized ? LocalizedPillBrush : NotLocalizedPillBrush;
+
     private static readonly Brush LocalizedBrush = Frozen(0x2E, 0xA6, 0x4E);
     private static readonly Brush NotLocalizedBrush = Frozen(0xD6, 0x45, 0x45);
+    private static readonly Brush LocalizedPillBrush = FrozenAlpha(0x2E, 0x2E, 0xA6, 0x4E);
+    private static readonly Brush NotLocalizedPillBrush = FrozenAlpha(0x2E, 0xD6, 0x45, 0x45);
 
-    private static Brush Frozen(byte r, byte g, byte b)
+    private static Brush Frozen(byte r, byte g, byte b) => FrozenAlpha(0xFF, r, g, b);
+
+    private static Brush FrozenAlpha(byte a, byte r, byte g, byte b)
     {
-        var brush = new SolidColorBrush(Color.FromRgb(r, g, b));
+        var brush = new SolidColorBrush(Color.FromArgb(a, r, g, b));
         brush.Freeze();
         return brush;
     }

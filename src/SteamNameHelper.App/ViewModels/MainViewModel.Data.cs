@@ -203,6 +203,11 @@ public partial class MainViewModel
                 .OrderByDescending(info => info.CreatedAtUtc)
                 .Select(info => new BackupRowViewModel(info))
                 .ToList();
+            if (backups.Count > 0)
+            {
+                backups[0].IsLatest = true;
+            }
+
             Backups.Clear();
             foreach (var backup in backups)
             {
@@ -333,10 +338,32 @@ public partial class MainViewModel
                     $"• {game.OriginalName} → {game.NewName}（AppId {game.AppId}）"))
             : "旧版备份，无游戏明细记录。";
 
+    /// <summary>按保留策略手动清理旧备份（与自动清理同一核心方法）。</summary>
+    [RelayCommand]
+    private void CleanupOldBackups()
+    {
+        if (BackupRetentionCount <= 0)
+        {
+            ShowInfo("未清理", "自动清理已关闭（保留次数为 0），备份全部保留。可在设置页调整保留次数。",
+                InfoBarSeverity.Informational);
+            return;
+        }
+
+        var before = Backups.Count;
+        CleanupBackups();
+        RefreshBackups();
+        var removed = before - Backups.Count;
+        ShowInfo("清理完成",
+            removed > 0 ? $"已清理 {removed} 份旧备份，保留最近 {BackupRetentionCount} 次。" : "没有需要清理的旧备份。",
+            InfoBarSeverity.Success);
+        AddLog($"手动清理旧备份：删除 {removed} 份（保留最近 {BackupRetentionCount} 次）。");
+    }
+
     [RelayCommand]
     private void ClearLog()
     {
         LogLines.Clear();
+        LogEntries.Clear();
         AddLog("日志已清空。");
     }
 
