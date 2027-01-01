@@ -106,11 +106,17 @@ jobs:
                     src/SteamNameHelper.App/SteamNameHelper.App.csproj \
                     README.md
             git commit -m "chore: monthly name-table refresh v${VERSION}"
+            # 刷新耗时长，期间 main 可能被其他提交推进：推送前先 rebase，
+            # 冲突则失败标红（不强推、不覆盖他人提交）。
+            git fetch origin main
+            git rebase origin/main
             git tag "v${VERSION}"
             git push origin main "v${VERSION}"
           else
             # 仅未译清单变化：只提交清单，不升版本、不发版。
             git commit -m "chore: update untranslated-new list"
+            git fetch origin main
+            git rebase origin/main
             git push origin main
             echo "仅未译清单变化，已提交，不发版。" >> "$GITHUB_STEP_SUMMARY"
           fi
