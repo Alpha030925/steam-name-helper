@@ -16,7 +16,7 @@
                    TextWrapping="Wrap" FontSize="14" />
         <DataGrid x:Name="ConflictGrid" Grid.Row="2" Margin="24,6,24,8"
                   AutoGenerateColumns="False" IsReadOnly="True"
-                  CanUserAddRows="False" CanUserDeleteRows="False"
+                  CanUserAddRows="False" CanUserDeleteRows="False" CanUserSortColumns="False"
                   HeadersVisibility="Column" RowHeaderWidth="0" GridLinesVisibility="Horizontal"
                   SelectionMode="Single">
             <DataGrid.Columns>

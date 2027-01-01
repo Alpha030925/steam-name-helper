@@ -84,7 +84,8 @@
                 <DataGrid ItemsSource="{Binding FilteredGames}"
                           SelectedItem="{Binding SelectedGame}"
                           AutoGenerateColumns="False" CanUserAddRows="False"
-                          CanUserDeleteRows="False" HeadersVisibility="Column" RowHeaderWidth="0"
+                          CanUserDeleteRows="False" CanUserSortColumns="False"
+                          HeadersVisibility="Column" RowHeaderWidth="0"
                           GridLinesVisibility="Horizontal" SelectionMode="Single"
                           RowHeight="36" MouseDoubleClick="OnGridMouseDoubleClick">
                     <DataGrid.Columns>

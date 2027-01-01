@@ -22,7 +22,7 @@
         <Grid Grid.Row="1">
             <DataGrid ItemsSource="{Binding Backups}" SelectedItem="{Binding SelectedBackup}"
                       AutoGenerateColumns="False" IsReadOnly="True"
-                      CanUserAddRows="False" CanUserDeleteRows="False"
+                      CanUserAddRows="False" CanUserDeleteRows="False" CanUserSortColumns="False"
                       HeadersVisibility="Column" RowHeaderWidth="0" GridLinesVisibility="Horizontal"
                       SelectionMode="Single" RowHeight="38"
                       RowDetailsVisibilityMode="VisibleWhenSelected">
@@ -65,6 +65,7 @@
                                       Visibility="{Binding HasGameDetails, Converter={StaticResource BoolToVisibility}}"
                                       AutoGenerateColumns="False" IsReadOnly="True"
                                       CanUserAddRows="False" CanUserDeleteRows="False"
+                                      CanUserSortColumns="False"
                                       HeadersVisibility="Column" RowHeaderWidth="0"
                                       GridLinesVisibility="Horizontal"
                                       SelectionMode="Single" RowHeight="32" MaxHeight="320"

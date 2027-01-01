@@ -22,8 +22,11 @@ public static class CrashLog
 
     public static string CrashLogPath => Path.Combine(DataDirectory, "crash.log");
 
+    /// <summary>当前版本号（如 v1.0.1），从程序集版本读取，与 csproj 的 Version 同步。</summary>
     public static string AppVersion =>
-        Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "未知";
+        Assembly.GetExecutingAssembly().GetName().Version is { } version
+            ? $"v{version.Major}.{version.Minor}.{version.Build}"
+            : "未知";
 
     /// <summary>在 App 构造最早期调用，注册三类全局异常处理。</summary>
     public static void Register(Application app)
