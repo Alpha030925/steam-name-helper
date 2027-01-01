@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using System.Windows.Media;
 using SteamNameHelper.Core;
 
 namespace SteamNameHelper.App.ViewModels;
@@ -23,6 +24,7 @@ public partial class GameRowViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(StatusText))]
+    [NotifyPropertyChangedFor(nameof(StatusBrush))]
     private GameStatus _status = GameStatus.NoTranslation;
 
     public GameRowViewModel(GameEntry entry)
@@ -62,6 +64,27 @@ public partial class GameRowViewModel : ObservableObject
         GameStatus.Overwritten => "已被覆盖",
         _ => "无译名",
     };
+
+    /// <summary>状态色点颜色：已汉化绿、未汉化蓝、被覆盖橙红提醒、无译名灰；浅/深模式均清晰。</summary>
+    public Brush StatusBrush => Status switch
+    {
+        GameStatus.Localized => LocalizedBrush,
+        GameStatus.NotLocalized => NotLocalizedBrush,
+        GameStatus.Overwritten => OverwrittenBrush,
+        _ => NoTranslationBrush,
+    };
+
+    private static readonly Brush LocalizedBrush = Frozen(0x2E, 0xA6, 0x4E);
+    private static readonly Brush NotLocalizedBrush = Frozen(0x3B, 0x82, 0xC4);
+    private static readonly Brush OverwrittenBrush = Frozen(0xE0, 0x6C, 0x2B);
+    private static readonly Brush NoTranslationBrush = Frozen(0x8A, 0x8A, 0x8A);
+
+    private static Brush Frozen(byte r, byte g, byte b)
+    {
+        var brush = new SolidColorBrush(Color.FromRgb(r, g, b));
+        brush.Freeze();
+        return brush;
+    }
 
     /// <summary>写入目标：已安装的 appmanifest 与 appinfo 中的条目文件。</summary>
     public IReadOnlyList<string> TargetFiles
