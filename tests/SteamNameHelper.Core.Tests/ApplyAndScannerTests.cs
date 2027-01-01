@@ -201,6 +201,61 @@ public class LibraryScannerTests
     }
 
     [Fact]
+    public void ScanFiltersInstalledNonGamesKeepsUnknownTypeAndDedupes()
+    {
+        using var temp = new TempDir();
+        string secondLibrary = temp.Combine("lib2");
+        Directory.CreateDirectory(Path.Combine(secondLibrary, "steamapps"));
+        temp.WriteFile("steam/steamapps/libraryfolders.vdf", $$"""
+            "libraryfolders"
+            {
+                "0" { "path" "{{VdfText.Escape(temp.Combine("steam"))}}" }
+                "1" { "path" "{{VdfText.Escape(secondLibrary)}}" }
+            }
+            """);
+
+        // 已安装：真游戏 730、DLC 1234、工具 5678、Demo 999、原声带 888、类型未知 777（不在 appinfo）。
+        temp.WriteFile("steam/steamapps/appmanifest_730.acf", ManifestText(730, "Counter-Strike 2"));
+        temp.WriteFile("steam/steamapps/appmanifest_1234.acf", ManifestText(1234, "Some DLC"));
+        temp.WriteFile("steam/steamapps/appmanifest_5678.acf", ManifestText(5678, "Steamworks Common Redistributables"));
+        temp.WriteFile("steam/steamapps/appmanifest_999.acf", ManifestText(999, "Some Game Demo"));
+        temp.WriteFile("steam/steamapps/appmanifest_888.acf", ManifestText(888, "Some Soundtrack"));
+        temp.WriteFile("steam/steamapps/appmanifest_777.acf", ManifestText(777, "Obscure Installed Game"));
+        // 第二个库重复出现 730，应去重保留首个。
+        File.WriteAllText(
+            Path.Combine(secondLibrary, "steamapps", "appmanifest_730.acf"),
+            ManifestText(730, "Counter-Strike 2 Copy"));
+
+        temp.WriteBytes(
+            "steam/appcache/appinfo.vdf",
+            AppInfoTestData.BuildSingleFile(
+                41,
+                (730, AppInfoTestData.MakeRoot("Counter-Strike 2", "game")),
+                (1234, AppInfoTestData.MakeRoot("Some DLC", "dlc")),
+                (5678, AppInfoTestData.MakeRoot("Steamworks Common Redistributables", "tool")),
+                (999, AppInfoTestData.MakeRoot("Some Game Demo", "demo")),
+                (888, AppInfoTestData.MakeRoot("Some Soundtrack", "music")),
+                (440, AppInfoTestData.MakeRoot("Team Fortress 2", "game")),
+                (1235, AppInfoTestData.MakeRoot("Uninstalled DLC", "dlc"))));
+
+        ScanResult result = new LibraryScanner().Scan(temp.Combine("steam"));
+
+        // 只保留真游戏（730 已安装、440 未安装）与类型未知已安装条目（777，避免误删）。
+        Assert.Equal(new uint[] { 440, 730, 777 }, result.Games.Select(g => g.AppId).ToArray());
+        Assert.Equal("Counter-Strike 2", result.Games.Single(g => g.AppId == 730).CurrentName);
+        Assert.Contains(result.Warnings, w => w.Contains("重复"));
+
+        // 按类型统计被过滤的非游戏，便于用户核对总数差异。
+        Assert.Equal(3, result.Statistics.GameCount);
+        Assert.Equal(4, result.Statistics.FilteredNonGameCount);
+        Assert.Equal(1, result.Statistics.FilteredByType["dlc"]);
+        Assert.Equal(1, result.Statistics.FilteredByType["tool"]);
+        Assert.Equal(1, result.Statistics.FilteredByType["demo"]);
+        Assert.Equal(1, result.Statistics.FilteredByType["music"]);
+        Assert.Equal("DLC 1、工具 1、Demo 1、其他 1", result.Statistics.DescribeFiltered());
+    }
+
+    [Fact]
     public void ScanV42Shards()
     {
         using var temp = new TempDir();

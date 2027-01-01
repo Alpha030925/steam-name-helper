@@ -48,15 +48,18 @@ public class StoreNameClientTests
         protected override Task<HttpResponseMessage> SendAsync(
             HttpRequestMessage request, CancellationToken cancellationToken)
         {
-            RequestCount++;
-            UserAgents.Add(request.Headers.UserAgent.ToString());
-            Urls.Add(request.RequestUri!.ToString());
-            if (_responses.Count == 0)
+            Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>>? next;
+            lock (_responses)
             {
-                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound));
+                RequestCount++;
+                UserAgents.Add(request.Headers.UserAgent.ToString());
+                Urls.Add(request.RequestUri!.ToString());
+                next = _responses.Count == 0 ? null : _responses.Dequeue();
             }
 
-            return _responses.Dequeue()(request, cancellationToken);
+            return next is null
+                ? Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound))
+                : next(request, cancellationToken);
         }
     }
 
@@ -209,8 +212,207 @@ public class StoreNameClientTests
         Assert.Equal("反恐精英 2", result[730]);
         Assert.Equal("军团要塞 2", result[440]);
         Assert.Equal(3, handler.RequestCount);
+        // 并发完成顺序不保证：只断言进度计数 1..3 与覆盖的 appid 集合。
         Assert.Equal(3, progress.Count);
-        Assert.Equal(new StoreQueryProgress(1, 3, 730), progress[0]);
-        Assert.Equal(new StoreQueryProgress(3, 3, 440), progress[2]);
+        Assert.Equal(new[] { 1, 2, 3 }, progress.Select(p => p.Completed).OrderBy(c => c).ToArray());
+        Assert.Equal(
+            new uint[] { 440, 570, 730 },
+            progress.Select(p => p.CurrentAppId).OrderBy(id => id).ToArray());
+        Assert.All(progress, p => Assert.Equal(3, p.Total));
+    }
+
+    [Fact]
+    public async Task LookupDistinguishesNoChineseNameFromFailure()
+    {
+        var handler = new FakeHandler();
+        handler.Enqueue(HttpStatusCode.OK, """{"730":{"success":false}}"""); // 商店无此页
+        handler.Enqueue(HttpStatusCode.OK, SuccessBody(730, "Counter-Strike 2")); // 有页无中文名
+        handler.Enqueue(HttpStatusCode.OK, "不是 JSON"); // 解析失败
+        handler.Enqueue(HttpStatusCode.NotFound); // 404
+        handler.Enqueue(HttpStatusCode.InternalServerError);
+        handler.Enqueue(HttpStatusCode.InternalServerError);
+        handler.Enqueue(HttpStatusCode.InternalServerError); // 5xx 重试耗尽
+        using StoreNameClient client = CreateClient(handler);
+
+        Assert.Equal(StoreLookupStatus.NoChineseName, (await client.LookupChineseNameAsync(730)).Status);
+        Assert.Equal(StoreLookupStatus.NoChineseName, (await client.LookupChineseNameAsync(730)).Status);
+        Assert.Equal(StoreLookupStatus.Failed, (await client.LookupChineseNameAsync(730)).Status);
+        Assert.Equal(StoreLookupStatus.NoChineseName, (await client.LookupChineseNameAsync(730)).Status);
+        // 失败不能写负缓存，否则网络抖动会让游戏 30 天查不到译名。
+        Assert.Equal(StoreLookupStatus.Failed, (await client.LookupChineseNameAsync(730)).Status);
+    }
+
+    [Fact]
+    public async Task RetryAfter429WaitsBeforeRetry()
+    {
+        var handler = new FakeHandler();
+        handler.Enqueue(HttpStatusCode.TooManyRequests, retryAfter: "1");
+        handler.Enqueue(HttpStatusCode.OK, SuccessBody(730, "反恐精英 2"));
+        using StoreNameClient client = CreateClient(handler); // 退避基数 0，只剩 Retry-After 生效
+        var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+        Assert.Equal("反恐精英 2", await client.GetChineseNameAsync(730));
+        Assert.True(stopwatch.Elapsed >= TimeSpan.FromMilliseconds(900), $"耗时 {stopwatch.Elapsed}");
+        Assert.Equal(2, handler.RequestCount);
+    }
+
+    /// <summary>记录并发峰值并按 appid 决定延迟/结果的 handler。</summary>
+    private sealed class TrackingHandler(Func<uint, CancellationToken, Task<HttpResponseMessage>> respond)
+        : HttpMessageHandler
+    {
+        private int _inFlight;
+        private int _maxInFlight;
+        private int _requestCount;
+
+        public int MaxInFlight => Volatile.Read(ref _maxInFlight);
+        public int RequestCount => Volatile.Read(ref _requestCount);
+
+        protected override async Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            Interlocked.Increment(ref _requestCount);
+            int current = Interlocked.Increment(ref _inFlight);
+            int observed;
+            while (current > (observed = Volatile.Read(ref _maxInFlight)))
+            {
+                Interlocked.CompareExchange(ref _maxInFlight, current, observed);
+            }
+
+            try
+            {
+                string query = request.RequestUri!.Query;
+                uint appId = uint.Parse(query.Split('&')[0].Split('=')[1]);
+                return await respond(appId, cancellationToken);
+            }
+            finally
+            {
+                Interlocked.Decrement(ref _inFlight);
+            }
+        }
+    }
+
+    private static HttpResponseMessage Ok(uint appId) => new(HttpStatusCode.OK)
+    {
+        Content = new StringContent(SuccessBody(appId, $"游戏{appId}"), Encoding.UTF8, "application/json"),
+    };
+
+    [Fact]
+    public async Task BatchConcurrencyIsBoundedAndParallel()
+    {
+        var handler = new TrackingHandler(async (appId, ct) =>
+        {
+            await Task.Delay(60, ct);
+            return Ok(appId);
+        });
+        using var client = new StoreNameClient(
+            new HttpClient(handler),
+            requestDelay: TimeSpan.Zero,
+            retryBaseDelay: TimeSpan.Zero,
+            maxConcurrency: 3);
+
+        uint[] appIds = Enumerable.Range(1, 12).Select(i => (uint)i).ToArray();
+        var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+        IReadOnlyDictionary<uint, string> result = await client.GetChineseNamesAsync(appIds);
+        stopwatch.Stop();
+
+        Assert.Equal(12, result.Count);
+        Assert.Equal(12, handler.RequestCount);
+        Assert.True(handler.MaxInFlight <= 3, $"并发峰值 {handler.MaxInFlight} 突破上限 3");
+        Assert.True(handler.MaxInFlight >= 2, $"并发峰值 {handler.MaxInFlight}，并未并行");
+        // 串行需 12*60=720ms；3 路并发约 240ms，留足余量断言明显提速。
+        Assert.True(stopwatch.Elapsed < TimeSpan.FromMilliseconds(600), $"耗时 {stopwatch.Elapsed}");
+    }
+
+    [Fact]
+    public async Task BatchCancellationPreservesCompletedResults()
+    {
+        // 1、2 立即成功，其余挂起直到取消；取消后已完成结果须经回调交付而非整批丢弃。
+        var handler = new TrackingHandler(async (appId, ct) =>
+        {
+            if (appId > 2)
+            {
+                await Task.Delay(TimeSpan.FromSeconds(30), ct);
+            }
+
+            return Ok(appId);
+        });
+        using var client = new StoreNameClient(
+            new HttpClient(handler),
+            requestDelay: TimeSpan.Zero,
+            retryBaseDelay: TimeSpan.Zero,
+            maxConcurrency: 6);
+        using var cts = new CancellationTokenSource();
+        var completed = new List<StoreLookupResult>();
+        var gate = new object();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            client.GetChineseNamesAsync(
+                new uint[] { 1, 2, 3, 4, 5, 6, 7, 8 },
+                progress: null,
+                cts.Token,
+                onCompleted: result =>
+                {
+                    lock (gate)
+                    {
+                        completed.Add(result);
+                        if (completed.Count == 2)
+                        {
+                            cts.Cancel();
+                        }
+                    }
+                }));
+
+        Assert.Equal(2, completed.Count);
+        Assert.All(completed, r => Assert.Equal(StoreLookupStatus.Found, r.Status));
+        Assert.Equal(
+            new uint[] { 1, 2 },
+            completed.Select(r => r.AppId).OrderBy(id => id).ToArray());
+    }
+
+    [Fact]
+    public async Task CachedLookupHitsDoNotSendRequest()
+    {
+        var now = new DateTimeOffset(2027, 1, 1, 0, 0, 0, TimeSpan.Zero);
+        var cache = new Dictionary<uint, StoreCacheEntry>
+        {
+            [730] = new("反恐精英 2", now.AddDays(-365)), // 正缓存长期有效
+            [570] = new(null, now.AddDays(-1)), // 负缓存未过期
+            [440] = new(null, now.AddDays(-31)), // 负缓存已过期
+        };
+        var handler = new FakeHandler();
+        handler.Enqueue(HttpStatusCode.OK, SuccessBody(440, "军团要塞 2"));
+        handler.Enqueue(HttpStatusCode.OK, SuccessBody(570, "刀塔 2"));
+        using StoreNameClient client = CreateClient(handler);
+
+        StoreLookupResult positive = await client.LookupChineseNameCachedAsync(730, cache, now);
+        Assert.Equal(StoreLookupStatus.Found, positive.Status);
+        Assert.Equal("反恐精英 2", positive.ChineseName);
+        Assert.True(positive.FromCache);
+
+        StoreLookupResult negative = await client.LookupChineseNameCachedAsync(570, cache, now);
+        Assert.Equal(StoreLookupStatus.NoChineseName, negative.Status);
+        Assert.True(negative.FromCache);
+        Assert.Equal(0, handler.RequestCount); // 两次命中均未发请求
+
+        // 负缓存过期后重查。
+        StoreLookupResult expired = await client.LookupChineseNameCachedAsync(440, cache, now);
+        Assert.Equal("军团要塞 2", expired.ChineseName);
+        Assert.False(expired.FromCache);
+
+        // 单查强制刷新可绕过未过期负缓存。
+        StoreLookupResult forced = await client.LookupChineseNameCachedAsync(
+            570, cache, now, forceRefreshNegative: true);
+        Assert.Equal("刀塔 2", forced.ChineseName);
+        Assert.Equal(2, handler.RequestCount);
+    }
+
+    [Fact]
+    public void StoreCachePolicyShouldQuery()
+    {
+        var now = new DateTimeOffset(2027, 1, 1, 0, 0, 0, TimeSpan.Zero);
+        Assert.True(StoreCachePolicy.ShouldQuery(null, now));
+        Assert.False(StoreCachePolicy.ShouldQuery(new StoreCacheEntry("反恐精英 2", now.AddYears(-5)), now));
+        Assert.False(StoreCachePolicy.ShouldQuery(new StoreCacheEntry(null, now.AddDays(-29)), now));
+        Assert.True(StoreCachePolicy.ShouldQuery(new StoreCacheEntry(null, now.AddDays(-30)), now));
+        Assert.Equal(TimeSpan.FromDays(30), StoreCachePolicy.NegativeTtl);
     }
 }

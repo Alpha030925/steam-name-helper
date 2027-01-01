@@ -61,6 +61,37 @@ public class JsonStoreTests
     }
 
     [Fact]
+    public void StoreCacheLegacyFormatMigratesAndNegativeEntriesRoundTrip()
+    {
+        using var temp = new TempDir();
+        var store = new JsonStore(temp.Path);
+        // 旧格式：纯 {appid: 名称}，只有正结果、无时间戳。
+        File.WriteAllText(
+            Path.Combine(store.BaseDirectory, "store-cache.json"),
+            """{"730":"反恐精英 2"}""");
+
+        Dictionary<uint, StoreCacheEntry> migrated = store.LoadStoreCacheEntries();
+        Assert.Equal("反恐精英 2", migrated[730].ChineseName);
+
+        var queriedAt = new DateTimeOffset(2027, 1, 1, 12, 0, 0, TimeSpan.Zero);
+        migrated[570] = new StoreCacheEntry(null, queriedAt); // 负缓存：商店无中文名
+        store.SaveStoreCacheEntries(migrated);
+
+        string json = File.ReadAllText(Path.Combine(store.BaseDirectory, "store-cache.json"));
+        Assert.Contains("\"version\": 2", json);
+        Assert.Contains("反恐精英 2", json);
+
+        Dictionary<uint, StoreCacheEntry> loaded = store.LoadStoreCacheEntries();
+        Assert.Equal("反恐精英 2", loaded[730].ChineseName); // 旧正缓存不失效
+        Assert.Null(loaded[570].ChineseName);
+        Assert.Equal(queriedAt, loaded[570].QueriedAtUtc);
+
+        // 旧 API 仍可用且只返回正结果。
+        Assert.Equal("反恐精英 2", store.LoadStoreCache()[730]);
+        Assert.False(store.LoadStoreCache().ContainsKey(570));
+    }
+
+    [Fact]
     public void CorruptFileQuarantinedAndDefaultsReturned()
     {
         using var temp = new TempDir();

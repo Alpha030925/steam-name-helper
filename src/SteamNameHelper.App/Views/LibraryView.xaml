@@ -127,6 +127,11 @@
                         <ui:Button Content="编辑自定义译名" Appearance="Primary"
                                    Command="{Binding EditNameCommand}"
                                    CommandParameter="{Binding SelectedGame}" />
+                        <ui:Button Content="查询商店中文名" Margin="0,8,0,0"
+                                   Command="{Binding QueryStoreSingleCommand}" />
+                        <TextBlock Text="{Binding SingleQueryStatusText}" Margin="0,8,0,0"
+                                   TextWrapping="Wrap" FontSize="12" LineHeight="18"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                     </StackPanel>
                 </Grid>
             </ui:Card>

@@ -10,7 +10,7 @@ namespace SteamNameHelper.App.ViewModels;
 /// <summary>汉化应用、撤销上次应用与商店中文名查询。</summary>
 public partial class MainViewModel
 {
-    private bool CanApplySelected() => !IsBusy && !IsQuerying && SelectedCount > 0;
+    private bool CanApplySelected() => !IsBusy && !IsQuerying && !IsQueryingSingle && SelectedCount > 0;
 
     [RelayCommand(CanExecute = nameof(CanApplySelected))]
     private async Task ApplySelectedAsync()
@@ -98,7 +98,7 @@ public partial class MainViewModel
         };
     }
 
-    private bool CanUndoLastApply() => !IsBusy && !IsQuerying && HasLastApply;
+    private bool CanUndoLastApply() => !IsBusy && !IsQuerying && !IsQueryingSingle && HasLastApply;
 
     [RelayCommand(CanExecute = nameof(CanUndoLastApply))]
     private async Task UndoLastApplyAsync()
@@ -298,7 +298,7 @@ public partial class MainViewModel
         }
     }
 
-    private bool CanQueryStore() => !IsBusy && !IsQuerying;
+    private bool CanQueryStore() => !IsBusy && !IsQuerying && !IsQueryingSingle;
 
     [RelayCommand(CanExecute = nameof(CanQueryStore))]
     private async Task QueryStoreAsync()
@@ -310,16 +310,31 @@ public partial class MainViewModel
             return;
         }
 
-        var targets = _allRows
+        // 只查尚无译名且缓存未命中的游戏：正缓存已有译名不会进 targets；
+        // 负缓存未过期（30 天内已确认商店无中文名）的跳过，不重复发请求。
+        var now = DateTimeOffset.UtcNow;
+        var noTranslation = _allRows
             .Where(row => row.ChineseName is null)
             .Select(row => row.AppId)
             .Distinct()
             .ToList();
+        List<uint> targets;
+        lock (_storeCacheGate)
+        {
+            targets = noTranslation
+                .Where(appId => StoreCachePolicy.ShouldQuery(
+                    _storeCacheEntries.GetValueOrDefault(appId), now))
+                .ToList();
+        }
+
+        int skippedByNegativeCache = noTranslation.Count - targets.Count;
         if (targets.Count == 0)
         {
             ShowInfo("无需查询", _allRows.Count == 0
                 ? "请先扫描游戏库。"
-                : "当前游戏均已有译名，无需查询商店。", InfoBarSeverity.Informational);
+                : skippedByNegativeCache > 0
+                    ? $"无译名游戏均已在近期确认商店无中文名（负缓存 {skippedByNegativeCache} 个，30 天后自动重查），或均已有译名。"
+                    : "当前游戏均已有译名，无需查询商店。", InfoBarSeverity.Informational);
             return;
         }
 
@@ -328,7 +343,13 @@ public partial class MainViewModel
         StoreProgressValue = 0;
         StoreProgressMax = targets.Count;
         StoreProgressText = $"正在查询商店中文名 0/{targets.Count}";
-        AddLog($"开始查询商店中文名：共 {targets.Count} 个无译名游戏。");
+        AddLog($"开始查询商店中文名：共 {targets.Count} 个无译名游戏（{StoreNameClient.DefaultMaxConcurrency} 路并发" +
+            (skippedByNegativeCache > 0 ? $"，负缓存跳过 {skippedByNegativeCache} 个" : string.Empty) + "）。");
+
+        int foundCount = 0;
+        int noChineseCount = 0;
+        int failedCount = 0;
+        int sinceSave = 0;
         try
         {
             var progress = new Progress<StoreQueryProgress>(report =>
@@ -338,21 +359,46 @@ public partial class MainViewModel
                 StoreProgressText = $"正在查询商店中文名 {report.Completed}/{report.Total}（AppId {report.CurrentAppId}）";
             });
             using var client = new StoreNameClient();
-            var found = await client.GetChineseNamesAsync(targets, progress, _storeQueryCts.Token);
-            foreach (var pair in found)
+            await client.GetChineseNamesAsync(targets, progress, _storeQueryCts.Token, onCompleted: lookup =>
             {
-                _storeCache[pair.Key] = pair.Value;
-            }
+                // 并发线程回调：增量写入缓存并定期落盘，取消/崩溃不丢已查到的结果。
+                // Failed 不写缓存，下次查询会重试。
+                lock (_storeCacheGate)
+                {
+                    switch (lookup.Status)
+                    {
+                        case StoreLookupStatus.Found:
+                            _storeCacheEntries[lookup.AppId] =
+                                new StoreCacheEntry(lookup.ChineseName, DateTimeOffset.UtcNow);
+                            foundCount++;
+                            break;
+                        case StoreLookupStatus.NoChineseName:
+                            _storeCacheEntries[lookup.AppId] =
+                                new StoreCacheEntry(null, DateTimeOffset.UtcNow);
+                            noChineseCount++;
+                            break;
+                        default:
+                            failedCount++;
+                            break;
+                    }
 
-            _gateway.SaveStoreCache(_storeCache);
-            RefreshRows();
-            AddLog($"商店查询完成：获得 {found.Count} 个中文名。");
-            ShowInfo("查询完成", $"获得 {found.Count} 个商店中文名，其余游戏商店未提供中文名。", InfoBarSeverity.Success);
+                    if (++sinceSave >= 20)
+                    {
+                        sinceSave = 0;
+                        SaveStoreCacheLocked();
+                    }
+                }
+            });
+            AddLog($"商店查询完成：获得 {foundCount} 个中文名，{noChineseCount} 个商店无中文名（已负缓存），{failedCount} 个查询失败。");
+            ShowInfo("查询完成",
+                $"获得 {foundCount} 个商店中文名；{noChineseCount} 个商店未提供中文名" +
+                (failedCount > 0 ? $"；{failedCount} 个查询失败，可稍后重试。" : "。"),
+                failedCount > 0 ? InfoBarSeverity.Warning : InfoBarSeverity.Success);
         }
         catch (OperationCanceledException)
         {
-            AddLog("商店查询已取消。");
-            ShowInfo("查询已取消", "商店中文名查询已取消，已有数据不受影响。", InfoBarSeverity.Warning);
+            AddLog($"商店查询已取消：已完成结果已保存（获得 {foundCount} 个中文名，{noChineseCount} 个无中文名，{failedCount} 个失败）。");
+            ShowInfo("查询已取消", $"已取消查询，已查到的 {foundCount} 个中文名已保存。", InfoBarSeverity.Warning);
         }
         catch (Exception ex)
         {
@@ -361,10 +407,124 @@ public partial class MainViewModel
         }
         finally
         {
+            lock (_storeCacheGate)
+            {
+                SaveStoreCacheLocked();
+            }
+
+            RefreshRows();
             IsQuerying = false;
             StoreProgressText = string.Empty;
             _storeQueryCts.Dispose();
             _storeQueryCts = null;
+        }
+    }
+
+    private bool CanQueryStoreSingle() =>
+        !IsBusy && !IsQuerying && !IsQueryingSingle && SelectedGame is not null;
+
+    /// <summary>
+    /// 单个游戏查询商店中文名（详情面板按钮）：正缓存命中直接回填不发请求；
+    /// 负缓存命中时强制刷新（用户显式点击即想确认最新状态）；结果即时回填并写缓存。
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanQueryStoreSingle))]
+    private async Task QueryStoreSingleAsync()
+    {
+        var row = SelectedGame;
+        if (row is null)
+        {
+            return;
+        }
+
+        if (IsDemoMode)
+        {
+            ShowInfo("演示模式", "演示模式下不查询商店中文名。", InfoBarSeverity.Informational);
+            AddLog("演示模式下跳过单游戏商店查询。");
+            return;
+        }
+
+        _storeQueryCts = new CancellationTokenSource();
+        IsQueryingSingle = true;
+        SingleQueryStatusText = $"正在查询商店中文名：{row.CurrentName}（AppId {row.AppId}）…";
+        try
+        {
+            Dictionary<uint, StoreCacheEntry> cacheSnapshot;
+            lock (_storeCacheGate)
+            {
+                cacheSnapshot = new Dictionary<uint, StoreCacheEntry>(_storeCacheEntries);
+            }
+
+            using var client = new StoreNameClient();
+            var lookup = await client.LookupChineseNameCachedAsync(
+                row.AppId, cacheSnapshot, DateTimeOffset.UtcNow,
+                forceRefreshNegative: true, _storeQueryCts.Token);
+
+            if (!lookup.FromCache && lookup.Status != StoreLookupStatus.Failed)
+            {
+                lock (_storeCacheGate)
+                {
+                    _storeCacheEntries[row.AppId] = new StoreCacheEntry(
+                        lookup.Status == StoreLookupStatus.Found ? lookup.ChineseName : null,
+                        DateTimeOffset.UtcNow);
+                    SaveStoreCacheLocked();
+                }
+            }
+
+            RefreshRows();
+            switch (lookup.Status)
+            {
+                case StoreLookupStatus.Found:
+                    SingleQueryStatusText = lookup.FromCache
+                        ? $"商店中文名（来自缓存）：{lookup.ChineseName}"
+                        : $"商店中文名：{lookup.ChineseName}";
+                    AddLog($"单查商店中文名 {row.AppId} {row.CurrentName} -> {lookup.ChineseName}" +
+                        (lookup.FromCache ? "（缓存命中，未发请求）。" : "。"));
+                    ShowInfo("查询成功", $"{row.CurrentName} 的商店中文名：{lookup.ChineseName}" +
+                        (lookup.FromCache ? "（来自本地缓存）" : string.Empty), InfoBarSeverity.Success);
+                    break;
+                case StoreLookupStatus.NoChineseName:
+                    SingleQueryStatusText = "商店未提供中文名（已记录，30 天内批量查询不再重复请求；单查可强制刷新）。";
+                    AddLog($"单查商店中文名 {row.AppId} {row.CurrentName}：商店无中文名。");
+                    ShowInfo("无中文名", $"{row.CurrentName} 在 Steam 商店没有中文名，可用自定义译名手动设置。",
+                        InfoBarSeverity.Informational);
+                    break;
+                default:
+                    SingleQueryStatusText = "查询失败（网络或商店限流），可稍后重试；未写入缓存。";
+                    AddLog($"单查商店中文名 {row.AppId} {row.CurrentName} 失败。");
+                    ShowInfo("查询失败", "商店中文名查询失败（网络或限流），请稍后重试。其他功能不受影响。",
+                        InfoBarSeverity.Error);
+                    break;
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            SingleQueryStatusText = "查询已取消。";
+            AddLog($"单查商店中文名 {row.AppId} 已取消。");
+        }
+        catch (Exception ex)
+        {
+            SingleQueryStatusText = $"查询失败：{ex.Message}";
+            AddLog($"单查商店中文名失败：{ex.Message}");
+            ShowInfo("查询失败", $"商店中文名查询失败：{ex.Message}。其他功能不受影响。", InfoBarSeverity.Error);
+        }
+        finally
+        {
+            IsQueryingSingle = false;
+            _storeQueryCts.Dispose();
+            _storeQueryCts = null;
+        }
+    }
+
+    /// <summary>保存商店缓存；调用方须持有 _storeCacheGate。保存失败只记日志不中断查询。</summary>
+    private void SaveStoreCacheLocked()
+    {
+        try
+        {
+            _gateway.SaveStoreCacheEntries(_storeCacheEntries);
+        }
+        catch (Exception ex)
+        {
+            AddLog($"保存商店译名缓存失败：{ex.Message}");
         }
     }
 

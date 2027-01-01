@@ -35,13 +35,31 @@ public sealed class LibraryScanner
 
         int appInfoVersion = ScanAppInfo(steamRoot, games, warnings);
 
+        // 合并完成后剔除已知非游戏：已安装 manifest 无条件加入（DLC/工具/Demo/原声带等
+        // 也有 appmanifest），须按 appinfo 的 type 过滤，否则总数会多于 Steam 库游戏数。
+        // type 未知（不在 appinfo 中）保留，避免误删真游戏；demo 与 Steam 客户端口径一致不计入。
+        var filteredByType = new Dictionary<string, int>();
+        foreach (GameEntry entry in games.Values.ToList())
+        {
+            string? type = entry.AppType?.Trim().ToLowerInvariant();
+            if (string.IsNullOrEmpty(type) || type == "game")
+            {
+                continue;
+            }
+
+            games.Remove(entry.AppId);
+            filteredByType[type] = filteredByType.GetValueOrDefault(type) + 1;
+        }
+
         foreach (GameEntry game in games.Values)
         {
             game.EnglishName = ResolveEnglishName(game.CurrentName, game.AppId);
         }
 
         var sorted = games.Values.OrderBy(game => game.AppId).ToList();
-        return new ScanResult(sorted, libraryPaths, warnings, appInfoVersion);
+        var statistics = new ScanStatistics(
+            sorted.Count, filteredByType.Values.Sum(), filteredByType);
+        return new ScanResult(sorted, libraryPaths, warnings, appInfoVersion, statistics);
     }
 
     private static void ScanLibraryManifests(

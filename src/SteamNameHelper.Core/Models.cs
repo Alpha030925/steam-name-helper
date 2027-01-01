@@ -103,18 +103,97 @@ public sealed record BackupInfo(
     int FileCount,
     string Description);
 
+/// <summary>
+/// 一次扫描的计数统计：Games 只含真游戏（type=game 或类型未知）；
+/// 已知 type 非 game 的已安装条目（dlc/tool/demo/music 等）被过滤，
+/// 按归一化小写 type 计数，供用户核对总数与 Steam 库的差异。
+/// </summary>
+public sealed record ScanStatistics(
+    int GameCount,
+    int FilteredNonGameCount,
+    IReadOnlyDictionary<string, int> FilteredByType)
+{
+    /// <summary>被过滤非游戏的分类描述，如「DLC 2、工具 1、Demo 1、其他 3」；无过滤时为空串。</summary>
+    public string DescribeFiltered()
+    {
+        if (FilteredNonGameCount == 0)
+        {
+            return string.Empty;
+        }
+
+        // 固定 DLC、工具、Demo、其他的展示顺序（字典枚举顺序不保证）。
+        var parts = new List<string>();
+        foreach ((string type, string label) in new[] { ("dlc", "DLC"), ("tool", "工具"), ("demo", "Demo") })
+        {
+            if (FilteredByType.TryGetValue(type, out int count) && count > 0)
+            {
+                parts.Add($"{label} {count}");
+            }
+        }
+
+        int other = FilteredByType
+            .Where(pair => pair.Key is not ("dlc" or "tool" or "demo"))
+            .Sum(pair => pair.Value);
+        if (other > 0)
+        {
+            parts.Add($"其他 {other}");
+        }
+
+        return string.Join("、", parts);
+    }
+}
+
 /// <summary>一次库扫描的结果。AppInfoVersion 无 appinfo 时为 0。</summary>
 public sealed record ScanResult(
     IReadOnlyList<GameEntry> Games,
     IReadOnlyList<string> LibraryPaths,
     IReadOnlyList<string> Warnings,
-    int AppInfoVersion);
+    int AppInfoVersion,
+    ScanStatistics Statistics);
 
 /// <summary>一次批量应用的结果。失败时 ChangedGames 为 0 且已回滚，BackupId 仍返回。</summary>
 public sealed record ApplyResult(int ChangedGames, string? BackupId, IReadOnlyList<string> Errors);
 
 /// <summary>商店批量查询进度。</summary>
 public sealed record StoreQueryProgress(int Completed, int Total, uint CurrentAppId);
+
+/// <summary>
+/// 一次商店中文名查询的结论。必须区分「商店确无中文名」与「查询失败」：
+/// 前者可写负缓存，后者（网络/限流/解析异常）绝不能缓存，否则一次抖动会长期查不到译名。
+/// </summary>
+public enum StoreLookupStatus
+{
+    /// <summary>查到含 CJK 的商店中文名。</summary>
+    Found,
+
+    /// <summary>商店确无中文名（无商店页或商店名不含 CJK），可写负缓存。</summary>
+    NoChineseName,
+
+    /// <summary>查询失败（重试耗尽/解析异常等），不可缓存，下次应重试。</summary>
+    Failed,
+}
+
+/// <summary>一次商店查询结果；FromCache 为 true 时未发网络请求。</summary>
+public sealed record StoreLookupResult(
+    uint AppId, StoreLookupStatus Status, string? ChineseName, bool FromCache = false);
+
+/// <summary>商店译名缓存条目；ChineseName 为 null 表示负缓存（商店无中文名）。</summary>
+public sealed record StoreCacheEntry(string? ChineseName, DateTimeOffset QueriedAtUtc);
+
+/// <summary>
+/// 商店缓存策略：正缓存长期有效（商店中文名极少变更，且用户可用自定义译名覆盖）；
+/// 负缓存 30 天过期——新游戏可能后续补中文名/上架商店页，过期后批量查询会自动重查，
+/// 间隔足够长以免每次打开都对无中文名游戏重复发请求。
+/// </summary>
+public static class StoreCachePolicy
+{
+    public static readonly TimeSpan NegativeTtl = TimeSpan.FromDays(30);
+
+    /// <summary>该缓存条目是否需要（重新）查询商店。</summary>
+    public static bool ShouldQuery(StoreCacheEntry? entry, DateTimeOffset nowUtc) =>
+        entry is null
+        || (entry.ChineseName is null && nowUtc - entry.QueriedAtUtc >= NegativeTtl);
+}
 
 /// <summary>appinfo 中的一条记录摘要（common/name 与 common/type，缺失为 null）。</summary>
 public sealed record AppInfoEntry(uint AppId, string? Name, string? Type);

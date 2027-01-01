@@ -26,7 +26,8 @@ public partial class MainViewModel : ObservableObject
     private readonly List<GameRowViewModel> _allRows = [];
 
     private Dictionary<uint, string> _customNames = [];
-    private Dictionary<uint, string> _storeCache = [];
+    private Dictionary<uint, StoreCacheEntry> _storeCacheEntries = [];
+    private readonly object _storeCacheGate = new();
     private Dictionary<uint, AppliedRecord> _appliedState = [];
     private DisplayMode _displayMode = DisplayMode.ChineseOnly;
     private bool _loading = true;
@@ -50,6 +51,7 @@ public partial class MainViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(ApplySelectedCommand))]
     [NotifyCanExecuteChangedFor(nameof(UndoLastApplyCommand))]
     [NotifyCanExecuteChangedFor(nameof(QueryStoreCommand))]
+    [NotifyCanExecuteChangedFor(nameof(QueryStoreSingleCommand))]
     private bool _isBusy;
 
     [ObservableProperty]
@@ -60,7 +62,19 @@ public partial class MainViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(ApplySelectedCommand))]
     [NotifyCanExecuteChangedFor(nameof(QueryStoreCommand))]
     [NotifyCanExecuteChangedFor(nameof(CancelStoreQueryCommand))]
+    [NotifyCanExecuteChangedFor(nameof(QueryStoreSingleCommand))]
     private bool _isQuerying;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(QueryStoreSingleCommand))]
+    [NotifyCanExecuteChangedFor(nameof(QueryStoreCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ScanCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ApplySelectedCommand))]
+    [NotifyCanExecuteChangedFor(nameof(UndoLastApplyCommand))]
+    private bool _isQueryingSingle;
+
+    [ObservableProperty]
+    private string _singleQueryStatusText = string.Empty;
 
     [ObservableProperty]
     private int _storeProgressValue;
@@ -81,6 +95,7 @@ public partial class MainViewModel : ObservableObject
     private string _selectedSort = "状态";
 
     [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(QueryStoreSingleCommand))]
     private GameRowViewModel? _selectedGame;
 
     [ObservableProperty]
@@ -297,7 +312,7 @@ public partial class MainViewModel : ObservableObject
 
         try
         {
-            _storeCache = _gateway.LoadStoreCache() ?? [];
+            _storeCacheEntries = _gateway.LoadStoreCacheEntries() ?? [];
         }
         catch (Exception ex)
         {
@@ -437,13 +452,21 @@ public partial class MainViewModel : ObservableObject
         }
     }
 
+    partial void OnSelectedGameChanged(GameRowViewModel? value)
+    {
+        if (!IsQueryingSingle)
+        {
+            SingleQueryStatusText = string.Empty;
+        }
+    }
+
     partial void OnSearchTextChanged(string value) => ApplyFilter();
 
     partial void OnSelectedFilterChanged(string value) => ApplyFilter();
 
     partial void OnSelectedSortChanged(string value) => ApplyFilter();
 
-    private bool CanScan() => !IsBusy && !IsQuerying;
+    private bool CanScan() => !IsBusy && !IsQuerying && !IsQueryingSingle;
 
     [RelayCommand(CanExecute = nameof(CanScan))]
     private async Task ScanAsync()
@@ -495,7 +518,11 @@ public partial class MainViewModel : ObservableObject
             }
 
             SetGames(result.Games);
-            AddLog($"扫描完成：共 {result.Games.Count} 个游戏，{result.LibraryPaths.Count} 个库目录，appinfo 版本 {result.AppInfoVersion}。");
+            var stats = result.Statistics;
+            string filteredText = stats.FilteredNonGameCount > 0
+                ? $"；已过滤非游戏 {stats.FilteredNonGameCount} 个（{stats.DescribeFiltered()}）"
+                : "；已过滤非游戏 0 个";
+            AddLog($"扫描完成：游戏 {stats.GameCount} 个{filteredText}，{result.LibraryPaths.Count} 个库目录，appinfo 版本 {result.AppInfoVersion}。");
             if (OverwrittenCount > 0)
             {
                 AddLog($"检测到 {OverwrittenCount} 个游戏的汉化名称已被覆盖。");
@@ -582,7 +609,15 @@ public partial class MainViewModel : ObservableObject
     /// <summary>译名来源或显示模式变化后刷新全部行、统计与筛选结果。</summary>
     private void RefreshRows()
     {
-        var resolver = new NameResolver(_customNames, _storeCache);
+        Dictionary<uint, string> storeNames;
+        lock (_storeCacheGate)
+        {
+            storeNames = _storeCacheEntries
+                .Where(pair => !string.IsNullOrWhiteSpace(pair.Value.ChineseName))
+                .ToDictionary(pair => pair.Key, pair => pair.Value.ChineseName!);
+        }
+
+        var resolver = new NameResolver(_customNames, storeNames);
         foreach (var row in _allRows)
         {
             row.Refresh(resolver, _displayMode, _appliedState);
