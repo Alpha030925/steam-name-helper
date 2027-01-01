@@ -1,0 +1,41 @@
+name: 报告 Bug
+description: 程序出错、闪退，或汉化效果与预期不符
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: 问题描述
+      description: 发生了什么、你期望发生什么
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 一步步写清操作顺序，方便定位
+      placeholder: |
+        1. 打开程序
+        2. 点击扫描
+        3. ……
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 程序版本与下载的版本类型
+      description: 设置页「关于」里有版本号；注明免安装版还是精简版
+      placeholder: 例如：v1.6.0 免安装版
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Windows 版本
+      placeholder: 例如：Windows 11 24H2
+  - type: textarea
+    id: log
+    attributes:
+      label: 崩溃日志 / 截图（可选）
+      description: 崩溃时可粘贴 %LocalAppData%\SteamNameHelper\crash.log 的内容；界面问题可附截图
