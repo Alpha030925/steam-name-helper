@@ -15,28 +15,11 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- 标题栏：应用名 + 亮/暗主题切换 -->
-        <ui:TitleBar Grid.Row="0" Title="SteamNameHelper">
-            <ui:TitleBar.TrailingContent>
-                <ui:ToggleSwitch Content="亮色模式" Margin="0,0,12,0" VerticalAlignment="Center"
-                                 IsChecked="{Binding IsLightTheme}" />
-            </ui:TitleBar.TrailingContent>
-        </ui:TitleBar>
+        <!-- 标题栏：仅应用名；主题切换（浅色/深色模式）在设置页 -->
+        <ui:TitleBar Grid.Row="0" Title="SteamNameHelper" />
 
-        <!-- 提示区（仅出现时占高）：商店查询进度 / 通用信息 / 被覆盖 / 扫描失败 -->
+        <!-- 提示区（仅出现时占高）：通用信息 / 被覆盖 / 扫描失败 -->
         <StackPanel Grid.Row="1" Margin="16,4,16,0">
-            <Grid Margin="0,0,0,8"
-                  Visibility="{Binding IsQuerying, Converter={StaticResource BoolToVisibility}}">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <ProgressBar Grid.Column="0" Height="6" VerticalAlignment="Center"
-                             Minimum="0" Maximum="{Binding StoreProgressMax}"
-                             Value="{Binding StoreProgressValue}" />
-                <TextBlock Grid.Column="1" Text="{Binding StoreProgressText}"
-                           Margin="12,0,0,0" VerticalAlignment="Center" />
-            </Grid>
             <ui:InfoBar Title="{Binding InfoTitle}" Message="{Binding InfoMessage}"
                         Severity="{Binding InfoSeverity}" Margin="0,0,0,8"
                         IsOpen="{Binding IsInfoOpen, Mode=TwoWay}" />

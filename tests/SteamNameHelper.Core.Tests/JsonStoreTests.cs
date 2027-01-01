@@ -13,7 +13,7 @@ public class JsonStoreTests
         Assert.Null(defaults.SteamPath);
         Assert.Equal(DisplayMode.ChineseOnly, defaults.DisplayMode);
         Assert.True(defaults.AutoScanOnStart);
-        Assert.Equal(AppTheme.Dark, defaults.Theme); // 默认暗色
+        Assert.Equal(AppTheme.Dark, defaults.Theme); // 默认深色模式
 
         store.SaveSettings(new AppSettings
         {
@@ -25,6 +25,7 @@ public class JsonStoreTests
 
         string json = File.ReadAllText(Path.Combine(store.BaseDirectory, "settings.json"));
         Assert.Contains("\"Bilingual\"", json); // 枚举字符串形态
+        Assert.Contains("\"Light\"", json); // 主题枚举值名不变，兼容旧 settings.json
 
         AppSettings loaded = store.LoadSettings();
         Assert.Equal(@"D:\Steam", loaded.SteamPath);
@@ -63,9 +64,6 @@ public class JsonStoreTests
         Assert.True(customJson.IndexOf("570", StringComparison.Ordinal)
             < customJson.IndexOf("730", StringComparison.Ordinal)); // 按 appid 排序
 
-        store.SaveStoreCache(new Dictionary<uint, string> { [440] = "军团要塞 2" });
-        Assert.Equal("军团要塞 2", store.LoadStoreCache()[440]);
-
         var appliedAt = new DateTimeOffset(2027, 1, 1, 0, 0, 0, TimeSpan.Zero);
         store.SaveAppliedState(new Dictionary<uint, AppliedRecord>
         {
@@ -75,37 +73,6 @@ public class JsonStoreTests
         Assert.Equal("反恐精英 2", loaded.AppliedName);
         Assert.Equal(DisplayMode.Bilingual, loaded.Mode);
         Assert.Equal(appliedAt, loaded.AppliedAtUtc);
-    }
-
-    [Fact]
-    public void StoreCacheLegacyFormatMigratesAndNegativeEntriesRoundTrip()
-    {
-        using var temp = new TempDir();
-        var store = new JsonStore(temp.Path);
-        // 旧格式：纯 {appid: 名称}，只有正结果、无时间戳。
-        File.WriteAllText(
-            Path.Combine(store.BaseDirectory, "store-cache.json"),
-            """{"730":"反恐精英 2"}""");
-
-        Dictionary<uint, StoreCacheEntry> migrated = store.LoadStoreCacheEntries();
-        Assert.Equal("反恐精英 2", migrated[730].ChineseName);
-
-        var queriedAt = new DateTimeOffset(2027, 1, 1, 12, 0, 0, TimeSpan.Zero);
-        migrated[570] = new StoreCacheEntry(null, queriedAt); // 负缓存：商店无中文名
-        store.SaveStoreCacheEntries(migrated);
-
-        string json = File.ReadAllText(Path.Combine(store.BaseDirectory, "store-cache.json"));
-        Assert.Contains("\"version\": 2", json);
-        Assert.Contains("反恐精英 2", json);
-
-        Dictionary<uint, StoreCacheEntry> loaded = store.LoadStoreCacheEntries();
-        Assert.Equal("反恐精英 2", loaded[730].ChineseName); // 旧正缓存不失效
-        Assert.Null(loaded[570].ChineseName);
-        Assert.Equal(queriedAt, loaded[570].QueriedAtUtc);
-
-        // 旧 API 仍可用且只返回正结果。
-        Assert.Equal("反恐精英 2", store.LoadStoreCache()[730]);
-        Assert.False(store.LoadStoreCache().ContainsKey(570));
     }
 
     [Fact]

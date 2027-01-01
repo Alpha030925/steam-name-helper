@@ -1,12 +1,11 @@
 namespace SteamNameHelper.Core;
 
-/// <summary>中文名的来源，优先级：自定义 &gt; 内置词表 &gt; 商店缓存。</summary>
+/// <summary>中文名的来源，优先级：自定义 &gt; 内置词表。</summary>
 public enum NameSource
 {
     None,
     Custom,
     BuiltIn,
-    Store,
 }
 
 /// <summary>游戏名的显示方式。</summary>
@@ -82,7 +81,7 @@ public sealed record AppliedRecord(
     DisplayMode Mode,
     DateTimeOffset AppliedAtUtc);
 
-/// <summary>界面主题。默认暗色（与历史版本一致），用户可切换为亮色并持久化。</summary>
+/// <summary>界面主题。默认深色模式（与历史版本一致），用户可切换为浅色模式并持久化；枚举值名保持 Dark/Light，兼容旧 settings.json。</summary>
 public enum AppTheme
 {
     Dark,
@@ -171,47 +170,6 @@ public sealed record ScanResult(
 
 /// <summary>一次批量应用的结果。失败时 ChangedGames 为 0 且已回滚，BackupId 仍返回。</summary>
 public sealed record ApplyResult(int ChangedGames, string? BackupId, IReadOnlyList<string> Errors);
-
-/// <summary>商店批量查询进度。</summary>
-public sealed record StoreQueryProgress(int Completed, int Total, uint CurrentAppId);
-
-/// <summary>
-/// 一次商店中文名查询的结论。必须区分「商店确无中文名」与「查询失败」：
-/// 前者可写负缓存，后者（网络/限流/解析异常）绝不能缓存，否则一次抖动会长期查不到译名。
-/// </summary>
-public enum StoreLookupStatus
-{
-    /// <summary>查到含 CJK 的商店中文名。</summary>
-    Found,
-
-    /// <summary>商店确无中文名（无商店页或商店名不含 CJK），可写负缓存。</summary>
-    NoChineseName,
-
-    /// <summary>查询失败（重试耗尽/解析异常等），不可缓存，下次应重试。</summary>
-    Failed,
-}
-
-/// <summary>一次商店查询结果；FromCache 为 true 时未发网络请求。</summary>
-public sealed record StoreLookupResult(
-    uint AppId, StoreLookupStatus Status, string? ChineseName, bool FromCache = false);
-
-/// <summary>商店译名缓存条目；ChineseName 为 null 表示负缓存（商店无中文名）。</summary>
-public sealed record StoreCacheEntry(string? ChineseName, DateTimeOffset QueriedAtUtc);
-
-/// <summary>
-/// 商店缓存策略：正缓存长期有效（商店中文名极少变更，且用户可用自定义译名覆盖）；
-/// 负缓存 30 天过期——新游戏可能后续补中文名/上架商店页，过期后批量查询会自动重查，
-/// 间隔足够长以免每次打开都对无中文名游戏重复发请求。
-/// </summary>
-public static class StoreCachePolicy
-{
-    public static readonly TimeSpan NegativeTtl = TimeSpan.FromDays(30);
-
-    /// <summary>该缓存条目是否需要（重新）查询商店。</summary>
-    public static bool ShouldQuery(StoreCacheEntry? entry, DateTimeOffset nowUtc) =>
-        entry is null
-        || (entry.ChineseName is null && nowUtc - entry.QueriedAtUtc >= NegativeTtl);
-}
 
 /// <summary>appinfo 中的一条记录摘要（common/name 与 common/type，缺失为 null）。</summary>
 public sealed record AppInfoEntry(uint AppId, string? Name, string? Type);

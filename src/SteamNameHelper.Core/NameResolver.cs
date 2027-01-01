@@ -1,19 +1,15 @@
 namespace SteamNameHelper.Core;
 
 /// <summary>
-/// 中文名解析：优先级 自定义 &gt; 内置词表 &gt; 商店缓存。空字符串视为无。
+/// 中文名解析：优先级 自定义 &gt; 内置词表。空字符串视为无。
 /// </summary>
 public sealed class NameResolver
 {
     private readonly IReadOnlyDictionary<uint, string> _custom;
-    private readonly IReadOnlyDictionary<uint, string> _storeCache;
 
-    public NameResolver(
-        IReadOnlyDictionary<uint, string> custom,
-        IReadOnlyDictionary<uint, string> storeCache)
+    public NameResolver(IReadOnlyDictionary<uint, string> custom)
     {
         _custom = custom ?? throw new ArgumentNullException(nameof(custom));
-        _storeCache = storeCache ?? throw new ArgumentNullException(nameof(storeCache));
     }
 
     /// <summary>解析某 appid 的中文名与来源；无任何来源时返回 (null, None)。</summary>
@@ -28,11 +24,6 @@ public sealed class NameResolver
             && !string.IsNullOrWhiteSpace(builtIn.Chinese))
         {
             return (builtIn.Chinese.Trim(), NameSource.BuiltIn);
-        }
-
-        if (_storeCache.TryGetValue(appId, out string? store) && !string.IsNullOrWhiteSpace(store))
-        {
-            return (store.Trim(), NameSource.Store);
         }
 
         return (null, NameSource.None);

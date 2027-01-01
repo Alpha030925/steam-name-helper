@@ -40,9 +40,9 @@
                     </WrapPanel>
                     <TextBlock Text="主题" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                     <WrapPanel Margin="0,8,0,14">
-                        <RadioButton Content="暗色" GroupName="Theme" Margin="0,0,20,0"
+                        <RadioButton Content="深色模式" GroupName="Theme" Margin="0,0,20,0"
                                      IsChecked="{Binding IsDarkTheme}" />
-                        <RadioButton Content="亮色" GroupName="Theme"
+                        <RadioButton Content="浅色模式" GroupName="Theme"
                                      IsChecked="{Binding IsLightTheme}" />
                     </WrapPanel>
                     <ui:ToggleSwitch Content="启动时自动扫描"
@@ -74,7 +74,7 @@
                         <Run Text="{Binding AppVersion, Mode=OneWay}" />
                         <Run Text="；内置词表 " />
                         <Run Text="{Binding BuiltInCount, Mode=OneWay}" />
-                        <Run Text=" 条。译名优先级：自定义 &gt; 内置词表 &gt; 商店中文名。写入前自动备份，可在备份管理中还原。" />
+                        <Run Text=" 条。译名优先级：自定义 &gt; 内置词表。写入前自动备份，可在备份管理中还原。" />
                     </TextBlock>
                 </StackPanel>
             </ui:Card>

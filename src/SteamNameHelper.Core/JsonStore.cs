@@ -6,7 +6,7 @@ using SteamNameHelper.Core.Internal;
 namespace SteamNameHelper.Core;
 
 /// <summary>
-/// 本地 JSON 持久化：settings.json / custom-names.json / store-cache.json / applied-state.json，
+/// 本地 JSON 持久化：settings.json / custom-names.json / applied-state.json，
 /// 均位于 baseDirectory。写入为原子写（临时文件 + Move 覆盖）。
 /// 恢复策略（明确行为，非静默吞错）：读到损坏 JSON 时把坏文件改名为 &lt;name&gt;.bad-&lt;时间戳&gt;
 /// 保留现场，再返回默认值，应用不因坏文件崩溃；下一次保存会写出新文件。
@@ -15,7 +15,6 @@ public sealed class JsonStore
 {
     public const string SettingsFileName = "settings.json";
     public const string CustomNamesFileName = "custom-names.json";
-    public const string StoreCacheFileName = "store-cache.json";
     public const string AppliedStateFileName = "applied-state.json";
 
     /// <summary>自定义名长度上限。</summary>
@@ -89,137 +88,6 @@ public sealed class JsonStore
         WriteJson(CustomNamesFileName, SerializeCustomNames(names));
     }
 
-    /// <summary>只返回正结果的旧 API；新代码应使用 LoadStoreCacheEntries（含负缓存与时间戳）。</summary>
-    public Dictionary<uint, string> LoadStoreCache() =>
-        LoadStoreCacheEntries()
-            .Where(pair => !string.IsNullOrWhiteSpace(pair.Value.ChineseName))
-            .ToDictionary(pair => pair.Key, pair => pair.Value.ChineseName!);
-
-    /// <summary>
-    /// 读取商店缓存条目（正结果 + 负结果 + 查询时间）。
-    /// 兼容旧格式 {"730":"反恐精英 2"}：迁移为正条目（时间戳记为 Unix 纪元，
-    /// 正缓存长期有效不受影响），下一次保存自动写为 v2 格式，已有缓存不失效。
-    /// </summary>
-    public Dictionary<uint, StoreCacheEntry> LoadStoreCacheEntries()
-    {
-        string? json = ReadFileOrNull(StoreCacheFileName);
-        if (json is null)
-        {
-            return new Dictionary<uint, StoreCacheEntry>();
-        }
-
-        try
-        {
-            return ParseStoreCacheEntries(json);
-        }
-        catch (SteamDataException)
-        {
-            QuarantineCorruptFile(StoreCacheFileName);
-            return new Dictionary<uint, StoreCacheEntry>();
-        }
-    }
-
-    /// <summary>旧 API：仅以正结果覆盖保存（会丢弃负缓存）；新代码应使用 SaveStoreCacheEntries。</summary>
-    public void SaveStoreCache(IReadOnlyDictionary<uint, string> cache)
-    {
-        ArgumentNullException.ThrowIfNull(cache);
-        var now = DateTimeOffset.UtcNow;
-        SaveStoreCacheEntries(cache.ToDictionary(
-            pair => pair.Key, pair => new StoreCacheEntry(pair.Value, now)));
-    }
-
-    public void SaveStoreCacheEntries(IReadOnlyDictionary<uint, StoreCacheEntry> entries)
-    {
-        ArgumentNullException.ThrowIfNull(entries);
-        var sorted = new Dictionary<uint, StoreCacheEntryDto>();
-        foreach (uint appId in entries.Keys.OrderBy(id => id))
-        {
-            StoreCacheEntry entry = entries[appId];
-            if (appId == 0 || entry is null
-                || (entry.ChineseName is not null && string.IsNullOrWhiteSpace(entry.ChineseName)))
-            {
-                throw new SteamDataException($"商店缓存条目非法（appid {appId}，名称为空或 appid 为 0）。");
-            }
-
-            sorted[appId] = new StoreCacheEntryDto(entry.ChineseName?.Trim(), entry.QueriedAtUtc);
-        }
-
-        var file = new StoreCacheFile(2, sorted);
-        WriteJson(StoreCacheFileName, JsonSerializer.Serialize(file, SerializerOptions));
-    }
-
-    private sealed record StoreCacheFile(int Version, Dictionary<uint, StoreCacheEntryDto> Entries);
-
-    private sealed record StoreCacheEntryDto(string? Name, DateTimeOffset QueriedAtUtc);
-
-    private static Dictionary<uint, StoreCacheEntry> ParseStoreCacheEntries(string json)
-    {
-        JsonDocument document;
-        try
-        {
-            document = JsonDocument.Parse(json);
-        }
-        catch (JsonException ex)
-        {
-            throw new SteamDataException($"商店缓存不是合法 JSON：{ex.Message}", ex);
-        }
-
-        using (document)
-        {
-            if (document.RootElement.ValueKind != JsonValueKind.Object)
-            {
-                throw new SteamDataException("商店缓存根节点应为对象。");
-            }
-
-            bool isV2 = document.RootElement.TryGetProperty("entries", out JsonElement entriesElement)
-                && entriesElement.ValueKind == JsonValueKind.Object;
-            if (!isV2)
-            {
-                // 旧格式 {appid: 名称}：全部为正结果。
-                return ParseNameDictionary(json, strict: false)
-                    .ToDictionary(
-                        pair => pair.Key,
-                        pair => new StoreCacheEntry(pair.Value, DateTimeOffset.UnixEpoch));
-            }
-
-            var result = new Dictionary<uint, StoreCacheEntry>();
-            foreach (JsonProperty property in entriesElement.EnumerateObject())
-            {
-                if (!TryParseAppIdKey(property.Name, out uint appId)
-                    || property.Value.ValueKind != JsonValueKind.Object)
-                {
-                    throw new SteamDataException($"商店缓存条目 \"{property.Name}\" 格式非法。");
-                }
-
-                string? name = null;
-                if (property.Value.TryGetProperty("name", out JsonElement nameElement)
-                    && nameElement.ValueKind != JsonValueKind.Null)
-                {
-                    if (nameElement.ValueKind != JsonValueKind.String)
-                    {
-                        throw new SteamDataException($"商店缓存条目 \"{property.Name}\" 的 name 不是字符串。");
-                    }
-
-                    name = ValidateCacheName(property.Name, nameElement.GetString() ?? string.Empty);
-                }
-
-                if (!property.Value.TryGetProperty("queriedAtUtc", out JsonElement timeElement)
-                    || timeElement.ValueKind != JsonValueKind.String
-                    || !DateTimeOffset.TryParse(timeElement.GetString(), out DateTimeOffset queriedAtUtc))
-                {
-                    throw new SteamDataException($"商店缓存条目 \"{property.Name}\" 缺少合法的 queriedAtUtc。");
-                }
-
-                if (!result.TryAdd(appId, new StoreCacheEntry(name, queriedAtUtc)))
-                {
-                    throw new SteamDataException($"商店缓存条目 \"{property.Name}\" 的 appid {appId} 重复。");
-                }
-            }
-
-            return result;
-        }
-    }
-
     public Dictionary<uint, AppliedRecord> LoadAppliedState()
     {
         string? json = ReadFileOrNull(AppliedStateFileName);
@@ -260,7 +128,7 @@ public sealed class JsonStore
     public static Dictionary<uint, string> ParseCustomNamesJson(string json)
     {
         ArgumentNullException.ThrowIfNull(json);
-        return ParseNameDictionary(json, strict: true);
+        return ParseNameDictionary(json);
     }
 
     /// <summary>
@@ -279,7 +147,7 @@ public sealed class JsonStore
         return SerializeNameDictionary(validated);
     }
 
-    private static Dictionary<uint, string> ParseNameDictionary(string json, bool strict)
+    private static Dictionary<uint, string> ParseNameDictionary(string json)
     {
         JsonDocument document;
         try
@@ -312,9 +180,7 @@ public sealed class JsonStore
                 }
 
                 string rawName = property.Value.GetString() ?? string.Empty;
-                string name = strict
-                    ? ValidateCustomName(property.Name, appId, rawName)
-                    : ValidateCacheName(property.Name, rawName);
+                string name = ValidateCustomName(property.Name, appId, rawName);
 
                 if (!result.TryAdd(appId, name))
                 {
@@ -371,17 +237,6 @@ public sealed class JsonStore
                 throw new SteamDataException(
                     $"自定义名条目 \"{keyForMessage}\"（appid {appId}）的名称包含控制字符 U+{(int)c:X4}。");
             }
-        }
-
-        return name;
-    }
-
-    private static string ValidateCacheName(string keyForMessage, string rawName)
-    {
-        string name = rawName.Trim();
-        if (name.Length == 0)
-        {
-            throw new SteamDataException($"商店缓存条目 \"{keyForMessage}\" 的名称为空。");
         }
 
         return name;

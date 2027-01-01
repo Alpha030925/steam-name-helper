@@ -17,7 +17,7 @@
         <DataGrid x:Name="ConflictGrid" Grid.Row="2" Margin="24,6,24,8"
                   AutoGenerateColumns="False" IsReadOnly="True"
                   CanUserAddRows="False" CanUserDeleteRows="False"
-                  HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                  HeadersVisibility="Column" RowHeaderWidth="0" GridLinesVisibility="Horizontal"
                   SelectionMode="Single">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="AppId" Binding="{Binding AppId}" Width="90" />

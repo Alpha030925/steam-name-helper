@@ -15,13 +15,10 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <!-- 主操作行：扫描 / 商店查询在左，撤销 / 一键汉化在右并突出汉化 -->
+        <!-- 主操作行：扫描在左，撤销 / 一键汉化在右并突出汉化 -->
         <Grid Grid.Row="0" Margin="0,0,0,10">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
-                <ui:Button Content="扫描" Margin="0,0,8,0" Command="{Binding ScanCommand}" />
-                <ui:Button Content="查询商店中文名" Command="{Binding QueryStoreCommand}" />
-                <ui:Button Content="取消查询" Margin="8,0,0,0" Command="{Binding CancelStoreQueryCommand}"
-                           Visibility="{Binding IsQuerying, Converter={StaticResource BoolToVisibility}}" />
+                <ui:Button Content="扫描" Command="{Binding ScanCommand}" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <ui:Button Content="撤销上次应用" Margin="0,0,8,0"
@@ -87,13 +84,13 @@
                 <DataGrid ItemsSource="{Binding FilteredGames}"
                           SelectedItem="{Binding SelectedGame}"
                           AutoGenerateColumns="False" CanUserAddRows="False"
-                          CanUserDeleteRows="False" HeadersVisibility="Column"
+                          CanUserDeleteRows="False" HeadersVisibility="Column" RowHeaderWidth="0"
                           GridLinesVisibility="Horizontal" SelectionMode="Single"
                           RowHeight="36" MouseDoubleClick="OnGridMouseDoubleClick">
                     <DataGrid.Columns>
-                        <DataGridCheckBoxColumn Header="勾选" Width="46"
+                        <DataGridCheckBoxColumn Header="勾选" Width="52" MinWidth="52"
                             Binding="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                        <DataGridTextColumn Header="AppId" Binding="{Binding AppId}" Width="72" IsReadOnly="True" />
+                        <DataGridTextColumn Header="AppId" Binding="{Binding AppId}" Width="80" MinWidth="80" IsReadOnly="True" />
                         <DataGridTextColumn Header="当前名称" Binding="{Binding CurrentName}" Width="2*" IsReadOnly="True">
                             <DataGridTextColumn.ElementStyle>
                                 <Style TargetType="TextBlock">
@@ -182,12 +179,6 @@
                                HorizontalAlignment="Stretch"
                                Command="{Binding EditNameCommand}"
                                CommandParameter="{Binding SelectedGame}" />
-                    <ui:Button Content="查询商店中文名" Margin="0,8,0,0"
-                               HorizontalAlignment="Stretch"
-                               Command="{Binding QueryStoreSingleCommand}" />
-                    <TextBlock Text="{Binding SingleQueryStatusText}" Margin="0,8,0,0"
-                               TextWrapping="Wrap" FontSize="12" LineHeight="18"
-                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                     <TextBlock Text="{Binding SelectedGame.TargetFilesText}" Margin="0,12,0,0"
                                TextWrapping="Wrap" FontSize="11" LineHeight="16"
                                ToolTip="{Binding SelectedGame.TargetFilesText}"

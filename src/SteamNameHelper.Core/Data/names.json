@@ -5,9 +5,29 @@
     "chinese": "反恐精英"
   },
   {
+    "appId": 30,
+    "english": "Day of Defeat",
+    "chinese": "胜利之日"
+  },
+  {
+    "appId": 50,
+    "english": "Half-Life: Opposing Force",
+    "chinese": "半条命：针锋相对"
+  },
+  {
     "appId": 70,
     "english": "Half-Life",
     "chinese": "半条命"
+  },
+  {
+    "appId": 80,
+    "english": "Counter-Strike: Condition Zero",
+    "chinese": "反恐精英：零点行动"
+  },
+  {
+    "appId": 130,
+    "english": "Half-Life: Blue Shift",
+    "chinese": "半条命：蓝色行动"
   },
   {
     "appId": 220,
@@ -18,6 +38,11 @@
     "appId": 240,
     "english": "Counter-Strike: Source",
     "chinese": "反恐精英：起源"
+  },
+  {
+    "appId": 340,
+    "english": "Half-Life 2: Lost Coast",
+    "chinese": "半条命 2：失落海岸"
   },
   {
     "appId": 380,
@@ -65,14 +90,139 @@
     "chinese": "反恐精英 2"
   },
   {
+    "appId": 1250,
+    "english": "Killing Floor",
+    "chinese": "杀戮空间"
+  },
+  {
+    "appId": 2200,
+    "english": "Quake III Arena",
+    "chinese": "雷神之锤 3：竞技场"
+  },
+  {
+    "appId": 2280,
+    "english": "DOOM + DOOM II",
+    "chinese": "毁灭战士 + 毁灭战士 2"
+  },
+  {
+    "appId": 2300,
+    "english": "DOOM II",
+    "chinese": "毁灭战士 2"
+  },
+  {
+    "appId": 2310,
+    "english": "Quake",
+    "chinese": "雷神之锤"
+  },
+  {
+    "appId": 2320,
+    "english": "Quake II",
+    "chinese": "雷神之锤 2"
+  },
+  {
+    "appId": 3590,
+    "english": "Plants vs. Zombies",
+    "chinese": "植物大战僵尸"
+  },
+  {
+    "appId": 3830,
+    "english": "Psychonauts",
+    "chinese": "脑航员"
+  },
+  {
+    "appId": 3900,
+    "english": "Sid Meier's Civilization IV",
+    "chinese": "文明 4"
+  },
+  {
+    "appId": 3910,
+    "english": "Sid Meier's Civilization III Complete",
+    "chinese": "文明 3"
+  },
+  {
+    "appId": 4000,
+    "english": "Garry's Mod",
+    "chinese": "盖瑞模组"
+  },
+  {
+    "appId": 4500,
+    "english": "S.T.A.L.K.E.R.: Shadow of Chernobyl",
+    "chinese": "潜行者：切尔诺贝利的阴影"
+  },
+  {
+    "appId": 6310,
+    "english": "The Longest Journey",
+    "chinese": "最长旅程"
+  },
+  {
+    "appId": 6860,
+    "english": "Hitman: Blood Money",
+    "chinese": "杀手：血钱"
+  },
+  {
+    "appId": 6880,
+    "english": "Just Cause",
+    "chinese": "正当防卫"
+  },
+  {
+    "appId": 6900,
+    "english": "Hitman: Codename 47",
+    "chinese": "杀手：代号 47"
+  },
+  {
+    "appId": 6910,
+    "english": "Deus Ex",
+    "chinese": "杀出重围"
+  },
+  {
+    "appId": 6920,
+    "english": "Deus Ex: Invisible War",
+    "chinese": "杀出重围 2：隐形战争"
+  },
+  {
+    "appId": 7000,
+    "english": "Tomb Raider: Legend",
+    "chinese": "古墓丽影：传奇"
+  },
+  {
+    "appId": 7670,
+    "english": "BioShock",
+    "chinese": "生化奇兵"
+  },
+  {
     "appId": 7940,
     "english": "Call of Duty 4: Modern Warfare",
     "chinese": "使命召唤 4：现代战争"
   },
   {
+    "appId": 8000,
+    "english": "Tomb Raider: Anniversary",
+    "chinese": "古墓丽影：周年纪念"
+  },
+  {
+    "appId": 8140,
+    "english": "Tomb Raider: Underworld",
+    "chinese": "古墓丽影：地下世界"
+  },
+  {
+    "appId": 8190,
+    "english": "Just Cause 2",
+    "chinese": "正当防卫 2"
+  },
+  {
     "appId": 8500,
     "english": "EVE Online",
     "chinese": "星战前夜"
+  },
+  {
+    "appId": 8850,
+    "english": "BioShock 2",
+    "chinese": "生化奇兵 2"
+  },
+  {
+    "appId": 8870,
+    "english": "BioShock Infinite",
+    "chinese": "生化奇兵：无限"
   },
   {
     "appId": 8930,
@@ -85,6 +235,16 @@
     "chinese": "无主之地"
   },
   {
+    "appId": 9050,
+    "english": "DOOM 3",
+    "chinese": "毁灭战士 3"
+  },
+  {
+    "appId": 9200,
+    "english": "RAGE",
+    "chinese": "狂怒"
+  },
+  {
     "appId": 10180,
     "english": "Call of Duty: Modern Warfare 2",
     "chinese": "使命召唤：现代战争 2"
@@ -95,9 +255,34 @@
     "chinese": "帝国：全面战争"
   },
   {
+    "appId": 12100,
+    "english": "Grand Theft Auto III",
+    "chinese": "侠盗猎车手 3"
+  },
+  {
+    "appId": 12110,
+    "english": "Grand Theft Auto: Vice City",
+    "chinese": "侠盗猎车手：罪恶都市"
+  },
+  {
     "appId": 12120,
     "english": "Grand Theft Auto: San Andreas",
     "chinese": "侠盗猎车手：圣安地列斯"
+  },
+  {
+    "appId": 12140,
+    "english": "Max Payne",
+    "chinese": "马克思·佩恩"
+  },
+  {
+    "appId": 12150,
+    "english": "Max Payne 2: The Fall of Max Payne",
+    "chinese": "马克思·佩恩 2"
+  },
+  {
+    "appId": 12200,
+    "english": "Bully: Scholarship Edition",
+    "chinese": "恶霸鲁尼"
   },
   {
     "appId": 12210,
@@ -105,14 +290,84 @@
     "chinese": "侠盗猎车手 4"
   },
   {
+    "appId": 13520,
+    "english": "Far Cry",
+    "chinese": "孤岛惊魂"
+  },
+  {
+    "appId": 13600,
+    "english": "Prince of Persia: The Sands of Time",
+    "chinese": "波斯王子：时之砂"
+  },
+  {
+    "appId": 15100,
+    "english": "Assassin's Creed",
+    "chinese": "刺客信条"
+  },
+  {
+    "appId": 17300,
+    "english": "Crysis",
+    "chinese": "孤岛危机"
+  },
+  {
+    "appId": 17390,
+    "english": "Spore",
+    "chinese": "孢子"
+  },
+  {
+    "appId": 17410,
+    "english": "Mirror's Edge",
+    "chinese": "镜之边缘"
+  },
+  {
+    "appId": 17450,
+    "english": "Dragon Age: Origins",
+    "chinese": "龙腾世纪：起源"
+  },
+  {
+    "appId": 17460,
+    "english": "Mass Effect",
+    "chinese": "质量效应"
+  },
+  {
+    "appId": 17470,
+    "english": "Dead Space (2008)",
+    "chinese": "死亡空间"
+  },
+  {
+    "appId": 19900,
+    "english": "Far Cry 2",
+    "chinese": "孤岛惊魂 2"
+  },
+  {
+    "appId": 20900,
+    "english": "The Witcher: Enhanced Edition",
+    "chinese": "巫师：加强版"
+  },
+  {
     "appId": 20920,
     "english": "The Witcher 2: Assassins of Kings",
     "chinese": "巫师 2：国王刺客"
   },
   {
+    "appId": 21690,
+    "english": "Resident Evil 5",
+    "chinese": "生化危机 5"
+  },
+  {
     "appId": 22100,
     "english": "Mount & Blade",
     "chinese": "骑马与砍杀"
+  },
+  {
+    "appId": 22300,
+    "english": "Fallout 3",
+    "chinese": "辐射 3"
+  },
+  {
+    "appId": 22320,
+    "english": "The Elder Scrolls III: Morrowind",
+    "chinese": "上古卷轴 3：晨风"
   },
   {
     "appId": 22330,
@@ -125,9 +380,29 @@
     "chinese": "辐射：新维加斯"
   },
   {
+    "appId": 24960,
+    "english": "Battlefield: Bad Company 2",
+    "chinese": "战地：叛逆连队 2"
+  },
+  {
+    "appId": 24980,
+    "english": "Mass Effect 2",
+    "chinese": "质量效应 2"
+  },
+  {
     "appId": 28050,
     "english": "Deus Ex: Human Revolution",
     "chinese": "杀出重围：人类革命"
+  },
+  {
+    "appId": 32360,
+    "english": "The Secret of Monkey Island: Special Edition",
+    "chinese": "猴岛的秘密：特别版"
+  },
+  {
+    "appId": 33230,
+    "english": "Assassin's Creed II",
+    "chinese": "刺客信条 2"
   },
   {
     "appId": 34030,
@@ -145,9 +420,34 @@
     "chinese": "蝙蝠侠：阿卡姆疯人院"
   },
   {
+    "appId": 35700,
+    "english": "Trine",
+    "chinese": "三位一体"
+  },
+  {
+    "appId": 35720,
+    "english": "Trine 2",
+    "chinese": "三位一体 2"
+  },
+  {
+    "appId": 39140,
+    "english": "FINAL FANTASY VII",
+    "chinese": "最终幻想 7"
+  },
+  {
     "appId": 39210,
     "english": "FINAL FANTASY XIV Online",
     "chinese": "最终幻想 14"
+  },
+  {
+    "appId": 40700,
+    "english": "Machinarium",
+    "chinese": "机械迷城"
+  },
+  {
+    "appId": 40990,
+    "english": "Mafia",
+    "chinese": "四海兄弟"
   },
   {
     "appId": 42680,
@@ -160,6 +460,36 @@
     "chinese": "地铁 2033"
   },
   {
+    "appId": 45740,
+    "english": "Dead Rising 2",
+    "chinese": "丧尸围城 2"
+  },
+  {
+    "appId": 45760,
+    "english": "Ultra Street Fighter IV",
+    "chinese": "终极街头霸王 4"
+  },
+  {
+    "appId": 46500,
+    "english": "Syberia",
+    "chinese": "塞伯利亚之谜"
+  },
+  {
+    "appId": 47780,
+    "english": "Dead Space 2",
+    "chinese": "死亡空间 2"
+  },
+  {
+    "appId": 48000,
+    "english": "LIMBO",
+    "chinese": "地狱边境"
+  },
+  {
+    "appId": 48190,
+    "english": "Assassin's Creed Brotherhood",
+    "chinese": "刺客信条：兄弟会"
+  },
+  {
     "appId": 48700,
     "english": "Mount & Blade: Warband",
     "chinese": "骑马与砍杀：战团"
@@ -168,6 +498,16 @@
     "appId": 49520,
     "english": "Borderlands 2",
     "chinese": "无主之地 2"
+  },
+  {
+    "appId": 50130,
+    "english": "Mafia II (Classic)",
+    "chinese": "四海兄弟 2"
+  },
+  {
+    "appId": 55150,
+    "english": "Warhammer 40,000: Space Marine",
+    "chinese": "战锤 40K：星际战士"
   },
   {
     "appId": 57300,
@@ -180,6 +520,11 @@
     "chinese": "蝙蝠侠：阿卡姆之城"
   },
   {
+    "appId": 65980,
+    "english": "Sid Meier's Civilization: Beyond Earth",
+    "chinese": "文明：超越地球"
+  },
+  {
     "appId": 72850,
     "english": "The Elder Scrolls V: Skyrim",
     "chinese": "上古卷轴 5：天际"
@@ -190,14 +535,59 @@
     "chinese": "泰拉瑞亚"
   },
   {
+    "appId": 107100,
+    "english": "Bastion",
+    "chinese": "堡垒"
+  },
+  {
+    "appId": 107410,
+    "english": "Arma 3",
+    "chinese": "武装突袭 3"
+  },
+  {
+    "appId": 108600,
+    "english": "Project Zomboid",
+    "chinese": "僵尸毁灭工程"
+  },
+  {
+    "appId": 108710,
+    "english": "Alan Wake",
+    "chinese": "心灵杀手"
+  },
+  {
+    "appId": 108800,
+    "english": "Crysis 2",
+    "chinese": "孤岛危机 2"
+  },
+  {
+    "appId": 110800,
+    "english": "L.A. Noire",
+    "chinese": "黑色洛城"
+  },
+  {
     "appId": 200510,
     "english": "XCOM: Enemy Unknown",
     "chinese": "XCOM：未知敌人"
   },
   {
+    "appId": 201810,
+    "english": "Wolfenstein: The New Order",
+    "chinese": "德军总部：新秩序"
+  },
+  {
+    "appId": 201870,
+    "english": "Assassin's Creed Revelations",
+    "chinese": "刺客信条：启示录"
+  },
+  {
     "appId": 202970,
     "english": "Call of Duty: Black Ops II",
     "chinese": "使命召唤：黑色行动 2"
+  },
+  {
+    "appId": 203140,
+    "english": "Hitman: Absolution",
+    "chinese": "杀手：赦免"
   },
   {
     "appId": 203160,
@@ -210,9 +600,39 @@
     "chinese": "十字军之王 2"
   },
   {
+    "appId": 204100,
+    "english": "Max Payne 3",
+    "chinese": "马克思·佩恩 3"
+  },
+  {
+    "appId": 204360,
+    "english": "Castle Crashers",
+    "chinese": "城堡破坏者"
+  },
+  {
     "appId": 205100,
     "english": "Dishonored",
     "chinese": "耻辱"
+  },
+  {
+    "appId": 206440,
+    "english": "To the Moon",
+    "chinese": "去月球"
+  },
+  {
+    "appId": 207490,
+    "english": "Rayman Origins",
+    "chinese": "雷曼：起源"
+  },
+  {
+    "appId": 207610,
+    "english": "The Walking Dead",
+    "chinese": "行尸走肉"
+  },
+  {
+    "appId": 208480,
+    "english": "Assassin's Creed III",
+    "chinese": "刺客信条 3"
   },
   {
     "appId": 208650,
@@ -230,14 +650,54 @@
     "chinese": "使命召唤：幽灵"
   },
   {
+    "appId": 210970,
+    "english": "The Witness",
+    "chinese": "见证者"
+  },
+  {
+    "appId": 211820,
+    "english": "Starbound",
+    "chinese": "星界边境"
+  },
+  {
+    "appId": 212200,
+    "english": "Mabinogi",
+    "chinese": "洛奇"
+  },
+  {
+    "appId": 212680,
+    "english": "FTL: Faster Than Light",
+    "chinese": "FTL：超越光速"
+  },
+  {
+    "appId": 213670,
+    "english": "South Park: The Stick of Truth",
+    "chinese": "南方公园：真理之杖"
+  },
+  {
+    "appId": 214340,
+    "english": "Deponia",
+    "chinese": "德波尼亚"
+  },
+  {
     "appId": 214490,
     "english": "Alien: Isolation",
     "chinese": "异形：隔离"
   },
   {
+    "appId": 214770,
+    "english": "Guacamelee! Gold Edition",
+    "chinese": "墨西哥英雄大混战"
+  },
+  {
     "appId": 214950,
     "english": "Total War: ROME II",
     "chinese": "罗马 2：全面战争"
+  },
+  {
+    "appId": 216150,
+    "english": "MapleStory",
+    "chinese": "冒险岛"
   },
   {
     "appId": 218620,
@@ -250,9 +710,19 @@
     "chinese": "热线迈阿密"
   },
   {
+    "appId": 219640,
+    "english": "Chivalry: Medieval Warfare",
+    "chinese": "骑士：中世纪战争"
+  },
+  {
     "appId": 219740,
     "english": "Don't Starve",
     "chinese": "饥荒"
+  },
+  {
+    "appId": 220200,
+    "english": "Kerbal Space Program",
+    "chinese": "坎巴拉太空计划"
   },
   {
     "appId": 220240,
@@ -260,9 +730,49 @@
     "chinese": "孤岛惊魂 3"
   },
   {
+    "appId": 220440,
+    "english": "DmC: Devil May Cry",
+    "chinese": "DmC 鬼泣"
+  },
+  {
+    "appId": 221040,
+    "english": "Resident Evil 6",
+    "chinese": "生化危机 6"
+  },
+  {
     "appId": 221100,
     "english": "DayZ",
     "chinese": "DayZ 僵尸末日"
+  },
+  {
+    "appId": 221910,
+    "english": "The Stanley Parable",
+    "chinese": "史丹利的寓言"
+  },
+  {
+    "appId": 222480,
+    "english": "Resident Evil Revelations",
+    "chinese": "生化危机：启示录"
+  },
+  {
+    "appId": 222880,
+    "english": "Insurgency",
+    "chinese": "叛乱"
+  },
+  {
+    "appId": 223750,
+    "english": "DCS World Steam Edition",
+    "chinese": "DCS：数字战斗模拟世界"
+  },
+  {
+    "appId": 225080,
+    "english": "Brothers - A Tale of Two Sons",
+    "chinese": "兄弟：双子传说"
+  },
+  {
+    "appId": 225540,
+    "english": "Just Cause 3",
+    "chinese": "正当防卫 3"
   },
   {
     "appId": 227300,
@@ -270,9 +780,34 @@
     "chinese": "欧洲卡车模拟 2"
   },
   {
+    "appId": 228200,
+    "english": "Company of Heroes",
+    "chinese": "英雄连"
+  },
+  {
+    "appId": 228280,
+    "english": "Baldur's Gate: Enhanced Edition",
+    "chinese": "博德之门：增强版"
+  },
+  {
+    "appId": 230230,
+    "english": "Divinity: Original Sin",
+    "chinese": "神界：原罪"
+  },
+  {
+    "appId": 230290,
+    "english": "Universe Sandbox",
+    "chinese": "宇宙沙盒"
+  },
+  {
     "appId": 230410,
     "english": "Warframe",
     "chinese": "星际战甲"
+  },
+  {
+    "appId": 231200,
+    "english": "Kentucky Route Zero",
+    "chinese": "肯塔基零号公路"
   },
   {
     "appId": 231430,
@@ -283,6 +818,31 @@
     "appId": 232090,
     "english": "Killing Floor 2",
     "chinese": "杀戮空间 2"
+  },
+  {
+    "appId": 232790,
+    "english": "Broken Age",
+    "chinese": "破碎时光"
+  },
+  {
+    "appId": 233270,
+    "english": "Far Cry 3: Blood Dragon",
+    "chinese": "孤岛惊魂 3：血龙"
+  },
+  {
+    "appId": 233450,
+    "english": "Prison Architect",
+    "chinese": "监狱建筑师"
+  },
+  {
+    "appId": 233720,
+    "english": "Surgeon Simulator",
+    "chinese": "模拟手术"
+  },
+  {
+    "appId": 233860,
+    "english": "Kenshi",
+    "chinese": "剑士"
   },
   {
     "appId": 236390,
@@ -300,9 +860,34 @@
     "chinese": "杀手"
   },
   {
+    "appId": 237930,
+    "english": "Transistor",
+    "chinese": "晶体管"
+  },
+  {
+    "appId": 238010,
+    "english": "Deus Ex: Human Revolution - Director's Cut",
+    "chinese": "杀出重围：人类革命导演剪辑版"
+  },
+  {
+    "appId": 238320,
+    "english": "Outlast",
+    "chinese": "逃生"
+  },
+  {
+    "appId": 238460,
+    "english": "BattleBlock Theater",
+    "chinese": "战斗方块剧场"
+  },
+  {
     "appId": 238960,
     "english": "Path of Exile",
     "chinese": "流放之路"
+  },
+  {
+    "appId": 239030,
+    "english": "Papers, Please",
+    "chinese": "请出示证件"
   },
   {
     "appId": 239140,
@@ -310,14 +895,54 @@
     "chinese": "消逝的光芒"
   },
   {
+    "appId": 239160,
+    "english": "Thief",
+    "chinese": "神偷"
+  },
+  {
+    "appId": 239820,
+    "english": "Game Dev Tycoon",
+    "chinese": "游戏开发大亨"
+  },
+  {
+    "appId": 241600,
+    "english": "Rogue Legacy",
+    "chinese": "盗贼遗产"
+  },
+  {
     "appId": 242050,
     "english": "Assassin's Creed IV Black Flag",
     "chinese": "刺客信条 4：黑旗"
   },
   {
+    "appId": 242550,
+    "english": "Rayman Legends",
+    "chinese": "雷曼：传奇"
+  },
+  {
+    "appId": 242680,
+    "english": "Nuclear Throne",
+    "chinese": "核子王座"
+  },
+  {
+    "appId": 242700,
+    "english": "Injustice: Gods Among Us Ultimate Edition",
+    "chinese": "不义联盟：人间之神"
+  },
+  {
     "appId": 242760,
     "english": "The Forest",
     "chinese": "森林"
+  },
+  {
+    "appId": 242920,
+    "english": "Banished",
+    "chinese": "放逐之城"
+  },
+  {
+    "appId": 243470,
+    "english": "Watch_Dogs",
+    "chinese": "看门狗"
   },
   {
     "appId": 244210,
@@ -328,6 +953,21 @@
     "appId": 244850,
     "english": "Space Engineers",
     "chinese": "太空工程师"
+  },
+  {
+    "appId": 250320,
+    "english": "The Wolf Among Us",
+    "chinese": "与狼同行"
+  },
+  {
+    "appId": 250520,
+    "english": "Underrail",
+    "chinese": "地下领域"
+  },
+  {
+    "appId": 250760,
+    "english": "Shovel Knight: Treasure Trove",
+    "chinese": "铲子骑士：宝藏箱"
   },
   {
     "appId": 250900,
@@ -355,14 +995,34 @@
     "chinese": "城市：天际线"
   },
   {
+    "appId": 257350,
+    "english": "Baldur's Gate II: Enhanced Edition",
+    "chinese": "博德之门 2：增强版"
+  },
+  {
     "appId": 257510,
     "english": "The Talos Principle",
     "chinese": "塔罗斯的法则"
   },
   {
+    "appId": 257850,
+    "english": "Hyper Light Drifter",
+    "chinese": "光明旅者"
+  },
+  {
+    "appId": 261030,
+    "english": "The Walking Dead: Season Two",
+    "chinese": "行尸走肉：第二季"
+  },
+  {
     "appId": 261550,
     "english": "Mount & Blade II: Bannerlord",
     "chinese": "骑马与砍杀 2：霸主"
+  },
+  {
+    "appId": 261640,
+    "english": "Borderlands: The Pre-Sequel",
+    "chinese": "无主之地：前传"
   },
   {
     "appId": 262060,
@@ -373,6 +1033,21 @@
     "appId": 264710,
     "english": "Subnautica",
     "chinese": "深海迷航"
+  },
+  {
+    "appId": 265550,
+    "english": "Dead Rising 3",
+    "chinese": "丧尸围城 3"
+  },
+  {
+    "appId": 265930,
+    "english": "Goat Simulator",
+    "chinese": "模拟山羊"
+  },
+  {
+    "appId": 268050,
+    "english": "The Evil Within",
+    "chinese": "恶灵附身"
   },
   {
     "appId": 268500,
@@ -395,6 +1070,16 @@
     "chinese": "侠盗猎车手 5"
   },
   {
+    "appId": 274170,
+    "english": "Hotline Miami 2: Wrong Number",
+    "chinese": "热线迈阿密 2：空号"
+  },
+  {
+    "appId": 274190,
+    "english": "Broforce",
+    "chinese": "兄弟部队"
+  },
+  {
     "appId": 275850,
     "english": "No Man's Sky",
     "chinese": "无人深空"
@@ -405,14 +1090,59 @@
     "chinese": "群星"
   },
   {
+    "appId": 282070,
+    "english": "This War of Mine",
+    "chinese": "这是我的战争"
+  },
+  {
+    "appId": 282140,
+    "english": "SOMA",
+    "chinese": "活体脑细胞"
+  },
+  {
+    "appId": 283640,
+    "english": "Salt and Sanctuary",
+    "chinese": "盐与避难所"
+  },
+  {
+    "appId": 284160,
+    "english": "BeamNG.drive",
+    "chinese": "BeamNG 车辆模拟"
+  },
+  {
+    "appId": 286160,
+    "english": "Tabletop Simulator",
+    "chinese": "桌游模拟器"
+  },
+  {
+    "appId": 287290,
+    "english": "Resident Evil Revelations 2",
+    "chinese": "生化危机：启示录 2"
+  },
+  {
     "appId": 289070,
     "english": "Sid Meier's Civilization VI",
     "chinese": "文明 6"
   },
   {
-    "appId": 290940,
-    "english": "FINAL FANTASY VII",
-    "chinese": "最终幻想 7"
+    "appId": 289130,
+    "english": "ENDLESS Legend",
+    "chinese": "无尽传奇"
+  },
+  {
+    "appId": 289650,
+    "english": "Assassin's Creed Unity",
+    "chinese": "刺客信条：大革命"
+  },
+  {
+    "appId": 291550,
+    "english": "Brawlhalla",
+    "chinese": "英灵乱战"
+  },
+  {
+    "appId": 291650,
+    "english": "Pillars of Eternity",
+    "chinese": "永恒之柱"
   },
   {
     "appId": 292030,
@@ -425,6 +1155,11 @@
     "chinese": "最终幻想 13"
   },
   {
+    "appId": 292140,
+    "english": "FINAL FANTASY XIII-2",
+    "chinese": "最终幻想 13-2"
+  },
+  {
     "appId": 294100,
     "english": "RimWorld",
     "chinese": "边缘世界"
@@ -433,6 +1168,26 @@
     "appId": 298110,
     "english": "Far Cry 4",
     "chinese": "孤岛惊魂 4"
+  },
+  {
+    "appId": 304240,
+    "english": "Resident Evil",
+    "chinese": "生化危机高清重制版"
+  },
+  {
+    "appId": 304390,
+    "english": "For Honor",
+    "chinese": "荣耀战魂"
+  },
+  {
+    "appId": 304430,
+    "english": "INSIDE",
+    "chinese": "内部"
+  },
+  {
+    "appId": 304650,
+    "english": "Sunless Sea",
+    "chinese": "无光之海"
   },
   {
     "appId": 304930,
@@ -450,9 +1205,24 @@
     "chinese": "上古卷轴 OL"
   },
   {
+    "appId": 307690,
+    "english": "Sleeping Dogs: Definitive Edition",
+    "chinese": "热血无赖：最终版"
+  },
+  {
     "appId": 307780,
     "english": "Mortal Kombat X",
     "chinese": "真人快打 X"
+  },
+  {
+    "appId": 307960,
+    "english": "IL-2 Sturmovik: Battle of Stalingrad",
+    "chinese": "伊尔-2：斯大林格勒保卫战"
+  },
+  {
+    "appId": 310560,
+    "english": "DiRT Rally",
+    "chinese": "尘埃拉力赛"
   },
   {
     "appId": 310950,
@@ -465,9 +1235,34 @@
     "chinese": "使命召唤：黑色行动 3"
   },
   {
+    "appId": 311240,
+    "english": "Zero Escape: Zero Time Dilemma",
+    "chinese": "极限脱出：零时困境"
+  },
+  {
+    "appId": 311560,
+    "english": "Assassin's Creed Rogue",
+    "chinese": "刺客信条：叛变"
+  },
+  {
+    "appId": 311690,
+    "english": "Enter the Gungeon",
+    "chinese": "挺进地牢"
+  },
+  {
     "appId": 312520,
     "english": "Rain World",
     "chinese": "雨世界"
+  },
+  {
+    "appId": 316790,
+    "english": "Grim Fandango Remastered",
+    "chinese": "神通鬼大：重制版"
+  },
+  {
+    "appId": 319510,
+    "english": "Five Nights at Freddy's",
+    "chinese": "玩具熊的五夜后宫"
   },
   {
     "appId": 319630,
@@ -485,6 +1280,31 @@
     "chinese": "饥荒：联机版"
   },
   {
+    "appId": 323190,
+    "english": "Frostpunk",
+    "chinese": "冰汽时代"
+  },
+  {
+    "appId": 325610,
+    "english": "Total War: ATTILA",
+    "chinese": "全面战争：阿提拉"
+  },
+  {
+    "appId": 329050,
+    "english": "Devil May Cry 4 Special Edition",
+    "chinese": "鬼泣 4 特别版"
+  },
+  {
+    "appId": 330830,
+    "english": "Tales from the Borderlands",
+    "chinese": "无主之地传说"
+  },
+  {
+    "appId": 332200,
+    "english": "Axiom Verge",
+    "chinese": "公理边缘"
+  },
+  {
     "appId": 335300,
     "english": "Dark Souls II: Scholar of the First Sin",
     "chinese": "黑暗之魂 2：原罪学者"
@@ -495,9 +1315,49 @@
     "chinese": "杀出重围：人类分裂"
   },
   {
+    "appId": 337340,
+    "english": "Finding Paradise",
+    "chinese": "寻找天堂"
+  },
+  {
+    "appId": 339340,
+    "english": "Resident Evil 0",
+    "chinese": "生化危机 0 高清重制版"
+  },
+  {
+    "appId": 340170,
+    "english": "FINAL FANTASY TYPE-0 HD",
+    "chinese": "最终幻想：零式高清版"
+  },
+  {
+    "appId": 341800,
+    "english": "Keep Talking and Nobody Explodes",
+    "chinese": "保持通话，无人爆炸"
+  },
+  {
+    "appId": 345350,
+    "english": "LIGHTNING RETURNS: FINAL FANTASY XIII",
+    "chinese": "雷霆归来：最终幻想 13"
+  },
+  {
     "appId": 346110,
     "english": "ARK: Survival Evolved",
     "chinese": "方舟：生存进化"
+  },
+  {
+    "appId": 349040,
+    "english": "NARUTO SHIPPUDEN: Ultimate Ninja STORM 4",
+    "chinese": "火影忍者：究极风暴 4"
+  },
+  {
+    "appId": 350080,
+    "english": "Wolfenstein: The Old Blood",
+    "chinese": "德军总部：旧血脉"
+  },
+  {
+    "appId": 351970,
+    "english": "Tales of Zestiria",
+    "chinese": "热情传说"
   },
   {
     "appId": 356190,
@@ -515,14 +1375,49 @@
     "chinese": "最终幻想 10/10-2 高清重制版"
   },
   {
+    "appId": 360430,
+    "english": "Mafia III",
+    "chinese": "四海兄弟 3"
+  },
+  {
+    "appId": 361420,
+    "english": "ASTRONEER",
+    "chinese": "异星探险家"
+  },
+  {
     "appId": 362890,
     "english": "Black Mesa",
     "chinese": "黑山"
   },
   {
+    "appId": 362960,
+    "english": "Tyranny",
+    "chinese": "暴君"
+  },
+  {
+    "appId": 363150,
+    "english": "Romance of the Three Kingdoms XIII",
+    "chinese": "三国志 13"
+  },
+  {
+    "appId": 363440,
+    "english": "Mega Man Legacy Collection",
+    "chinese": "洛克人：传奇合集"
+  },
+  {
     "appId": 364360,
     "english": "Total War: WARHAMMER",
     "chinese": "全面战争：战锤"
+  },
+  {
+    "appId": 365360,
+    "english": "Battle Brothers",
+    "chinese": "战场兄弟"
+  },
+  {
+    "appId": 365590,
+    "english": "Tom Clancy's The Division",
+    "chinese": "全境封锁"
   },
   {
     "appId": 367500,
@@ -535,9 +1430,24 @@
     "chinese": "空洞骑士"
   },
   {
+    "appId": 368340,
+    "english": "CrossCode",
+    "chinese": "交错编码"
+  },
+  {
     "appId": 368500,
     "english": "Assassin's Creed Syndicate",
     "chinese": "刺客信条：枭雄"
+  },
+  {
+    "appId": 371660,
+    "english": "Far Cry Primal",
+    "chinese": "孤岛惊魂：原始杀戮"
+  },
+  {
+    "appId": 373420,
+    "english": "Divinity: Original Sin - Enhanced Edition",
+    "chinese": "神界：原罪加强版"
   },
   {
     "appId": 374320,
@@ -550,6 +1460,16 @@
     "chinese": "辐射 4"
   },
   {
+    "appId": 377530,
+    "english": "Tale of Wuxia",
+    "chinese": "侠客风云传"
+  },
+  {
+    "appId": 377840,
+    "english": "FINAL FANTASY IX",
+    "chinese": "最终幻想 9"
+  },
+  {
     "appId": 379430,
     "english": "Kingdom Come: Deliverance",
     "chinese": "天国：拯救"
@@ -560,14 +1480,44 @@
     "chinese": "毁灭战士"
   },
   {
+    "appId": 380600,
+    "english": "Fishing Planet",
+    "chinese": "钓鱼星球"
+  },
+  {
     "appId": 381210,
     "english": "Dead by Daylight",
     "chinese": "黎明杀机"
   },
   {
+    "appId": 383150,
+    "english": "Dead Island Definitive Edition",
+    "chinese": "死亡岛：终极版"
+  },
+  {
+    "appId": 383870,
+    "english": "Firewatch",
+    "chinese": "看火人"
+  },
+  {
+    "appId": 383980,
+    "english": "Rivals of Aether",
+    "chinese": "以太之战"
+  },
+  {
     "appId": 386360,
     "english": "SMITE",
     "chinese": "神之浩劫"
+  },
+  {
+    "appId": 386940,
+    "english": "Ultimate Chicken Horse",
+    "chinese": "超级鸡马"
+  },
+  {
+    "appId": 387290,
+    "english": "Ori and the Blind Forest: Definitive Edition",
+    "chinese": "精灵与黑暗森林：终极版"
   },
   {
     "appId": 389730,
@@ -580,9 +1530,29 @@
     "chinese": "古墓丽影：崛起"
   },
   {
+    "appId": 391540,
+    "english": "Undertale",
+    "chinese": "传说之下"
+  },
+  {
+    "appId": 391720,
+    "english": "Layers of Fear",
+    "chinese": "层层恐惧"
+  },
+  {
+    "appId": 392110,
+    "english": "ENDLESS Space 2",
+    "chinese": "无尽空间 2"
+  },
+  {
     "appId": 393380,
     "english": "Squad",
     "chinese": "战术小队"
+  },
+  {
+    "appId": 393520,
+    "english": "Iconoclasts",
+    "chinese": "偶像破坏者"
   },
   {
     "appId": 394360,
@@ -605,9 +1575,29 @@
     "chinese": "地铁：离去"
   },
   {
+    "appId": 412830,
+    "english": "STEINS;GATE",
+    "chinese": "命运石之门"
+  },
+  {
     "appId": 413150,
     "english": "Stardew Valley",
     "chinese": "星露谷物语"
+  },
+  {
+    "appId": 413410,
+    "english": "Danganronpa: Trigger Happy Havoc",
+    "chinese": "弹丸论破：希望的学园与绝望的高中生"
+  },
+  {
+    "appId": 413420,
+    "english": "Danganronpa 2: Goodbye Despair",
+    "chinese": "超级弹丸论破 2"
+  },
+  {
+    "appId": 414700,
+    "english": "Outlast 2",
+    "chinese": "逃生 2"
   },
   {
     "appId": 418370,
@@ -615,9 +1605,34 @@
     "chinese": "生化危机 7"
   },
   {
+    "appId": 423230,
+    "english": "Furi",
+    "chinese": "弗瑞"
+  },
+  {
+    "appId": 424840,
+    "english": "Little Nightmares",
+    "chinese": "小小梦魇"
+  },
+  {
     "appId": 427520,
     "english": "Factorio",
     "chinese": "异星工厂"
+  },
+  {
+    "appId": 429660,
+    "english": "Tales of Berseria",
+    "chinese": "狂战传说"
+  },
+  {
+    "appId": 433340,
+    "english": "Slime Rancher",
+    "chinese": "史莱姆牧场"
+  },
+  {
+    "appId": 434650,
+    "english": "Lost Castle",
+    "chinese": "失落城堡"
   },
   {
     "appId": 435150,
@@ -630,9 +1645,44 @@
     "chinese": "枪火游侠"
   },
   {
+    "appId": 445980,
+    "english": "Wizard of Legend",
+    "chinese": "传说法师"
+  },
+  {
+    "appId": 447040,
+    "english": "Watch_Dogs 2",
+    "chinese": "看门狗 2"
+  },
+  {
+    "appId": 448510,
+    "english": "Overcooked",
+    "chinese": "胡闹厨房"
+  },
+  {
+    "appId": 454650,
+    "english": "DRAGON BALL XENOVERSE 2",
+    "chinese": "龙珠：超宇宙 2"
+  },
+  {
     "appId": 457140,
     "english": "Oxygen Not Included",
     "chinese": "缺氧"
+  },
+  {
+    "appId": 460790,
+    "english": "Bayonetta",
+    "chinese": "猎天使魔女"
+  },
+  {
+    "appId": 460810,
+    "english": "Vanquish",
+    "chinese": "征服"
+  },
+  {
+    "appId": 460920,
+    "english": "Steep",
+    "chinese": "极限巅峰"
   },
   {
     "appId": 460930,
@@ -640,9 +1690,64 @@
     "chinese": "幽灵行动：荒野"
   },
   {
+    "appId": 460950,
+    "english": "Katana ZERO",
+    "chinese": "武士零"
+  },
+  {
+    "appId": 462770,
+    "english": "Pyre",
+    "chinese": "柴堆"
+  },
+  {
+    "appId": 464920,
+    "english": "Surviving Mars",
+    "chinese": "火星求生"
+  },
+  {
+    "appId": 467960,
+    "english": "Home Behind",
+    "chinese": "归家异途"
+  },
+  {
+    "appId": 474750,
+    "english": "Reigns",
+    "chinese": "王权"
+  },
+  {
+    "appId": 474960,
+    "english": "Quantum Break",
+    "chinese": "量子破碎"
+  },
+  {
+    "appId": 475150,
+    "english": "Titan Quest Anniversary Edition",
+    "chinese": "泰坦之旅：周年版"
+  },
+  {
+    "appId": 475550,
+    "english": "Beholder",
+    "chinese": "旁观者"
+  },
+  {
     "appId": 477160,
     "english": "Human Fall Flat",
     "chinese": "人类一败涂地"
+  },
+  {
+    "appId": 477740,
+    "english": "Zero Escape: The Nonary Games",
+    "chinese": "极限脱出：九人游戏九扇门"
+  },
+  {
+    "appId": 480490,
+    "english": "Prey",
+    "chinese": "猎物"
+  },
+  {
+    "appId": 481510,
+    "english": "Night in the Woods",
+    "chinese": "林中之夜"
   },
   {
     "appId": 485510,
@@ -650,14 +1755,44 @@
     "chinese": "仁王"
   },
   {
+    "appId": 488790,
+    "english": "South Park: The Fractured But Whole",
+    "chinese": "南方公园：完整破碎"
+  },
+  {
     "appId": 489830,
     "english": "The Elder Scrolls V: Skyrim Special Edition",
     "chinese": "上古卷轴 5：天际特别版"
   },
   {
+    "appId": 492720,
+    "english": "Tropico 6",
+    "chinese": "海岛大亨 6"
+  },
+  {
+    "appId": 493340,
+    "english": "Planet Coaster",
+    "chinese": "过山车之星"
+  },
+  {
     "appId": 493520,
     "english": "GTFO",
     "chinese": "GTFO 逃离"
+  },
+  {
+    "appId": 495420,
+    "english": "State of Decay 2",
+    "chinese": "腐烂国度 2"
+  },
+  {
+    "appId": 501300,
+    "english": "What Remains of Edith Finch",
+    "chinese": "艾迪芬奇的记忆"
+  },
+  {
+    "appId": 502500,
+    "english": "ACE COMBAT 7: SKIES UNKNOWN",
+    "chinese": "皇牌空战 7：未知空域"
   },
   {
     "appId": 504230,
@@ -668,6 +1803,11 @@
     "appId": 513710,
     "english": "SCUM",
     "chinese": "人渣"
+  },
+  {
+    "appId": 517630,
+    "english": "Just Cause 4",
+    "chinese": "正当防卫 4"
   },
   {
     "appId": 518790,
@@ -685,9 +1825,29 @@
     "chinese": "幸福工厂"
   },
   {
+    "appId": 529340,
+    "english": "Victoria 3",
+    "chinese": "维多利亚 3"
+  },
+  {
+    "appId": 532210,
+    "english": "Life is Strange 2",
+    "chinese": "奇异人生 2"
+  },
+  {
     "appId": 534380,
     "english": "Dying Light 2 Stay Human",
     "chinese": "消逝的光芒 2"
+  },
+  {
+    "appId": 535930,
+    "english": "Two Point Hospital",
+    "chinese": "双点医院"
+  },
+  {
+    "appId": 544750,
+    "english": "SOULCALIBUR VI",
+    "chinese": "灵魂能力 6"
   },
   {
     "appId": 546560,
@@ -700,9 +1860,29 @@
     "chinese": "深岩银河"
   },
   {
+    "appId": 548570,
+    "english": "RAGE 2",
+    "chinese": "狂怒 2"
+  },
+  {
+    "appId": 552500,
+    "english": "Warhammer: Vermintide 2",
+    "chinese": "战锤：末世鼠疫 2"
+  },
+  {
     "appId": 552520,
     "english": "Far Cry 5",
     "chinese": "孤岛惊魂 5"
+  },
+  {
+    "appId": 552990,
+    "english": "World of Warships",
+    "chinese": "战舰世界"
+  },
+  {
+    "appId": 553420,
+    "english": "TUNIC",
+    "chinese": "小狐狸大冒险"
   },
   {
     "appId": 553850,
@@ -710,9 +1890,39 @@
     "chinese": "绝地潜兵 2"
   },
   {
+    "appId": 554620,
+    "english": "Life is Strange: Before the Storm",
+    "chinese": "奇异人生：暴风前夕"
+  },
+  {
+    "appId": 555220,
+    "english": "Detention",
+    "chinese": "返校"
+  },
+  {
+    "appId": 557340,
+    "english": "My Friend Pedro",
+    "chinese": "我的朋友佩德罗"
+  },
+  {
+    "appId": 560130,
+    "english": "Pillars of Eternity II: Deadfire",
+    "chinese": "永恒之柱 2：死亡之火"
+  },
+  {
+    "appId": 567640,
+    "english": "Danganronpa V3: Killing Harmony",
+    "chinese": "新弹丸论破 V3"
+  },
+  {
     "appId": 570940,
     "english": "DARK SOULS: REMASTERED",
     "chinese": "黑暗之魂：重制版"
+  },
+  {
+    "appId": 571260,
+    "english": "THE KING OF FIGHTERS XIV",
+    "chinese": "拳皇 14"
   },
   {
     "appId": 578080,
@@ -720,14 +1930,64 @@
     "chinese": "绝地求生"
   },
   {
+    "appId": 578650,
+    "english": "The Outer Worlds",
+    "chinese": "天外世界"
+  },
+  {
+    "appId": 581320,
+    "english": "Insurgency: Sandstorm",
+    "chinese": "叛乱：沙漠风暴"
+  },
+  {
     "appId": 582010,
     "english": "Monster Hunter: World",
     "chinese": "怪物猎人：世界"
   },
   {
+    "appId": 582160,
+    "english": "Assassin's Creed Origins",
+    "chinese": "刺客信条：起源"
+  },
+  {
+    "appId": 582660,
+    "english": "Black Desert",
+    "chinese": "黑色沙漠"
+  },
+  {
+    "appId": 584400,
+    "english": "Sonic Mania",
+    "chinese": "索尼克：狂欢"
+  },
+  {
+    "appId": 586140,
+    "english": "BlazBlue Centralfiction",
+    "chinese": "苍翼默示录：神观之梦"
+  },
+  {
+    "appId": 587620,
+    "english": "Okami HD",
+    "chinese": "大神绝景版"
+  },
+  {
     "appId": 588650,
     "english": "Dead Cells",
     "chinese": "死亡细胞"
+  },
+  {
+    "appId": 589360,
+    "english": "Ni no Kuni II: Revenant Kingdom",
+    "chinese": "二之国 2：亡灵之国"
+  },
+  {
+    "appId": 590380,
+    "english": "Into the Breach",
+    "chinese": "陷阵之志"
+  },
+  {
+    "appId": 591630,
+    "english": "Candleman: The Complete Journey",
+    "chinese": "蜡烛人"
   },
   {
     "appId": 594570,
@@ -740,9 +2000,104 @@
     "chinese": "猎杀：对决"
   },
   {
+    "appId": 595520,
+    "english": "FINAL FANTASY XII THE ZODIAC AGE",
+    "chinese": "最终幻想 12：黄道时代"
+  },
+  {
+    "appId": 599140,
+    "english": "Graveyard Keeper",
+    "chinese": "守墓人"
+  },
+  {
+    "appId": 601050,
+    "english": "Attack on Titan 2",
+    "chinese": "进击的巨人 2"
+  },
+  {
+    "appId": 601150,
+    "english": "Devil May Cry 5",
+    "chinese": "鬼泣 5"
+  },
+  {
+    "appId": 601430,
+    "english": "The Evil Within 2",
+    "chinese": "恶灵附身 2"
+  },
+  {
+    "appId": 602960,
+    "english": "Barotrauma",
+    "chinese": "潜渊症"
+  },
+  {
+    "appId": 606150,
+    "english": "Moonlighter",
+    "chinese": "夜勤人"
+  },
+  {
+    "appId": 607080,
+    "english": "Psychonauts 2",
+    "chinese": "脑航员 2"
+  },
+  {
+    "appId": 611500,
+    "english": "Quake Champions",
+    "chinese": "雷神之锤：冠军"
+  },
+  {
+    "appId": 612880,
+    "english": "Wolfenstein II: The New Colossus",
+    "chinese": "德军总部 2：新巨像"
+  },
+  {
+    "appId": 613100,
+    "english": "House Flipper",
+    "chinese": "房产达人"
+  },
+  {
+    "appId": 613830,
+    "english": "CHRONO TRIGGER",
+    "chinese": "时空之轮"
+  },
+  {
+    "appId": 614570,
+    "english": "Dishonored: Death of the Outsider",
+    "chinese": "耻辱：界外魔之死"
+  },
+  {
+    "appId": 617290,
+    "english": "Remnant: From the Ashes",
+    "chinese": "遗迹：灰烬重生"
+  },
+  {
     "appId": 620980,
     "english": "Beat Saber",
     "chinese": "节奏光剑"
+  },
+  {
+    "appId": 621060,
+    "english": "PC Building Simulator",
+    "chinese": "装机模拟器"
+  },
+  {
+    "appId": 622650,
+    "english": "Bendy and the Ink Machine",
+    "chinese": "班迪与油印机"
+  },
+  {
+    "appId": 626690,
+    "english": "SWORD ART ONLINE: FATAL BULLET",
+    "chinese": "刀剑神域：夺命凶弹"
+  },
+  {
+    "appId": 627270,
+    "english": "Injustice 2",
+    "chinese": "不义联盟 2"
+  },
+  {
+    "appId": 631510,
+    "english": "Devil May Cry HD Collection",
+    "chinese": "鬼泣高清合集"
   },
   {
     "appId": 632360,
@@ -755,14 +2110,49 @@
     "chinese": "极乐迪斯科"
   },
   {
+    "appId": 637100,
+    "english": "Sonic Forces",
+    "chinese": "索尼克：力量"
+  },
+  {
     "appId": 637650,
     "english": "FINAL FANTASY XV WINDOWS EDITION",
     "chinese": "最终幻想 15"
   },
   {
+    "appId": 638230,
+    "english": "Journey",
+    "chinese": "风之旅人"
+  },
+  {
+    "appId": 638970,
+    "english": "Yakuza 0",
+    "chinese": "如龙 0"
+  },
+  {
+    "appId": 640820,
+    "english": "Pathfinder: Kingmaker",
+    "chinese": "开拓者：拥王者"
+  },
+  {
+    "appId": 641320,
+    "english": "Cooking Simulator",
+    "chinese": "烹饪模拟器"
+  },
+  {
     "appId": 646570,
     "english": "Slay the Spire",
     "chinese": "杀戮尖塔"
+  },
+  {
+    "appId": 646910,
+    "english": "The Crew 2",
+    "chinese": "飙酷车神 2"
+  },
+  {
+    "appId": 648350,
+    "english": "Jurassic World Evolution",
+    "chinese": "侏罗纪世界：进化"
   },
   {
     "appId": 648800,
@@ -775,9 +2165,69 @@
     "chinese": "奥伯拉丁的回归"
   },
   {
+    "appId": 666140,
+    "english": "My Time at Portia",
+    "chinese": "波西亚时光"
+  },
+  {
     "appId": 668580,
     "english": "Atomic Heart",
     "chinese": "原子之心"
+  },
+  {
+    "appId": 673750,
+    "english": "Super Bunny Man",
+    "chinese": "超级兔子人"
+  },
+  {
+    "appId": 673880,
+    "english": "Warhammer 40,000: Mechanicus",
+    "chinese": "战锤 40K：机械神教"
+  },
+  {
+    "appId": 674940,
+    "english": "Stick Fight: The Game",
+    "chinese": "火柴人大乱斗"
+  },
+  {
+    "appId": 675010,
+    "english": "MudRunner",
+    "chinese": "泥泞奔驰"
+  },
+  {
+    "appId": 678950,
+    "english": "DRAGON BALL FighterZ",
+    "chinese": "龙珠战士 Z"
+  },
+  {
+    "appId": 678960,
+    "english": "CODE VEIN",
+    "chinese": "噬血代码"
+  },
+  {
+    "appId": 680420,
+    "english": "OUTRIDERS",
+    "chinese": "先驱者"
+  },
+  {
+    "appId": 683320,
+    "english": "GRIS",
+    "chinese": "格莉斯的旅程"
+  },
+  {
+    "appId": 683900,
+    "english": "RollerCoaster Tycoon Classic",
+    "chinese": "过山车大亨：经典版"
+  },
+  {
+    "appId": 686810,
+    "english": "Hell Let Loose",
+    "chinese": "人间地狱"
+  },
+  {
+    "appId": 690640,
+    "english": "Trine 4: The Nightmare Prince",
+    "chinese": "三位一体 4：梦魇王子"
   },
   {
     "appId": 690790,
@@ -785,9 +2235,74 @@
     "chinese": "尘埃拉力赛 2.0"
   },
   {
+    "appId": 692850,
+    "english": "Bloodstained: Ritual of the Night",
+    "chinese": "血污：夜之仪式"
+  },
+  {
+    "appId": 696360,
+    "english": "Chinese Paladin: Sword and Fairy 6",
+    "chinese": "仙剑奇侠传 6"
+  },
+  {
+    "appId": 698780,
+    "english": "Doki Doki Literature Club!",
+    "chinese": "心跳文学部"
+  },
+  {
+    "appId": 699130,
+    "english": "World War Z",
+    "chinese": "僵尸世界大战"
+  },
+  {
     "appId": 703080,
     "english": "Planet Zoo",
     "chinese": "动物园之星"
+  },
+  {
+    "appId": 704850,
+    "english": "Thief Simulator",
+    "chinese": "小偷模拟器"
+  },
+  {
+    "appId": 712100,
+    "english": "Total War Saga: Thrones of Britannia",
+    "chinese": "全面战争传奇：不列颠王座"
+  },
+  {
+    "appId": 718670,
+    "english": "Cultist Simulator",
+    "chinese": "密教模拟器"
+  },
+  {
+    "appId": 719040,
+    "english": "Wasteland 3",
+    "chinese": "废土 3"
+  },
+  {
+    "appId": 728880,
+    "english": "Overcooked! 2",
+    "chinese": "胡闹厨房 2"
+  },
+  {
+    "appId": 730310,
+    "english": "DYNASTY WARRIORS 9",
+    "chinese": "真·三国无双 8"
+  },
+  {
+    "appId": 736190,
+    "english": "Chinese Parents",
+    "chinese": "中国式家长"
+  },
+  {
+    "appId": 736260,
+    "english": "Baba Is You",
+    "chinese": "巴巴是你"
+  },
+  {
+    "appId": 738540,
+    "english": "Tales of Vesperia: Definitive Edition",
+    "chinese": "薄暮传说：终极版"
   },
   {
     "appId": 739630,
@@ -795,9 +2310,69 @@
     "chinese": "恐鬼症"
   },
   {
+    "appId": 740130,
+    "english": "Tales of Arise",
+    "chinese": "破晓传说"
+  },
+  {
+    "appId": 742300,
+    "english": "Mega Man 11",
+    "chinese": "洛克人 11"
+  },
+  {
+    "appId": 747660,
+    "english": "Five Nights at Freddy's: Security Breach",
+    "chinese": "玩具熊的五夜后宫：安全漏洞"
+  },
+  {
     "appId": 750920,
     "english": "Shadow of the Tomb Raider",
     "chinese": "古墓丽影：暗影"
+  },
+  {
+    "appId": 751780,
+    "english": "Forager",
+    "chinese": "浮岛物语"
+  },
+  {
+    "appId": 753640,
+    "english": "Outer Wilds",
+    "chinese": "星际拓荒"
+  },
+  {
+    "appId": 755500,
+    "english": "ONE PIECE World Seeker",
+    "chinese": "海贼王：世界探索者"
+  },
+  {
+    "appId": 756800,
+    "english": "Contraband Police",
+    "chinese": "缉私警察"
+  },
+  {
+    "appId": 761600,
+    "english": "Onimusha: Warlords",
+    "chinese": "鬼武者"
+  },
+  {
+    "appId": 766570,
+    "english": "Russian Fishing 4",
+    "chinese": "俄罗斯钓鱼 4"
+  },
+  {
+    "appId": 774171,
+    "english": "Muse Dash",
+    "chinese": "喵斯快跑"
+  },
+  {
+    "appId": 774361,
+    "english": "Blasphemous",
+    "chinese": "神之亵渎"
+  },
+  {
+    "appId": 775500,
+    "english": "SCARLET NEXUS",
+    "chinese": "绯红结系"
   },
   {
     "appId": 779340,
@@ -810,6 +2385,31 @@
     "chinese": "毁灭战士：永恒"
   },
   {
+    "appId": 785260,
+    "english": "Team Sonic Racing",
+    "chinese": "团队索尼克赛车"
+  },
+  {
+    "appId": 787480,
+    "english": "Phoenix Wright: Ace Attorney Trilogy",
+    "chinese": "逆转裁判 123：成步堂精选集"
+  },
+  {
+    "appId": 788100,
+    "english": "Neon Abyss",
+    "chinese": "霓虹深渊"
+  },
+  {
+    "appId": 798460,
+    "english": "Ni no Kuni Remastered",
+    "chinese": "二之国：白色圣灰的女王重制版"
+  },
+  {
+    "appId": 805550,
+    "english": "Assetto Corsa Competizione",
+    "chinese": "神力科莎：竞速"
+  },
+  {
     "appId": 812140,
     "english": "Assassin's Creed Odyssey",
     "chinese": "刺客信条：奥德赛"
@@ -820,9 +2420,49 @@
     "chinese": "帝国时代 2：决定版"
   },
   {
+    "appId": 814000,
+    "english": "ONE PIECE ODYSSEY",
+    "chinese": "海贼王：时光旅诗"
+  },
+  {
     "appId": 814380,
     "english": "Sekiro: Shadows Die Twice",
     "chinese": "只狼：影逝二度"
+  },
+  {
+    "appId": 815370,
+    "english": "Green Hell",
+    "chinese": "绿色地狱"
+  },
+  {
+    "appId": 824550,
+    "english": "SD GUNDAM BATTLE ALLIANCE",
+    "chinese": "SD 高达：激斗同盟"
+  },
+  {
+    "appId": 831560,
+    "english": "WARRIORS OROCHI 4",
+    "chinese": "无双大蛇 3"
+  },
+  {
+    "appId": 834530,
+    "english": "Yakuza Kiwami",
+    "chinese": "如龙：极"
+  },
+  {
+    "appId": 835570,
+    "english": "Conqueror's Blade",
+    "chinese": "战意"
+  },
+  {
+    "appId": 835960,
+    "english": "The Talos Principle 2",
+    "chinese": "塔罗斯的法则 2"
+  },
+  {
+    "appId": 837470,
+    "english": "Untitled Goose Game",
+    "chinese": "无名大鹅模拟器"
   },
   {
     "appId": 838350,
@@ -830,9 +2470,39 @@
     "chinese": "太吾绘卷"
   },
   {
-    "appId": 840380,
-    "english": "FINAL FANTASY XII THE ZODIAC AGE",
-    "chinese": "最终幻想 12：黄道时代"
+    "appId": 838380,
+    "english": "DEAD OR ALIVE 6",
+    "chinese": "死或生 6"
+  },
+  {
+    "appId": 847370,
+    "english": "Sunset Overdrive",
+    "chinese": "日落过载"
+  },
+  {
+    "appId": 848450,
+    "english": "Subnautica: Below Zero",
+    "chinese": "深海迷航：冰点之下"
+  },
+  {
+    "appId": 850190,
+    "english": "Goat Simulator 3",
+    "chinese": "模拟山羊 3"
+  },
+  {
+    "appId": 851850,
+    "english": "DRAGON BALL Z: KAKAROT",
+    "chinese": "龙珠 Z：卡卡罗特"
+  },
+  {
+    "appId": 860510,
+    "english": "Little Nightmares II",
+    "chinese": "小小梦魇 2"
+  },
+  {
+    "appId": 861540,
+    "english": "Dicey Dungeons",
+    "chinese": "骰子地下城"
   },
   {
     "appId": 863550,
@@ -845,9 +2515,39 @@
     "chinese": "控制"
   },
   {
+    "appId": 871980,
+    "english": "Digimon Survive",
+    "chinese": "数码宝贝：绝境求生"
+  },
+  {
+    "appId": 872410,
+    "english": "ROMANCE OF THE THREE KINGDOMS XIV",
+    "chinese": "三国志 14"
+  },
+  {
+    "appId": 880940,
+    "english": "Pummel Party",
+    "chinese": "揍击派对"
+  },
+  {
+    "appId": 881020,
+    "english": "Granblue Fantasy: Relink",
+    "chinese": "碧蓝幻想：Relink"
+  },
+  {
     "appId": 881100,
     "english": "Noita",
     "chinese": "Noita 魔法地牢"
+  },
+  {
+    "appId": 882100,
+    "english": "XCOM: Chimera Squad",
+    "chinese": "幽浮：奇美拉小队"
+  },
+  {
+    "appId": 882790,
+    "english": "Fate Seeker",
+    "chinese": "天命奇御"
   },
   {
     "appId": 883710,
@@ -855,9 +2555,79 @@
     "chinese": "生化危机 2"
   },
   {
+    "appId": 885970,
+    "english": "Total War: ROME REMASTERED",
+    "chinese": "罗马：全面战争重制版"
+  },
+  {
     "appId": 892970,
     "english": "Valheim",
     "chinese": "英灵神殿"
+  },
+  {
+    "appId": 893180,
+    "english": "Catherine Classic",
+    "chinese": "凯瑟琳：经典版"
+  },
+  {
+    "appId": 894020,
+    "english": "Death's Door",
+    "chinese": "鬼门关"
+  },
+  {
+    "appId": 911400,
+    "english": "Assassin's Creed III Remastered",
+    "chinese": "刺客信条 3：重制版"
+  },
+  {
+    "appId": 916440,
+    "english": "Anno 1800",
+    "chinese": "纪元 1800"
+  },
+  {
+    "appId": 921570,
+    "english": "OCTOPATH TRAVELER",
+    "chinese": "八方旅人"
+  },
+  {
+    "appId": 924970,
+    "english": "Back 4 Blood",
+    "chinese": "喋血复仇"
+  },
+  {
+    "appId": 924980,
+    "english": "Trials of Mana",
+    "chinese": "圣剑传说 3：重制版"
+  },
+  {
+    "appId": 927380,
+    "english": "Yakuza Kiwami 2",
+    "chinese": "如龙：极 2"
+  },
+  {
+    "appId": 933110,
+    "english": "Age of Empires III: Definitive Edition",
+    "chinese": "帝国时代 3：决定版"
+  },
+  {
+    "appId": 934700,
+    "english": "Dead Island 2",
+    "chinese": "死亡岛 2"
+  },
+  {
+    "appId": 936790,
+    "english": "Life is Strange: True Colors",
+    "chinese": "奇异人生：本色"
+  },
+  {
+    "appId": 939850,
+    "english": "The Dark Pictures Anthology: Man of Medan",
+    "chinese": "黑相集：棉兰号"
+  },
+  {
+    "appId": 939960,
+    "english": "Far Cry New Dawn",
+    "chinese": "孤岛惊魂：新曙光"
   },
   {
     "appId": 945360,
@@ -865,9 +2635,34 @@
     "chinese": "我们之中"
   },
   {
+    "appId": 948740,
+    "english": "AI: THE SOMNIUM FILES",
+    "chinese": "AI：梦境档案"
+  },
+  {
+    "appId": 949230,
+    "english": "Cities: Skylines II",
+    "chinese": "城市：天际线 2"
+  },
+  {
     "appId": 952060,
     "english": "Resident Evil 3",
     "chinese": "生化危机 3"
+  },
+  {
+    "appId": 952860,
+    "english": "Ho Tu Lo Shu: The Books of Dragon",
+    "chinese": "河洛群侠传"
+  },
+  {
+    "appId": 954850,
+    "english": "Kerbal Space Program 2",
+    "chinese": "坎巴拉太空计划 2"
+  },
+  {
+    "appId": 955050,
+    "english": "Bright Memory",
+    "chinese": "光明记忆"
   },
   {
     "appId": 955900,
@@ -875,9 +2670,44 @@
     "chinese": "了不起的修仙模拟器"
   },
   {
+    "appId": 960910,
+    "english": "Heavy Rain",
+    "chinese": "暴雨"
+  },
+  {
+    "appId": 960990,
+    "english": "Beyond: Two Souls",
+    "chinese": "超凡双生"
+  },
+  {
+    "appId": 962130,
+    "english": "Grounded",
+    "chinese": "禁闭求生"
+  },
+  {
+    "appId": 965230,
+    "english": "DORAEMON STORY OF SEASONS",
+    "chinese": "哆啦 A 梦：大雄的牧场物语"
+  },
+  {
+    "appId": 972660,
+    "english": "Spiritfarer",
+    "chinese": "灵魂摆渡人"
+  },
+  {
+    "appId": 975370,
+    "english": "Dwarf Fortress",
+    "chinese": "矮人要塞"
+  },
+  {
     "appId": 976310,
     "english": "Mortal Kombat 11",
     "chinese": "真人快打 11"
+  },
+  {
+    "appId": 976590,
+    "english": "Bus Simulator 21",
+    "chinese": "巴士模拟 21"
   },
   {
     "appId": 976730,
@@ -885,9 +2715,89 @@
     "chinese": "光环：士官长合集"
   },
   {
-    "appId": 1006500,
-    "english": "Bright Memory",
-    "chinese": "光明记忆"
+    "appId": 977880,
+    "english": "Eastward",
+    "chinese": "风来之国"
+  },
+  {
+    "appId": 992300,
+    "english": "Bloody Spell",
+    "chinese": "嗜血印"
+  },
+  {
+    "appId": 994280,
+    "english": "Gujian3",
+    "chinese": "古剑奇谭 3"
+  },
+  {
+    "appId": 996770,
+    "english": "Moving Out",
+    "chinese": "胡闹搬家"
+  },
+  {
+    "appId": 997070,
+    "english": "Marvel's Avengers",
+    "chinese": "漫威复仇者联盟"
+  },
+  {
+    "appId": 998940,
+    "english": "The Invisible Guardian",
+    "chinese": "隐形守护者"
+  },
+  {
+    "appId": 999020,
+    "english": "Mega Man Zero/ZX Legacy Collection",
+    "chinese": "洛克人 Zero/ZX 遗产合集"
+  },
+  {
+    "appId": 999220,
+    "english": "Amnesia: Rebirth",
+    "chinese": "失忆症：重生"
+  },
+  {
+    "appId": 1006510,
+    "english": "Devotion",
+    "chinese": "还愿"
+  },
+  {
+    "appId": 1009290,
+    "english": "SWORD ART ONLINE Alicization Lycoris",
+    "chinese": "刀剑神域：彼岸游境"
+  },
+  {
+    "appId": 1016920,
+    "english": "Unrailed!",
+    "chinese": "无轨列车"
+  },
+  {
+    "appId": 1017900,
+    "english": "Age of Empires: Definitive Edition",
+    "chinese": "帝国时代：决定版"
+  },
+  {
+    "appId": 1018010,
+    "english": "Castlevania Anniversary Collection",
+    "chinese": "恶魔城：周年纪念合集"
+  },
+  {
+    "appId": 1018020,
+    "english": "Contra Anniversary Collection",
+    "chinese": "魂斗罗：周年纪念合集"
+  },
+  {
+    "appId": 1020790,
+    "english": "NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS",
+    "chinese": "火影忍者：究极风暴羁绊"
+  },
+  {
+    "appId": 1026680,
+    "english": "FINAL FANTASY VIII Remastered",
+    "chinese": "最终幻想 8 重制版"
+  },
+  {
+    "appId": 1028310,
+    "english": "BOOK OF HOURS",
+    "chinese": "司辰之书"
   },
   {
     "appId": 1030300,
@@ -895,14 +2805,39 @@
     "chinese": "空洞骑士：丝之歌"
   },
   {
+    "appId": 1030830,
+    "english": "Mafia II: Definitive Edition",
+    "chinese": "四海兄弟 2：最终版"
+  },
+  {
     "appId": 1030840,
     "english": "Mafia: Definitive Edition",
     "chinese": "四海兄弟：最终版"
   },
   {
-    "appId": 1055910,
-    "english": "Eastward",
-    "chinese": "风来之国"
+    "appId": 1038250,
+    "english": "DIRT 5",
+    "chinese": "尘埃 5"
+  },
+  {
+    "appId": 1042550,
+    "english": "Digimon Story Cyber Sleuth: Complete Edition",
+    "chinese": "数码宝贝物语：网络侦探完整版"
+  },
+  {
+    "appId": 1044720,
+    "english": "Farthest Frontier",
+    "chinese": "最远的边疆"
+  },
+  {
+    "appId": 1051310,
+    "english": "Paper Dolls: Original",
+    "chinese": "纸人"
+  },
+  {
+    "appId": 1056960,
+    "english": "Wolfenstein: Youngblood",
+    "chinese": "德军总部：新血脉"
   },
   {
     "appId": 1057090,
@@ -915,6 +2850,31 @@
     "chinese": "新世界"
   },
   {
+    "appId": 1066780,
+    "english": "Transport Fever 2",
+    "chinese": "狂热运输 2"
+  },
+  {
+    "appId": 1066890,
+    "english": "Automobilista 2",
+    "chinese": "汽车模拟 2"
+  },
+  {
+    "appId": 1072420,
+    "english": "DRAGON QUEST BUILDERS 2",
+    "chinese": "勇者斗恶龙：创世小玩家 2"
+  },
+  {
+    "appId": 1084160,
+    "english": "Jagged Alliance 3",
+    "chinese": "铁血联盟 3"
+  },
+  {
+    "appId": 1084600,
+    "english": "My Time at Sandrock",
+    "chinese": "沙石镇时光"
+  },
+  {
     "appId": 1085660,
     "english": "Destiny 2",
     "chinese": "命运 2"
@@ -925,9 +2885,59 @@
     "chinese": "博德之门 3"
   },
   {
+    "appId": 1088710,
+    "english": "Yakuza 3 Remastered",
+    "chinese": "如龙 3"
+  },
+  {
+    "appId": 1088850,
+    "english": "Marvel's Guardians of the Galaxy",
+    "chinese": "漫威银河护卫队"
+  },
+  {
+    "appId": 1089090,
+    "english": "ONE PIECE: PIRATE WARRIORS 4",
+    "chinese": "海贼无双 4"
+  },
+  {
     "appId": 1091500,
     "english": "Cyberpunk 2077",
     "chinese": "赛博朋克 2077"
+  },
+  {
+    "appId": 1092790,
+    "english": "Inscryption",
+    "chinese": "邪恶冥刻"
+  },
+  {
+    "appId": 1096530,
+    "english": "Solasta: Crown of the Magister",
+    "chinese": "索拉斯塔：魔导师之冠"
+  },
+  {
+    "appId": 1097150,
+    "english": "Fall Guys",
+    "chinese": "糖豆人"
+  },
+  {
+    "appId": 1097840,
+    "english": "Gears 5",
+    "chinese": "战争机器 5"
+  },
+  {
+    "appId": 1102190,
+    "english": "Monster Train",
+    "chinese": "怪物火车"
+  },
+  {
+    "appId": 1105500,
+    "english": "Yakuza 4 Remastered",
+    "chinese": "如龙 4"
+  },
+  {
+    "appId": 1105510,
+    "english": "Yakuza 5 Remastered",
+    "chinese": "如龙 5"
   },
   {
     "appId": 1113000,
@@ -940,9 +2950,44 @@
     "chinese": "尼尔：人工生命"
   },
   {
+    "appId": 1120810,
+    "english": "Eastern Exorcist",
+    "chinese": "斩妖行"
+  },
+  {
+    "appId": 1121560,
+    "english": "Atelier Ryza: Ever Darkness & the Secret Hideout",
+    "chinese": "莱莎的炼金工房"
+  },
+  {
+    "appId": 1124300,
+    "english": "HUMANKIND",
+    "chinese": "人类"
+  },
+  {
+    "appId": 1127400,
+    "english": "Mindustry",
+    "chinese": "像素工厂"
+  },
+  {
+    "appId": 1139900,
+    "english": "Ghostrunner",
+    "chinese": "幽灵行者"
+  },
+  {
     "appId": 1142710,
     "english": "Total War: WARHAMMER III",
     "chinese": "全面战争：战锤 3"
+  },
+  {
+    "appId": 1144200,
+    "english": "Ready or Not",
+    "chinese": "严阵以待"
+  },
+  {
+    "appId": 1145350,
+    "english": "Hades II",
+    "chinese": "哈迪斯 2"
   },
   {
     "appId": 1145360,
@@ -950,9 +2995,29 @@
     "chinese": "哈迪斯"
   },
   {
+    "appId": 1147560,
+    "english": "Skul: The Hero Slayer",
+    "chinese": "小骨：英雄杀手"
+  },
+  {
+    "appId": 1149620,
+    "english": "Gas Station Simulator",
+    "chinese": "加油站大亨"
+  },
+  {
+    "appId": 1151340,
+    "english": "Fallout 76",
+    "chinese": "辐射 76"
+  },
+  {
     "appId": 1151640,
     "english": "Horizon Zero Dawn Complete Edition",
     "chinese": "地平线：零之曙光"
+  },
+  {
+    "appId": 1158160,
+    "english": "Coral Island",
+    "chinese": "珊瑚岛"
   },
   {
     "appId": 1158310,
@@ -960,9 +3025,29 @@
     "chinese": "十字军之王 3"
   },
   {
+    "appId": 1158850,
+    "english": "The Great Ace Attorney Chronicles",
+    "chinese": "大逆转裁判 1&2"
+  },
+  {
+    "appId": 1161580,
+    "english": "Hardspace: Shipbreaker",
+    "chinese": "迷走深空：碎舰师"
+  },
+  {
+    "appId": 1162520,
+    "english": "Richman 10",
+    "chinese": "大富翁 10"
+  },
+  {
     "appId": 1167630,
     "english": "Teardown",
     "chinese": "拆迁"
+  },
+  {
+    "appId": 1172380,
+    "english": "STAR WARS Jedi: Fallen Order",
+    "chinese": "星球大战绝地：陨落的武士团"
   },
   {
     "appId": 1172470,
@@ -970,14 +3055,89 @@
     "chinese": "Apex 英雄"
   },
   {
+    "appId": 1172620,
+    "english": "Sea of Thieves",
+    "chinese": "盗贼之海"
+  },
+  {
+    "appId": 1173770,
+    "english": "FINAL FANTASY",
+    "chinese": "最终幻想 1 像素复刻版"
+  },
+  {
+    "appId": 1173780,
+    "english": "FINAL FANTASY II",
+    "chinese": "最终幻想 2 像素复刻版"
+  },
+  {
+    "appId": 1173790,
+    "english": "FINAL FANTASY III",
+    "chinese": "最终幻想 3 像素复刻版"
+  },
+  {
+    "appId": 1173800,
+    "english": "FINAL FANTASY IV",
+    "chinese": "最终幻想 4 像素复刻版"
+  },
+  {
+    "appId": 1173810,
+    "english": "FINAL FANTASY V",
+    "chinese": "最终幻想 5 像素复刻版"
+  },
+  {
+    "appId": 1173820,
+    "english": "FINAL FANTASY VI",
+    "chinese": "最终幻想 6 像素复刻版"
+  },
+  {
     "appId": 1174180,
     "english": "Red Dead Redemption 2",
     "chinese": "荒野大镖客：救赎 2"
   },
   {
+    "appId": 1178490,
+    "english": "ParanormalHK",
+    "chinese": "港诡实录"
+  },
+  {
+    "appId": 1178830,
+    "english": "Bright Memory: Infinite",
+    "chinese": "光明记忆：无限"
+  },
+  {
+    "appId": 1182620,
+    "english": "Impostor Factory",
+    "chinese": "影子工厂"
+  },
+  {
+    "appId": 1184050,
+    "english": "Gears Tactics",
+    "chinese": "战争机器：战术小队"
+  },
+  {
+    "appId": 1184370,
+    "english": "Pathfinder: Wrath of the Righteous",
+    "chinese": "开拓者：正义之怒"
+  },
+  {
+    "appId": 1190000,
+    "english": "Car Mechanic Simulator 2021",
+    "chinese": "汽车修理工模拟 2021"
+  },
+  {
     "appId": 1190460,
     "english": "Death Stranding",
     "chinese": "死亡搁浅"
+  },
+  {
+    "appId": 1190970,
+    "english": "House Flipper 2",
+    "chinese": "房产达人 2"
+  },
+  {
+    "appId": 1194630,
+    "english": "The Dark Pictures Anthology: Little Hope",
+    "chinese": "黑相集：稀望镇"
   },
   {
     "appId": 1196590,
@@ -990,6 +3150,46 @@
     "chinese": "永劫无间"
   },
   {
+    "appId": 1203620,
+    "english": "Enshrouded",
+    "chinese": "雾锁王国"
+  },
+  {
+    "appId": 1205520,
+    "english": "Pentiment",
+    "chinese": "隐迹渐现"
+  },
+  {
+    "appId": 1207650,
+    "english": "Suzerain",
+    "chinese": "君主"
+  },
+  {
+    "appId": 1210320,
+    "english": "Potion Craft",
+    "chinese": "药剂工艺：炼金模拟器"
+  },
+  {
+    "appId": 1213210,
+    "english": "Command & Conquer Remastered Collection",
+    "chinese": "命令与征服：重制版"
+  },
+  {
+    "appId": 1216060,
+    "english": "DNF Duel",
+    "chinese": "DNF 决斗"
+  },
+  {
+    "appId": 1217060,
+    "english": "Gunfire Reborn",
+    "chinese": "枪火重生"
+  },
+  {
+    "appId": 1220010,
+    "english": "Home Behind 2",
+    "chinese": "归家异途 2"
+  },
+  {
     "appId": 1222140,
     "english": "Detroit: Become Human",
     "chinese": "底特律：变人"
@@ -1000,14 +3200,94 @@
     "chinese": "模拟人生 4"
   },
   {
+    "appId": 1222680,
+    "english": "Need for Speed Heat",
+    "chinese": "极品飞车：热度"
+  },
+  {
+    "appId": 1222690,
+    "english": "Dragon Age: Inquisition",
+    "chinese": "龙腾世纪：审判"
+  },
+  {
+    "appId": 1222700,
+    "english": "A Way Out",
+    "chinese": "逃出生天"
+  },
+  {
+    "appId": 1222730,
+    "english": "STAR WARS: Squadrons",
+    "chinese": "星球大战：战机中队"
+  },
+  {
+    "appId": 1225560,
+    "english": "Unravel",
+    "chinese": "毛线小精灵"
+  },
+  {
+    "appId": 1225570,
+    "english": "Unravel Two",
+    "chinese": "毛线小精灵 2"
+  },
+  {
+    "appId": 1229490,
+    "english": "ULTRAKILL",
+    "chinese": "终极杀戮"
+  },
+  {
+    "appId": 1233260,
+    "english": "FAIRY TAIL",
+    "chinese": "妖精的尾巴"
+  },
+  {
+    "appId": 1233570,
+    "english": "Mirror's Edge Catalyst",
+    "chinese": "镜之边缘：催化剂"
+  },
+  {
+    "appId": 1235140,
+    "english": "Yakuza: Like a Dragon",
+    "chinese": "如龙 7：光与暗的去向"
+  },
+  {
+    "appId": 1237320,
+    "english": "Sonic Frontiers",
+    "chinese": "索尼克：未知边境"
+  },
+  {
+    "appId": 1237950,
+    "english": "STAR WARS Battlefront II",
+    "chinese": "星球大战：前线 2"
+  },
+  {
     "appId": 1237970,
     "english": "Titanfall 2",
     "chinese": "泰坦陨落 2"
   },
   {
+    "appId": 1238000,
+    "english": "Mass Effect: Andromeda",
+    "chinese": "质量效应：仙女座"
+  },
+  {
+    "appId": 1238040,
+    "english": "Dragon Age II",
+    "chinese": "龙腾世纪 2"
+  },
+  {
+    "appId": 1238060,
+    "english": "Dead Space 3",
+    "chinese": "死亡空间 3"
+  },
+  {
     "appId": 1238810,
     "english": "Battlefield V",
     "chinese": "战地 5"
+  },
+  {
+    "appId": 1238820,
+    "english": "Battlefield 3",
+    "chinese": "战地 3"
   },
   {
     "appId": 1238840,
@@ -1020,9 +3300,24 @@
     "chinese": "战地 4"
   },
   {
+    "appId": 1238880,
+    "english": "Battlefield Hardline",
+    "chinese": "战地：硬仗"
+  },
+  {
     "appId": 1240440,
     "english": "Halo Infinite",
     "chinese": "光环：无限"
+  },
+  {
+    "appId": 1244090,
+    "english": "Sea of Stars",
+    "chinese": "星之海"
+  },
+  {
+    "appId": 1244460,
+    "english": "Jurassic World Evolution 2",
+    "chinese": "侏罗纪世界：进化 2"
   },
   {
     "appId": 1245620,
@@ -1030,9 +3325,49 @@
     "chinese": "艾尔登法环"
   },
   {
+    "appId": 1248130,
+    "english": "Farming Simulator 22",
+    "chinese": "模拟农场 22"
+  },
+  {
+    "appId": 1249800,
+    "english": "Xuan-Yuan Sword VII",
+    "chinese": "轩辕剑 7"
+  },
+  {
     "appId": 1250410,
     "english": "Microsoft Flight Simulator",
     "chinese": "微软模拟飞行"
+  },
+  {
+    "appId": 1252330,
+    "english": "DEATHLOOP",
+    "chinese": "死亡循环"
+  },
+  {
+    "appId": 1257290,
+    "english": "Atelier Ryza 2: Lost Legends & the Secret Fairy",
+    "chinese": "莱莎的炼金工房 2"
+  },
+  {
+    "appId": 1259420,
+    "english": "Days Gone",
+    "chinese": "往日不再"
+  },
+  {
+    "appId": 1260320,
+    "english": "Party Animals",
+    "chinese": "猛兽派对"
+  },
+  {
+    "appId": 1262240,
+    "english": "Plants vs. Zombies: Battle for Neighborville",
+    "chinese": "植物大战僵尸：和睦小镇保卫战"
+  },
+  {
+    "appId": 1262580,
+    "english": "Need for Speed Payback",
+    "chinese": "极品飞车：复仇"
   },
   {
     "appId": 1272080,
@@ -1040,9 +3375,64 @@
     "chinese": "收获日 3"
   },
   {
+    "appId": 1277400,
+    "english": "Monster Hunter Stories 2: Wings of Ruin",
+    "chinese": "怪物猎人物语 2：毁灭之翼"
+  },
+  {
+    "appId": 1281590,
+    "english": "The Dark Pictures Anthology: House of Ashes",
+    "chinese": "黑相集：灰冥界"
+  },
+  {
+    "appId": 1282100,
+    "english": "Remnant II",
+    "chinese": "遗迹 2"
+  },
+  {
+    "appId": 1282730,
+    "english": "Loop Hero",
+    "chinese": "循环勇者"
+  },
+  {
+    "appId": 1285190,
+    "english": "Borderlands 4",
+    "chinese": "无主之地 4"
+  },
+  {
+    "appId": 1286320,
+    "english": "Exoprimal",
+    "chinese": "恐龙浩劫"
+  },
+  {
+    "appId": 1286680,
+    "english": "Tiny Tina's Wonderlands",
+    "chinese": "小缇娜的奇幻之地"
+  },
+  {
+    "appId": 1288310,
+    "english": "Firework",
+    "chinese": "烟火"
+  },
+  {
+    "appId": 1290000,
+    "english": "PowerWash Simulator",
+    "chinese": "冲就完事模拟器"
+  },
+  {
+    "appId": 1293160,
+    "english": "The Medium",
+    "chinese": "灵媒"
+  },
+  {
     "appId": 1293830,
     "english": "Forza Horizon 4",
     "chinese": "极限竞速：地平线 4"
+  },
+  {
+    "appId": 1295510,
+    "english": "DRAGON QUEST XI S: Echoes of an Elusive Age",
+    "chinese": "勇者斗恶龙 11 S"
   },
   {
     "appId": 1295660,
@@ -1050,9 +3440,49 @@
     "chinese": "文明 7"
   },
   {
+    "appId": 1296610,
+    "english": "Peglin",
+    "chinese": "哥布林弹球"
+  },
+  {
+    "appId": 1296830,
+    "english": "Warm Snow",
+    "chinese": "暖雪"
+  },
+  {
+    "appId": 1304930,
+    "english": "The Outlast Trials",
+    "chinese": "逃生：试炼"
+  },
+  {
+    "appId": 1307710,
+    "english": "GRID Legends",
+    "chinese": "超级房车赛：传奇"
+  },
+  {
     "appId": 1313140,
     "english": "Cult of the Lamb",
     "chinese": "咩咩启示录"
+  },
+  {
+    "appId": 1318690,
+    "english": "shapez",
+    "chinese": "形状工厂"
+  },
+  {
+    "appId": 1325200,
+    "english": "Nioh 2",
+    "chinese": "仁王 2"
+  },
+  {
+    "appId": 1326470,
+    "english": "Sons Of The Forest",
+    "chinese": "森林之子"
+  },
+  {
+    "appId": 1328660,
+    "english": "Need for Speed Hot Pursuit Remastered",
+    "chinese": "极品飞车：热力追踪重制版"
   },
   {
     "appId": 1328670,
@@ -1060,9 +3490,44 @@
     "chinese": "质量效应：传奇版"
   },
   {
+    "appId": 1330470,
+    "english": "F.I.S.T.: Forged In Shadow Torch",
+    "chinese": "暗影火炬城"
+  },
+  {
     "appId": 1332010,
     "english": "Stray",
     "chinese": "迷失"
+  },
+  {
+    "appId": 1334040,
+    "english": "Paper Dolls 2",
+    "chinese": "纸人 2"
+  },
+  {
+    "appId": 1336490,
+    "english": "Against the Storm",
+    "chinese": "风暴之城"
+  },
+  {
+    "appId": 1337520,
+    "english": "Risk of Rain Returns",
+    "chinese": "雨中冒险：回归"
+  },
+  {
+    "appId": 1340990,
+    "english": "Rise of the Ronin",
+    "chinese": "浪人崛起"
+  },
+  {
+    "appId": 1341820,
+    "english": "As Dusk Falls",
+    "chinese": "暮色降临"
+  },
+  {
+    "appId": 1342260,
+    "english": "SAMURAI SHODOWN",
+    "chinese": "侍魂：晓"
   },
   {
     "appId": 1361210,
@@ -1085,9 +3550,24 @@
     "chinese": "戴森球计划"
   },
   {
+    "appId": 1369630,
+    "english": "ENDER LILIES: Quietus of the Knights",
+    "chinese": "终焉莉莉：骑士寂夜"
+  },
+  {
+    "appId": 1371580,
+    "english": "Myth of Empires",
+    "chinese": "帝国神话"
+  },
+  {
     "appId": 1372110,
-    "english": "Back to the Dawn",
-    "chinese": "动物迷城"
+    "english": "JoJo's Bizarre Adventure: All-Star Battle R",
+    "chinese": "JOJO 的奇妙冒险：群星之战重制版"
+  },
+  {
+    "appId": 1375400,
+    "english": "Ghosts 'n Goblins Resurrection",
+    "chinese": "魔界村：重生"
   },
   {
     "appId": 1382330,
@@ -1095,9 +3575,24 @@
     "chinese": "女神异闻录 5 乱战：魅影攻手"
   },
   {
-    "appId": 1424330,
-    "english": "Bright Memory: Infinite",
-    "chinese": "光明记忆：无限"
+    "appId": 1384160,
+    "english": "GUILTY GEAR -STRIVE-",
+    "chinese": "罪恶装备：奋战"
+  },
+  {
+    "appId": 1388590,
+    "english": "Yakuza 6: The Song of Life",
+    "chinese": "如龙 6：生命诗篇"
+  },
+  {
+    "appId": 1407200,
+    "english": "World of Tanks",
+    "chinese": "坦克世界"
+  },
+  {
+    "appId": 1413480,
+    "english": "Shin Megami Tensei III Nocturne HD Remaster",
+    "chinese": "真·女神转生 3：夜曲高清版"
   },
   {
     "appId": 1426210,
@@ -1105,14 +3600,54 @@
     "chinese": "双人成行"
   },
   {
+    "appId": 1430190,
+    "english": "Killing Floor 3",
+    "chinese": "杀戮空间 3"
+  },
+  {
+    "appId": 1432860,
+    "english": "Sun Haven",
+    "chinese": "太阳港"
+  },
+  {
     "appId": 1446780,
     "english": "Monster Hunter Rise",
     "chinese": "怪物猎人：崛起"
   },
   {
+    "appId": 1448440,
+    "english": "Wo Long: Fallen Dynasty",
+    "chinese": "卧龙：苍天陨落"
+  },
+  {
+    "appId": 1449200,
+    "english": "AI: THE SOMNIUM FILES - nirvanA Initiative",
+    "chinese": "AI：梦境档案 涅槃肇始"
+  },
+  {
+    "appId": 1449850,
+    "english": "Yu-Gi-Oh! Master Duel",
+    "chinese": "游戏王：大师决斗"
+  },
+  {
+    "appId": 1458140,
+    "english": "Pacific Drive",
+    "chinese": "超自然车旅"
+  },
+  {
     "appId": 1462040,
     "english": "FINAL FANTASY VII REMAKE INTERGRADE",
     "chinese": "最终幻想 7 重制版"
+  },
+  {
+    "appId": 1465360,
+    "english": "SnowRunner",
+    "chinese": "雪地奔驰"
+  },
+  {
+    "appId": 1466640,
+    "english": "Road 96",
+    "chinese": "九十六号公路"
   },
   {
     "appId": 1466860,
@@ -1125,9 +3660,49 @@
     "chinese": "鬼谷八荒"
   },
   {
+    "appId": 1475810,
+    "english": "Ghostwire: Tokyo",
+    "chinese": "幽灵线：东京"
+  },
+  {
+    "appId": 1490890,
+    "english": "Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles",
+    "chinese": "鬼灭之刃：火之神血风谭"
+  },
+  {
+    "appId": 1498570,
+    "english": "THE KING OF FIGHTERS XV",
+    "chinese": "拳皇 15"
+  },
+  {
     "appId": 1517290,
     "english": "Battlefield 2042",
     "chinese": "战地 2042"
+  },
+  {
+    "appId": 1527950,
+    "english": "Wartales",
+    "chinese": "战争传说"
+  },
+  {
+    "appId": 1533420,
+    "english": "Neon White",
+    "chinese": "霓虹白客"
+  },
+  {
+    "appId": 1543030,
+    "english": "Sword and Fairy 7",
+    "chinese": "仙剑奇侠传 7"
+  },
+  {
+    "appId": 1547000,
+    "english": "Grand Theft Auto: San Andreas – The Definitive Edition",
+    "chinese": "侠盗猎车手：圣安地列斯终极版"
+  },
+  {
+    "appId": 1549970,
+    "english": "Aliens: Fireteam Elite",
+    "chinese": "异形：火力小队精英"
   },
   {
     "appId": 1551360,
@@ -1135,19 +3710,79 @@
     "chinese": "极限竞速：地平线 5"
   },
   {
+    "appId": 1552550,
+    "english": "Castlevania Advance Collection",
+    "chinese": "恶魔城：高级收藏集"
+  },
+  {
+    "appId": 1559390,
+    "english": "Fate Seeker II",
+    "chinese": "天命奇御 2"
+  },
+  {
+    "appId": 1562430,
+    "english": "DREDGE",
+    "chinese": "渔帆暗涌"
+  },
+  {
+    "appId": 1567020,
+    "english": "The Dark Pictures Anthology: The Devil in Me",
+    "chinese": "黑相集：心中魔"
+  },
+  {
+    "appId": 1568590,
+    "english": "Goose Goose Duck",
+    "chinese": "鹅鸭杀"
+  },
+  {
+    "appId": 1577120,
+    "english": "The Quarry",
+    "chinese": "采石场惊魂"
+  },
+  {
+    "appId": 1580780,
+    "english": "NINJA GAIDEN Sigma",
+    "chinese": "忍者龙剑传 Σ"
+  },
+  {
+    "appId": 1591530,
+    "english": "SAMURAI WARRIORS 5",
+    "chinese": "战国无双 5"
+  },
+  {
     "appId": 1593500,
     "english": "God of War",
     "chinese": "战神"
   },
   {
-    "appId": 1598020,
-    "english": "Cities: Skylines II",
-    "chinese": "城市：天际线 2"
-  },
-  {
     "appId": 1599340,
     "english": "Lost Ark",
     "chinese": "命运方舟"
+  },
+  {
+    "appId": 1599600,
+    "english": "PlateUp!",
+    "chinese": "速速上菜"
+  },
+  {
+    "appId": 1599660,
+    "english": "Sackboy: A Big Adventure",
+    "chinese": "麻布仔大冒险"
+  },
+  {
+    "appId": 1601580,
+    "english": "Frostpunk 2",
+    "chinese": "冰汽时代 2"
+  },
+  {
+    "appId": 1602010,
+    "english": "Persona 4 Arena Ultimax",
+    "chinese": "女神异闻录 4 无敌究极背桥摔"
+  },
+  {
+    "appId": 1604030,
+    "english": "V Rising",
+    "chinese": "夜族崛起"
   },
   {
     "appId": 1621690,
@@ -1160,9 +3795,64 @@
     "chinese": "幻兽帕鲁"
   },
   {
+    "appId": 1627720,
+    "english": "Lies of P",
+    "chinese": "匹诺曹的谎言"
+  },
+  {
+    "appId": 1633850,
+    "english": "Jianghu Simulator",
+    "chinese": "模拟江湖"
+  },
+  {
+    "appId": 1649240,
+    "english": "Returnal",
+    "chinese": "死亡回归"
+  },
+  {
+    "appId": 1657630,
+    "english": "Slime Rancher 2",
+    "chinese": "史莱姆牧场 2"
+  },
+  {
     "appId": 1659040,
     "english": "HITMAN World of Assassination",
     "chinese": "杀手：暗杀世界"
+  },
+  {
+    "appId": 1659420,
+    "english": "UNCHARTED: Legacy of Thieves Collection",
+    "chinese": "神秘海域：盗贼传奇合辑"
+  },
+  {
+    "appId": 1669000,
+    "english": "Age of Wonders 4",
+    "chinese": "奇迹时代 4"
+  },
+  {
+    "appId": 1671200,
+    "english": "Honkai Impact 3rd",
+    "chinese": "崩坏 3"
+  },
+  {
+    "appId": 1671210,
+    "english": "DELTARUNE",
+    "chinese": "三角符文"
+  },
+  {
+    "appId": 1672970,
+    "english": "Minecraft Dungeons",
+    "chinese": "我的世界：地下城"
+  },
+  {
+    "appId": 1677280,
+    "english": "Company of Heroes 3",
+    "chinese": "英雄连 3"
+  },
+  {
+    "appId": 1680880,
+    "english": "Forspoken",
+    "chinese": "魔咒之地"
   },
   {
     "appId": 1687950,
@@ -1170,9 +3860,44 @@
     "chinese": "女神异闻录 5 皇家版"
   },
   {
+    "appId": 1693980,
+    "english": "Dead Space",
+    "chinese": "死亡空间"
+  },
+  {
+    "appId": 1696440,
+    "english": "The Matchless Kungfu",
+    "chinese": "绝世好武功"
+  },
+  {
+    "appId": 1703340,
+    "english": "The Stanley Parable: Ultra Deluxe",
+    "chinese": "史丹利的寓言：终极豪华版"
+  },
+  {
     "appId": 1716740,
     "english": "Starfield",
     "chinese": "星空"
+  },
+  {
+    "appId": 1721470,
+    "english": "Poppy Playtime",
+    "chinese": "波比的游戏时间"
+  },
+  {
+    "appId": 1732190,
+    "english": "FATAL FRAME / PROJECT ZERO: Maiden of Black Water",
+    "chinese": "零：濡鸦之巫女"
+  },
+  {
+    "appId": 1735700,
+    "english": "Back to the Dawn",
+    "chinese": "动物迷城"
+  },
+  {
+    "appId": 1761390,
+    "english": "Hatsune Miku: Project DIVA Mega Mix+",
+    "chinese": "初音未来：歌姬计划"
   },
   {
     "appId": 1771300,
@@ -1180,9 +3905,24 @@
     "chinese": "天国：拯救 2"
   },
   {
+    "appId": 1774580,
+    "english": "STAR WARS Jedi: Survivor",
+    "chinese": "星球大战绝地：幸存者"
+  },
+  {
+    "appId": 1777620,
+    "english": "Soul Hackers 2",
+    "chinese": "灵魂骇客 2"
+  },
+  {
     "appId": 1778820,
     "english": "TEKKEN 8",
     "chinese": "铁拳 8"
+  },
+  {
+    "appId": 1790600,
+    "english": "DRAGON BALL: Sparking! ZERO",
+    "chinese": "龙珠：电光炸裂！ZERO"
   },
   {
     "appId": 1794680,
@@ -1190,9 +3930,29 @@
     "chinese": "吸血鬼幸存者"
   },
   {
+    "appId": 1794960,
+    "english": "Sonic Origins",
+    "chinese": "索尼克：起源"
+  },
+  {
+    "appId": 1805480,
+    "english": "Like a Dragon: Ishin!",
+    "chinese": "如龙：维新！极"
+  },
+  {
+    "appId": 1809700,
+    "english": "Persona 3 Portable",
+    "chinese": "女神异闻录 3 携带版"
+  },
+  {
     "appId": 1817070,
     "english": "Marvel's Spider-Man Remastered",
     "chinese": "漫威蜘蛛侠：重制版"
+  },
+  {
+    "appId": 1817190,
+    "english": "Marvel's Spider-Man: Miles Morales",
+    "chinese": "漫威蜘蛛侠：迈尔斯·莫拉莱斯"
   },
   {
     "appId": 1817230,
@@ -1200,9 +3960,69 @@
     "chinese": "完美音浪"
   },
   {
+    "appId": 1824220,
+    "english": "Chivalry 2",
+    "chinese": "骑士 2"
+  },
+  {
+    "appId": 1845910,
+    "english": "Dragon Age: The Veilguard",
+    "chinese": "龙腾世纪：影障守护者"
+  },
+  {
+    "appId": 1846380,
+    "english": "Need for Speed Unbound",
+    "chinese": "极品飞车：不羁"
+  },
+  {
+    "appId": 1850510,
+    "english": "TRIANGLE STRATEGY",
+    "chinese": "三角战略"
+  },
+  {
+    "appId": 1850570,
+    "english": "DEATH STRANDING DIRECTOR'S CUT",
+    "chinese": "死亡搁浅：导演剪辑版"
+  },
+  {
+    "appId": 1858630,
+    "english": "SWORD ART ONLINE Fractured Daydream",
+    "chinese": "刀剑神域：碎梦边境"
+  },
+  {
     "appId": 1868140,
     "english": "Dave the Diver",
     "chinese": "潜水员戴夫"
+  },
+  {
+    "appId": 1874000,
+    "english": "Life is Strange: Double Exposure",
+    "chinese": "奇异人生：双重曝光"
+  },
+  {
+    "appId": 1874880,
+    "english": "Arma Reforger",
+    "chinese": "武装突袭：重铸者"
+  },
+  {
+    "appId": 1875830,
+    "english": "Shin Megami Tensei V: Vengeance",
+    "chinese": "真·女神转生 5：复仇"
+  },
+  {
+    "appId": 1876890,
+    "english": "Wandering Sword",
+    "chinese": "逸剑风云决"
+  },
+  {
+    "appId": 1880330,
+    "english": "Sanfu",
+    "chinese": "三伏"
+  },
+  {
+    "appId": 1888160,
+    "english": "ARMORED CORE VI FIRES OF RUBICON",
+    "chinese": "装甲核心 6：境界天火"
   },
   {
     "appId": 1888930,
@@ -1210,9 +4030,74 @@
     "chinese": "最后生还者 第一部"
   },
   {
+    "appId": 1895880,
+    "english": "Ratchet & Clank: Rift Apart",
+    "chinese": "瑞奇与叮当：时空跳转"
+  },
+  {
     "appId": 1903340,
     "english": "Clair Obscur: Expedition 33",
     "chinese": "光与影：33 号远征队"
+  },
+  {
+    "appId": 1928420,
+    "english": "Farlight 84",
+    "chinese": "远光 84"
+  },
+  {
+    "appId": 1928870,
+    "english": "Minecraft Legends",
+    "chinese": "我的世界：传奇"
+  },
+  {
+    "appId": 1929610,
+    "english": "Demonologist",
+    "chinese": "恶魔学家"
+  },
+  {
+    "appId": 1934680,
+    "english": "Age of Mythology: Retold",
+    "chinese": "神话时代：重述版"
+  },
+  {
+    "appId": 1937780,
+    "english": "Total War: PHARAOH",
+    "chinese": "全面战争：法老"
+  },
+  {
+    "appId": 1938010,
+    "english": "WILD HEARTS",
+    "chinese": "狂野之心"
+  },
+  {
+    "appId": 1938090,
+    "english": "Call of Duty",
+    "chinese": "使命召唤"
+  },
+  {
+    "appId": 1940340,
+    "english": "Darkest Dungeon II",
+    "chinese": "暗黑地牢 2"
+  },
+  {
+    "appId": 1942280,
+    "english": "Brotato",
+    "chinese": "土豆兄弟"
+  },
+  {
+    "appId": 1944430,
+    "english": "Amnesia: The Bunker",
+    "chinese": "失忆症：地堡"
+  },
+  {
+    "appId": 1948980,
+    "english": "Hero's Adventure: Road to Passion",
+    "chinese": "大侠立志传"
+  },
+  {
+    "appId": 1963210,
+    "english": "VALKYRIE ELYSIUM",
+    "chinese": "女武神：极乐世界"
   },
   {
     "appId": 1966720,
@@ -1220,14 +4105,59 @@
     "chinese": "致命公司"
   },
   {
+    "appId": 1967430,
+    "english": "Ghost Trick: Phantom Detective",
+    "chinese": "幽灵诡计：幻影侦探"
+  },
+  {
+    "appId": 1971650,
+    "english": "OCTOPATH TRAVELER II",
+    "chinese": "八方旅人 2"
+  },
+  {
     "appId": 1971870,
     "english": "Mortal Kombat 1",
     "chinese": "真人快打 1"
   },
   {
+    "appId": 1989270,
+    "english": "Slay the Princess",
+    "chinese": "杀死公主"
+  },
+  {
+    "appId": 1999770,
+    "english": "Atelier Ryza 3: Alchemist of the End & the Secret Key",
+    "chinese": "莱莎的炼金工房 3"
+  },
+  {
     "appId": 2000950,
-    "english": "Call of Duty: Modern Warfare II",
-    "chinese": "使命召唤：现代战争 2"
+    "english": "Call of Duty: Modern Warfare",
+    "chinese": "使命召唤：现代战争"
+  },
+  {
+    "appId": 2001120,
+    "english": "Split Fiction",
+    "chinese": "双影奇境"
+  },
+  {
+    "appId": 2005010,
+    "english": "Warhammer 40,000: Boltgun",
+    "chinese": "战锤 40K：爆矢枪"
+  },
+  {
+    "appId": 2009100,
+    "english": "Immortals of Aveum",
+    "chinese": "不朽者传奇"
+  },
+  {
+    "appId": 2014380,
+    "english": "LIVE A LIVE",
+    "chinese": "时空勇士"
+  },
+  {
+    "appId": 2022670,
+    "english": "Sonic Superstars",
+    "chinese": "索尼克：超级巨星"
   },
   {
     "appId": 2050650,
@@ -1240,9 +4170,59 @@
     "chinese": "龙之信条 2"
   },
   {
+    "appId": 2055290,
+    "english": "Sonic Colors: Ultimate",
+    "chinese": "索尼克：缤纷色彩终极版"
+  },
+  {
+    "appId": 2058180,
+    "english": "Judgment",
+    "chinese": "审判之眼：死神的遗言"
+  },
+  {
+    "appId": 2058190,
+    "english": "Lost Judgment",
+    "chinese": "审判之逝：湮灭的记忆"
+  },
+  {
+    "appId": 2060130,
+    "english": "Return to Monkey Island",
+    "chinese": "重返猴岛"
+  },
+  {
+    "appId": 2072450,
+    "english": "Like a Dragon: Infinite Wealth",
+    "chinese": "如龙 8"
+  },
+  {
+    "appId": 2074920,
+    "english": "The First Descendant",
+    "chinese": "第一后裔"
+  },
+  {
+    "appId": 2084000,
+    "english": "Shogun Showdown",
+    "chinese": "将军对决"
+  },
+  {
+    "appId": 2096610,
+    "english": "Crysis 3 Remastered",
+    "chinese": "孤岛危机 3：重制版"
+  },
+  {
+    "appId": 2114740,
+    "english": "Blasphemous 2",
+    "chinese": "神之亵渎 2"
+  },
+  {
     "appId": 2124490,
     "english": "SILENT HILL 2",
     "chinese": "寂静岭 2"
+  },
+  {
+    "appId": 2130460,
+    "english": "FATAL FRAME / PROJECT ZERO: Mask of the Lunar Eclipse",
+    "chinese": "零：月蚀的假面"
   },
   {
     "appId": 2138710,
@@ -1250,9 +4230,54 @@
     "chinese": "师父"
   },
   {
+    "appId": 2139460,
+    "english": "Once Human",
+    "chinese": "七日世界"
+  },
+  {
+    "appId": 2144740,
+    "english": "Ghostrunner 2",
+    "chinese": "幽灵行者 2"
+  },
+  {
+    "appId": 2157560,
+    "english": "Granblue Fantasy Versus: Rising",
+    "chinese": "碧蓝幻想 Versus：崛起"
+  },
+  {
     "appId": 2161700,
     "english": "Persona 3 Reload",
     "chinese": "女神异闻录 3 Reload"
+  },
+  {
+    "appId": 2172010,
+    "english": "Until Dawn",
+    "chinese": "直到黎明"
+  },
+  {
+    "appId": 2183900,
+    "english": "Warhammer 40,000: Space Marine 2",
+    "chinese": "战锤 40K：星际战士 2"
+  },
+  {
+    "appId": 2185060,
+    "english": "Two Point Museum",
+    "chinese": "双点博物馆"
+  },
+  {
+    "appId": 2186680,
+    "english": "Warhammer 40,000: Rogue Trader",
+    "chinese": "战锤 40K：行商浪人"
+  },
+  {
+    "appId": 2187220,
+    "english": "Apollo Justice: Ace Attorney Trilogy",
+    "chinese": "逆转裁判 456：王泥喜精选集"
+  },
+  {
+    "appId": 2195250,
+    "english": "EA SPORTS FC 24",
+    "chinese": "EA SPORTS FC 24 足球"
   },
   {
     "appId": 2208920,
@@ -1265,9 +4290,59 @@
     "chinese": "对马岛之魂"
   },
   {
+    "appId": 2221490,
+    "english": "Tom Clancy's The Division 2",
+    "chinese": "全境封锁 2"
+  },
+  {
+    "appId": 2235020,
+    "english": "Contra: Operation Galuga",
+    "chinese": "魂斗罗：加鲁加行动"
+  },
+  {
+    "appId": 2238900,
+    "english": "STAR OCEAN THE SECOND STORY R",
+    "chinese": "星之海洋：第二个故事 R"
+  },
+  {
+    "appId": 2239550,
+    "english": "Watch Dogs: Legion",
+    "chinese": "看门狗：军团"
+  },
+  {
     "appId": 2246340,
     "english": "Monster Hunter Wilds",
     "chinese": "怪物猎人：荒野"
+  },
+  {
+    "appId": 2252570,
+    "english": "Football Manager 2024",
+    "chinese": "足球经理 2024"
+  },
+  {
+    "appId": 2254740,
+    "english": "Persona 5 Tactica",
+    "chinese": "女神异闻录 5：战略版"
+  },
+  {
+    "appId": 2277560,
+    "english": "WUCHANG: Fallen Feathers",
+    "chinese": "明末：渊虚之羽"
+  },
+  {
+    "appId": 2288630,
+    "english": "Taiko no Tatsujin: Rhythm Festival",
+    "chinese": "太鼓之达人：咚咚雷音祭"
+  },
+  {
+    "appId": 2290180,
+    "english": "Riders Republic",
+    "chinese": "极限国度"
+  },
+  {
+    "appId": 2300320,
+    "english": "Farming Simulator 25",
+    "chinese": "模拟农场 25"
   },
   {
     "appId": 2322010,
@@ -1275,9 +4350,19 @@
     "chinese": "战神：诸神黄昏"
   },
   {
+    "appId": 2325290,
+    "english": "Sky: Children of the Light",
+    "chinese": "光·遇"
+  },
+  {
     "appId": 2344520,
     "english": "Diablo IV",
     "chinese": "暗黑破坏神 4"
+  },
+  {
+    "appId": 2357570,
+    "english": "Overwatch 2",
+    "chinese": "守望先锋 2"
   },
   {
     "appId": 2358720,
@@ -1290,14 +4375,79 @@
     "chinese": "孤岛惊魂 6"
   },
   {
+    "appId": 2369900,
+    "english": "Castlevania Dominus Collection",
+    "chinese": "恶魔城：多米纳斯合集"
+  },
+  {
+    "appId": 2375550,
+    "english": "Like a Dragon Gaiden: The Man Who Erased His Name",
+    "chinese": "如龙 7 外传：无名之龙"
+  },
+  {
     "appId": 2379780,
     "english": "Balatro",
     "chinese": "小丑牌"
   },
   {
+    "appId": 2384580,
+    "english": "DYNASTY WARRIORS: ORIGINS",
+    "chinese": "真·三国无双：起源"
+  },
+  {
     "appId": 2420110,
     "english": "Horizon Forbidden West Complete Edition",
     "chinese": "地平线 西之绝境"
+  },
+  {
+    "appId": 2427700,
+    "english": "Backpack Battles",
+    "chinese": "背包乱斗"
+  },
+  {
+    "appId": 2440510,
+    "english": "Forza Motorsport",
+    "chinese": "极限竞速"
+  },
+  {
+    "appId": 2445690,
+    "english": "Lost Castle 2",
+    "chinese": "失落城堡 2"
+  },
+  {
+    "appId": 2455640,
+    "english": "Romancing SaGa 2: Revenge of the Seven",
+    "chinese": "浪漫沙加 2：七英雄的复仇"
+  },
+  {
+    "appId": 2457220,
+    "english": "Avowed",
+    "chinese": "宣誓"
+  },
+  {
+    "appId": 2478970,
+    "english": "Tomb Raider I-III Remastered",
+    "chinese": "古墓丽影 1-3 重制版"
+  },
+  {
+    "appId": 2490990,
+    "english": "Visions of Mana",
+    "chinese": "圣剑传说：玛娜幻象"
+  },
+  {
+    "appId": 2507950,
+    "english": "Delta Force",
+    "chinese": "三角洲行动"
+  },
+  {
+    "appId": 2510710,
+    "english": "Kunitsu-Gami: Path of the Goddess",
+    "chinese": "祇：女神之路"
+  },
+  {
+    "appId": 2513280,
+    "english": "Sonic X Shadow Generations",
+    "chinese": "索尼克×夏特 世代重启"
   },
   {
     "appId": 2515020,
@@ -1311,8 +4461,13 @@
   },
   {
     "appId": 2527390,
-    "english": "Dead Space",
-    "chinese": "死亡空间"
+    "english": "Dead Rising Deluxe Remaster",
+    "chinese": "丧尸围城：豪华复刻版"
+  },
+  {
+    "appId": 2527500,
+    "english": "MiSide",
+    "chinese": "米塔"
   },
   {
     "appId": 2531310,
@@ -1320,14 +4475,59 @@
     "chinese": "最后生还者 第二部"
   },
   {
+    "appId": 2537590,
+    "english": "Microsoft Flight Simulator 2024",
+    "chinese": "微软模拟飞行 2024"
+  },
+  {
+    "appId": 2552430,
+    "english": "KINGDOM HEARTS HD 1.5+2.5 ReMIX",
+    "chinese": "王国之心 HD 1.5+2.5"
+  },
+  {
+    "appId": 2552450,
+    "english": "KINGDOM HEARTS III",
+    "chinese": "王国之心 3"
+  },
+  {
+    "appId": 2584990,
+    "english": "Shadowverse: Worlds Beyond",
+    "chinese": "影之诗：超凡世界"
+  },
+  {
+    "appId": 2622380,
+    "english": "ELDEN RING NIGHTREIGN",
+    "chinese": "艾尔登法环：黑夜君临"
+  },
+  {
     "appId": 2651280,
     "english": "Marvel's Spider-Man 2",
     "chinese": "漫威蜘蛛侠 2"
   },
   {
+    "appId": 2668080,
+    "english": "Snowbreak: Containment Zone",
+    "chinese": "尘白禁区"
+  },
+  {
+    "appId": 2668510,
+    "english": "Red Dead Redemption",
+    "chinese": "荒野大镖客：救赎"
+  },
+  {
     "appId": 2669320,
-    "english": "EA SPORTS FC 24",
-    "chinese": "EA SPORTS FC 24 足球"
+    "english": "EA SPORTS FC 25",
+    "chinese": "EA SPORTS FC 25 足球"
+  },
+  {
+    "appId": 2670630,
+    "english": "Supermarket Simulator",
+    "chinese": "超市模拟器"
+  },
+  {
+    "appId": 2677660,
+    "english": "Indiana Jones and the Great Circle",
+    "chinese": "夺宝奇兵：古老之圈"
   },
   {
     "appId": 2679460,
@@ -1340,6 +4540,21 @@
     "chinese": "流放之路 2"
   },
   {
+    "appId": 2698940,
+    "english": "The Crew Motorfest",
+    "chinese": "飙酷车神：轰鸣盛典"
+  },
+  {
+    "appId": 2701660,
+    "english": "DRAGON QUEST III HD-2D Remake",
+    "chinese": "勇者斗恶龙 3 HD-2D 重制版"
+  },
+  {
+    "appId": 2751000,
+    "english": "Prince of Persia: The Lost Crown",
+    "chinese": "波斯王子：失落的王冠"
+  },
+  {
     "appId": 2767030,
     "english": "Marvel Rivals",
     "chinese": "漫威争锋"
@@ -1350,9 +4565,19 @@
     "chinese": "战地 6"
   },
   {
+    "appId": 2835570,
+    "english": "Buckshot Roulette",
+    "chinese": "恶魔轮盘"
+  },
+  {
     "appId": 2881650,
     "english": "Content Warning",
-    "chinese": "内容警告"
+    "chinese": "前方高能"
+  },
+  {
+    "appId": 2909400,
+    "english": "FINAL FANTASY VII REBIRTH",
+    "chinese": "最终幻想 7 重生"
   },
   {
     "appId": 2933620,
@@ -1366,7 +4591,37 @@
   },
   {
     "appId": 3035570,
+    "english": "Assassin's Creed Mirage",
+    "chinese": "刺客信条：幻景"
+  },
+  {
+    "appId": 3061810,
+    "english": "Like a Dragon: Pirate Yakuza in Hawaii",
+    "chinese": "如龙 8 外传：夏威夷海盗"
+  },
+  {
+    "appId": 3159330,
     "english": "Assassin's Creed Shadows",
     "chinese": "刺客信条：影"
+  },
+  {
+    "appId": 3224770,
+    "english": "Umamusume: Pretty Derby",
+    "chinese": "赛马娘"
+  },
+  {
+    "appId": 3489700,
+    "english": "Stellar Blade",
+    "chinese": "剑星"
+  },
+  {
+    "appId": 3513350,
+    "english": "Wuthering Waves",
+    "chinese": "鸣潮"
+  },
+  {
+    "appId": 3837340,
+    "english": "FINAL FANTASY VII",
+    "chinese": "最终幻想 7"
   }
 ]

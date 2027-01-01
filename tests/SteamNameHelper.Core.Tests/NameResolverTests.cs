@@ -5,25 +5,22 @@ namespace SteamNameHelper.Core.Tests;
 public class NameResolverTests
 {
     [Fact]
-    public void PriorityCustomOverBuiltInOverStore()
+    public void PriorityCustomOverBuiltIn()
     {
         var resolver = new NameResolver(
-            new Dictionary<uint, string> { [730] = "我的反恐", [570] = "" },
-            new Dictionary<uint, string> { [730] = "商店反恐", [570] = "商店刀塔", [4000000001] = "商店游戏" });
+            new Dictionary<uint, string> { [730] = "我的反恐", [570] = "" });
 
         Assert.Equal(("我的反恐", NameSource.Custom), resolver.ResolveChinese(730));
-        // 自定义为空视为无，落到内置（570 内置「刀塔 2」），不落商店。
+        // 自定义为空视为无，落到内置（570 内置「刀塔 2」）。
         Assert.Equal(("刀塔 2", NameSource.BuiltIn), resolver.ResolveChinese(570));
-        // 4000000001 不可能在内置词表中，只能来自商店缓存。
-        Assert.Equal(("商店游戏", NameSource.Store), resolver.ResolveChinese(4000000001));
+        // 不在自定义与内置词表中的 appid 无译名。
         Assert.Equal((null, NameSource.None), resolver.ResolveChinese(999999));
     }
 
     [Fact]
     public void BuiltInOnly()
     {
-        var resolver = new NameResolver(
-            new Dictionary<uint, string>(), new Dictionary<uint, string>());
+        var resolver = new NameResolver(new Dictionary<uint, string>());
         (string? chinese, NameSource source) = resolver.ResolveChinese(730);
         Assert.Equal("反恐精英 2", chinese);
         Assert.Equal(NameSource.BuiltIn, source);

@@ -52,7 +52,6 @@ public partial class GameRowViewModel : ObservableObject
     {
         NameSource.Custom => "自定义",
         NameSource.BuiltIn => "内置词表",
-        NameSource.Store => "商店",
         _ => "无",
     };
 
@@ -87,7 +86,7 @@ public partial class GameRowViewModel : ObservableObject
     public string TargetFilesText =>
         TargetFiles.Count == 0 ? "无可写入目标文件" : string.Join(Environment.NewLine, TargetFiles);
 
-    /// <summary>按当前自定义译名、商店缓存与显示模式刷新译名与状态。</summary>
+    /// <summary>按当前自定义译名与显示模式刷新译名与状态。</summary>
     public void Refresh(
         NameResolver resolver,
         DisplayMode mode,

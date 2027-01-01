@@ -39,15 +39,11 @@ jobs:
             throw "Publish output must be a single SteamNameHelper.exe"
           }
 
-      - name: Package publish output
-        shell: pwsh
-        run: Compress-Archive -Path publish\* -DestinationPath SteamNameHelper-win-x64.zip -Force
-
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: SteamNameHelper-win-x64-framework-dependent
-          path: SteamNameHelper-win-x64.zip
+          path: publish/SteamNameHelper.exe
 
       - name: Create or update GitHub Release on tag
         if: startsWith(github.ref, 'refs/tags/v')
@@ -58,7 +54,7 @@ jobs:
           $tag = $env:GITHUB_REF_NAME
           gh release view $tag --repo $env:GITHUB_REPOSITORY 2>$null
           if ($LASTEXITCODE -eq 0) {
-            gh release upload $tag SteamNameHelper-win-x64.zip --clobber --repo $env:GITHUB_REPOSITORY
+            gh release upload $tag publish/SteamNameHelper.exe --clobber --repo $env:GITHUB_REPOSITORY
           } else {
-            gh release create $tag SteamNameHelper-win-x64.zip --generate-notes --repo $env:GITHUB_REPOSITORY
+            gh release create $tag publish/SteamNameHelper.exe --generate-notes --repo $env:GITHUB_REPOSITORY
           }

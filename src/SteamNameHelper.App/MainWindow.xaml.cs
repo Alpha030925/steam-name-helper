@@ -18,7 +18,6 @@ public partial class MainWindow : FluentWindow
         InitializeComponent();
         DataContext = _viewModel;
         Loaded += OnLoaded;
-        Closed += (_, _) => _viewModel.Shutdown();
     }
 
     private async void OnLoaded(object sender, RoutedEventArgs e)

@@ -23,7 +23,7 @@
             <DataGrid ItemsSource="{Binding Backups}" SelectedItem="{Binding SelectedBackup}"
                       AutoGenerateColumns="False" IsReadOnly="True"
                       CanUserAddRows="False" CanUserDeleteRows="False"
-                      HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                      HeadersVisibility="Column" RowHeaderWidth="0" GridLinesVisibility="Horizontal"
                       SelectionMode="Single" RowHeight="38"
                       RowDetailsVisibilityMode="VisibleWhenSelected">
                 <DataGrid.Columns>
@@ -65,11 +65,15 @@
                                       Visibility="{Binding HasGameDetails, Converter={StaticResource BoolToVisibility}}"
                                       AutoGenerateColumns="False" IsReadOnly="True"
                                       CanUserAddRows="False" CanUserDeleteRows="False"
-                                      HeadersVisibility="Column" GridLinesVisibility="Horizontal"
-                                      SelectionMode="Single" RowHeight="32" MaxHeight="320">
+                                      HeadersVisibility="Column" RowHeaderWidth="0"
+                                      GridLinesVisibility="Horizontal"
+                                      SelectionMode="Single" RowHeight="32" MaxHeight="320"
+                                      HorizontalAlignment="Stretch"
+                                      ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                                      ScrollViewer.VerticalScrollBarVisibility="Auto">
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="AppId" Binding="{Binding AppId}" Width="84" />
-                                    <DataGridTextColumn Header="备份前名称" Binding="{Binding OriginalName}" Width="*">
+                                    <DataGridTextColumn Header="AppId" Binding="{Binding AppId}" Width="90" MinWidth="90" />
+                                    <DataGridTextColumn Header="备份前名称" Binding="{Binding OriginalName}" Width="*" MinWidth="180">
                                         <DataGridTextColumn.ElementStyle>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="TextTrimming" Value="CharacterEllipsis" />
@@ -78,7 +82,7 @@
                                             </Style>
                                         </DataGridTextColumn.ElementStyle>
                                     </DataGridTextColumn>
-                                    <DataGridTextColumn Header="写入名称" Binding="{Binding NewName}" Width="*">
+                                    <DataGridTextColumn Header="写入名称" Binding="{Binding NewName}" Width="*" MinWidth="180">
                                         <DataGridTextColumn.ElementStyle>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="TextTrimming" Value="CharacterEllipsis" />

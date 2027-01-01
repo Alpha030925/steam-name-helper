@@ -26,11 +26,6 @@ public sealed class CoreGateway
 
     public void SaveCustomNames(IReadOnlyDictionary<uint, string> names) => _store.SaveCustomNames(names);
 
-    public Dictionary<uint, StoreCacheEntry> LoadStoreCacheEntries() => _store.LoadStoreCacheEntries();
-
-    public void SaveStoreCacheEntries(IReadOnlyDictionary<uint, StoreCacheEntry> entries) =>
-        _store.SaveStoreCacheEntries(entries);
-
     public Dictionary<uint, AppliedRecord> LoadAppliedState() => _store.LoadAppliedState();
 
     public void SaveAppliedState(IReadOnlyDictionary<uint, AppliedRecord> state) => _store.SaveAppliedState(state);

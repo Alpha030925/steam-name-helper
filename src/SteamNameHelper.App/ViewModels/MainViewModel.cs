@@ -15,7 +15,7 @@ namespace SteamNameHelper.App.ViewModels;
 
 /// <summary>
 /// 主窗口 ViewModel：Steam 定位、扫描、筛选统计、设置持久化与操作日志。
-/// 汉化/撤销/商店查询见 MainViewModel.Apply.cs，导入导出/备份见 MainViewModel.Data.cs。
+/// 汉化/撤销见 MainViewModel.Apply.cs，导入导出/备份见 MainViewModel.Data.cs。
 /// </summary>
 public partial class MainViewModel : ObservableObject
 {
@@ -27,13 +27,10 @@ public partial class MainViewModel : ObservableObject
     private readonly List<GameRowViewModel> _allRows = [];
 
     private Dictionary<uint, string> _customNames = [];
-    private Dictionary<uint, StoreCacheEntry> _storeCacheEntries = [];
-    private readonly object _storeCacheGate = new();
     private Dictionary<uint, AppliedRecord> _appliedState = [];
     private DisplayMode _displayMode = DisplayMode.ChineseOnly;
     private AppTheme _theme = AppTheme.Dark;
     private bool _loading = true;
-    private CancellationTokenSource? _storeQueryCts;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SteamPathDisplay))]
@@ -49,40 +46,10 @@ public partial class MainViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(ScanCommand))]
     [NotifyCanExecuteChangedFor(nameof(ApplySelectedCommand))]
     [NotifyCanExecuteChangedFor(nameof(UndoLastApplyCommand))]
-    [NotifyCanExecuteChangedFor(nameof(QueryStoreCommand))]
-    [NotifyCanExecuteChangedFor(nameof(QueryStoreSingleCommand))]
     private bool _isBusy;
 
     [ObservableProperty]
     private string _busyText = string.Empty;
-
-    [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(ScanCommand))]
-    [NotifyCanExecuteChangedFor(nameof(ApplySelectedCommand))]
-    [NotifyCanExecuteChangedFor(nameof(QueryStoreCommand))]
-    [NotifyCanExecuteChangedFor(nameof(CancelStoreQueryCommand))]
-    [NotifyCanExecuteChangedFor(nameof(QueryStoreSingleCommand))]
-    private bool _isQuerying;
-
-    [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(QueryStoreSingleCommand))]
-    [NotifyCanExecuteChangedFor(nameof(QueryStoreCommand))]
-    [NotifyCanExecuteChangedFor(nameof(ScanCommand))]
-    [NotifyCanExecuteChangedFor(nameof(ApplySelectedCommand))]
-    [NotifyCanExecuteChangedFor(nameof(UndoLastApplyCommand))]
-    private bool _isQueryingSingle;
-
-    [ObservableProperty]
-    private string _singleQueryStatusText = string.Empty;
-
-    [ObservableProperty]
-    private int _storeProgressValue;
-
-    [ObservableProperty]
-    private int _storeProgressMax = 1;
-
-    [ObservableProperty]
-    private string _storeProgressText = string.Empty;
 
     [ObservableProperty]
     private string _searchText = string.Empty;
@@ -94,7 +61,6 @@ public partial class MainViewModel : ObservableObject
     private string _selectedSort = "状态";
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(QueryStoreSingleCommand))]
     private GameRowViewModel? _selectedGame;
 
     [ObservableProperty]
@@ -242,7 +208,7 @@ public partial class MainViewModel : ObservableObject
         }
     }
 
-    /// <summary>亮色模式开关（标题栏）与设置页单选共用，选择持久化到 settings.json。</summary>
+    /// <summary>浅色模式（设置页单选），选择持久化到 settings.json（theme=Light）。</summary>
     public bool IsLightTheme
     {
         get => _theme == AppTheme.Light;
@@ -275,11 +241,11 @@ public partial class MainViewModel : ObservableObject
         if (!_loading)
         {
             SaveSettings();
-            AddLog(theme == AppTheme.Light ? "已切换为亮色模式。" : "已切换为暗色模式。");
+            AddLog(theme == AppTheme.Light ? "已切换为浅色模式。" : "已切换为深色模式。");
         }
     }
 
-    /// <summary>用 WPF-UI 主题机制切换亮/暗资源字典；背景保持纯色以保证文字对比度。</summary>
+    /// <summary>用 WPF-UI 主题机制切换浅色/深色资源字典；背景保持纯色以保证文字对比度。</summary>
     private void ApplyTheme()
     {
         try
@@ -333,19 +299,6 @@ public partial class MainViewModel : ObservableObject
         }
     }
 
-    /// <summary>窗口关闭时取消进行中的商店查询。</summary>
-    public void Shutdown()
-    {
-        try
-        {
-            _storeQueryCts?.Cancel();
-        }
-        catch
-        {
-            // 关闭阶段忽略取消异常。
-        }
-    }
-
     private void LoadPersistedState()
     {
         AppSettings? settings = null;
@@ -365,15 +318,6 @@ public partial class MainViewModel : ObservableObject
         catch (Exception ex)
         {
             AddLog($"读取自定义译名失败：{ex.Message}");
-        }
-
-        try
-        {
-            _storeCacheEntries = _gateway.LoadStoreCacheEntries() ?? [];
-        }
-        catch (Exception ex)
-        {
-            AddLog($"读取商店译名缓存失败：{ex.Message}");
         }
 
         try
@@ -480,21 +424,13 @@ public partial class MainViewModel : ObservableObject
         }
     }
 
-    partial void OnSelectedGameChanged(GameRowViewModel? value)
-    {
-        if (!IsQueryingSingle)
-        {
-            SingleQueryStatusText = string.Empty;
-        }
-    }
-
     partial void OnSearchTextChanged(string value) => ApplyFilter();
 
     partial void OnSelectedFilterChanged(string value) => ApplyFilter();
 
     partial void OnSelectedSortChanged(string value) => ApplyFilter();
 
-    private bool CanScan() => !IsBusy && !IsQuerying && !IsQueryingSingle;
+    private bool CanScan() => !IsBusy;
 
     [RelayCommand(CanExecute = nameof(CanScan))]
     private Task ScanAsync() => ScanInternalAsync();
@@ -603,15 +539,7 @@ public partial class MainViewModel : ObservableObject
     /// <summary>译名来源或显示模式变化后刷新全部行、统计与筛选结果。</summary>
     private void RefreshRows()
     {
-        Dictionary<uint, string> storeNames;
-        lock (_storeCacheGate)
-        {
-            storeNames = _storeCacheEntries
-                .Where(pair => !string.IsNullOrWhiteSpace(pair.Value.ChineseName))
-                .ToDictionary(pair => pair.Key, pair => pair.Value.ChineseName!);
-        }
-
-        var resolver = new NameResolver(_customNames, storeNames);
+        var resolver = new NameResolver(_customNames);
         foreach (var row in _allRows)
         {
             row.Refresh(resolver, _displayMode, _appliedState);
