@@ -125,10 +125,10 @@ dotnet build -c Release
 dotnet test tests/SteamNameHelper.Core.Tests -c Release
 
 # 发布精简版（框架依赖单文件，需预装 .NET 10 Desktop Runtime）
-dotnet publish src/SteamNameHelper.App -c Release -r win-x64 --self-contained false -o publish
+dotnet publish src/SteamNameHelper.App -c Release -r win-x64 --self-contained false -p:EnableCompressionInSingleFile=true -o publish
 
 # 发布免安装版（自包含单文件，内含运行时，下载即用）
-dotnet publish src/SteamNameHelper.App -c Release -r win-x64 --self-contained true -o publish-self-contained
+dotnet publish src/SteamNameHelper.App -c Release -r win-x64 --self-contained true -p:EnableCompressionInSingleFile=true -o publish-self-contained
 ```
 
 内置词表源文件为 `src/SteamNameHelper.Core/Data/names.json`（可读可审计），
