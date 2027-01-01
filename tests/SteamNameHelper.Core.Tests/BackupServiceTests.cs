@@ -157,9 +157,11 @@ public class BackupServiceTests
         // 模拟旧版本 manifest：删掉 games 字段，其余保持不变。
         string manifestPath = Path.Combine(info.DirectoryPath, "manifest.json");
         string manifest = File.ReadAllText(manifestPath);
-        int gamesStart = manifest.IndexOf(",\n  \"games\"", StringComparison.Ordinal);
-        Assert.True(gamesStart > 0, manifest);
-        File.WriteAllText(manifestPath, manifest[..gamesStart] + "\n}\n");
+        int gamesKey = manifest.IndexOf("\"games\"", StringComparison.Ordinal);
+        Assert.True(gamesKey > 0, manifest);
+        int comma = manifest.LastIndexOf(',', gamesKey);
+        Assert.True(comma > 0, manifest);
+        File.WriteAllText(manifestPath, manifest[..comma] + "\n}\n");
 
         BackupInfo listed = Assert.Single(backups.ListBackups());
         Assert.False(listed.HasGameDetails); // 旧版备份：无明细记录
