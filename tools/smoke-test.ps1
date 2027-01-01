@@ -23,6 +23,8 @@ foreach ($exe in $Exes) {
         throw "smoke: $exe did not exit within 120s"
     }
     $resultFile = Join-Path $dataDir "smoke-result.txt"
+    $progressFile = Join-Path $dataDir "smoke-progress.txt"
+    if (Test-Path $progressFile) { Write-Host "smoke progress:"; Get-Content $progressFile | Write-Host }
     if (Test-Path $resultFile) { Get-Content $resultFile | Write-Host }
     $crashLog = Join-Path $dataDir "crash.log"
     if (Test-Path $crashLog) {

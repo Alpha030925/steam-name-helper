@@ -39,15 +39,19 @@ public static class SmokeTest
         try
         {
             Directory.CreateDirectory(CrashLog.DataDirectory);
+            Progress("start");
             var crashLogBefore = ReadCrashLogLength();
 
             // 主窗口（含游戏库/备份管理/操作日志/设置四视图的 BAML）。
+            Progress("constructing MainWindow");
             var mainWindow = new MainWindow();
+            Progress("showing MainWindow");
             mainWindow.Show();
             PumpDispatcher();
             loaded.Add("MainWindow(LibraryView/BackupsView/LogView/SettingsView)");
 
             // 四个视图再独立构造一次，覆盖脱离主窗口的资源解析路径。
+            Progress("constructing views");
             foreach (var view in new UserControl[]
                      {
                          new LibraryView(), new BackupsView(), new LogView(), new SettingsView(),
@@ -88,6 +92,7 @@ public static class SmokeTest
             };
             foreach (var dialog in dialogs)
             {
+                Progress("layout " + dialog.GetType().Name);
                 ForceLayout(dialog);
                 loaded.Add(dialog.GetType().Name);
                 dialog.Close();
@@ -122,6 +127,20 @@ public static class SmokeTest
             }
 
             return 1;
+        }
+    }
+
+    private static void Progress(string stage)
+    {
+        try
+        {
+            File.AppendAllText(
+                Path.Combine(CrashLog.DataDirectory, "smoke-progress.txt"),
+                stage + Environment.NewLine);
+        }
+        catch
+        {
+            // 进度日志失败不影响冒烟判定。
         }
     }
 
