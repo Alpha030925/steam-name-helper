@@ -16,8 +16,11 @@ foreach ($exe in $Exes) {
     New-Item -ItemType Directory -Force -Path $dataDir | Out-Null
     $env:STEAMNAMEHELPER_DATA_DIR = $dataDir
     $env:STEAMNAMEHELPER_SMOKE = "1"
+    $env:DOTNET_BUNDLE_EXTRACT_BASE_DIR = Join-Path $dataDir "bundle-extract"
     Write-Host "smoke: launching $exe (data dir: $dataDir)"
-    $proc = Start-Process -FilePath (Resolve-Path $exe) -ArgumentList "--smoke-test" -PassThru
+    $stdoutFile = Join-Path $dataDir "stdout.txt"
+    $stderrFile = Join-Path $dataDir "stderr.txt"
+    $proc = Start-Process -FilePath (Resolve-Path $exe) -ArgumentList "--smoke-test" -PassThru -RedirectStandardOutput $stdoutFile -RedirectStandardError $stderrFile
     if (-not $proc.WaitForExit(120000)) {
         $proc.Kill()
         throw "smoke: $exe did not exit within 120s"
@@ -25,6 +28,9 @@ foreach ($exe in $Exes) {
     $resultFile = Join-Path $dataDir "smoke-result.txt"
     $progressFile = Join-Path $dataDir "smoke-progress.txt"
     if (Test-Path $progressFile) { Write-Host "smoke progress:"; Get-Content $progressFile | Write-Host }
+    foreach ($f in @($stdoutFile, $stderrFile)) {
+        if ((Test-Path $f) -and (Get-Item $f).Length -gt 0) { Write-Host "smoke $f :"; Get-Content $f | Write-Host }
+    }
     if (Test-Path $resultFile) { Get-Content $resultFile | Write-Host }
     $crashLog = Join-Path $dataDir "crash.log"
     if (Test-Path $crashLog) {
