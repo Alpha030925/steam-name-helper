@@ -1,0 +1,41 @@
+name: 译名纠错 / 补译
+description: 内置词表里某个游戏的中文名不对，或某个游戏没有译名
+title: "[译名] "
+labels: ["译名纠错"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢帮忙完善词表！填好下面几项即可，核实后会进入内置词表，随月度更新发布。
+        急用的话，也可以先在程序里添加自定义译名立即生效。
+  - type: input
+    id: game-name
+    attributes:
+      label: 游戏英文名
+      description: Steam 库里显示的英文原名
+      placeholder: 例如：ELDEN RING
+    validations:
+      required: true
+  - type: input
+    id: appid
+    attributes:
+      label: Steam AppID（知道的话）
+      description: 商店页网址里的数字，或程序列表中显示的 AppId
+      placeholder: 例如：1245620
+  - type: input
+    id: current-name
+    attributes:
+      label: 当前译名（纠错时填）
+      description: 词表现在给出的中文名；补译可留空
+  - type: input
+    id: suggested-name
+    attributes:
+      label: 建议译名
+      description: 纯中文名，不带英文和特殊符号（如「艾尔登法环」）
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: 依据（可选）
+      description: 通行译名出处、商店官方名链接等，有依据更容易核实采纳
