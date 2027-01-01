@@ -30,7 +30,7 @@
                 <ui:Button Content="汉化" Appearance="Primary"
                            Command="{Binding ApplySelectedCommand}">
                     <ui:Button.Icon>
-                        <ui:SymbolIcon Symbol="Language24" />
+                        <ui:SymbolIcon Symbol="Translate24" />
                     </ui:Button.Icon>
                 </ui:Button>
             </StackPanel>
