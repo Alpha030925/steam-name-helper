@@ -54,11 +54,13 @@ public class BuiltInNamesCompressionTests
         Assert.NotNull(stream);
 
         // 压缩资源应远小于源表 17 MB（gzip 后约 5 MB），且解压后条数完整。
-        Assert.True(stream!.Length < 8 * 1024 * 1024,
-            $"嵌入词表资源 {stream.Length} 字节，未被压缩？");
+        // 注意 DecompressTable 会关闭传入流，长度须先取。
+        long compressedLength = stream!.Length;
+        Assert.True(compressedLength < 8 * 1024 * 1024,
+            $"嵌入词表资源 {compressedLength} 字节，未被压缩？");
 
         byte[] json = BuiltInNames.DecompressTable(stream);
-        Assert.True(json.Length > stream.Length);
+        Assert.True(json.Length > compressedLength);
         Assert.True(BuiltInNames.Count >= 201000,
             $"解压加载后词表仅 {BuiltInNames.Count} 条，应不少于 201000 条");
     }
@@ -83,6 +85,11 @@ public class BuiltInNamesCompressionTests
         using Stream? stream = assembly.GetManifestResourceStream(BuiltInNames.ResourceName);
         Assert.NotNull(stream);
         byte[] decompressed = BuiltInNames.DecompressTable(stream!);
-        Assert.Equal(File.ReadAllBytes(sourcePath), decompressed);
+        // Windows checkout 可能把源文件转 CRLF（.gitattributes 已固定 LF，
+        // 此处再归一化兜底），比较前统一换行。
+        static byte[] Normalize(byte[] bytes) =>
+            Encoding.UTF8.GetBytes(
+                Encoding.UTF8.GetString(bytes).Replace("\r\n", "\n"));
+        Assert.Equal(Normalize(File.ReadAllBytes(sourcePath)), Normalize(decompressed));
     }
 }

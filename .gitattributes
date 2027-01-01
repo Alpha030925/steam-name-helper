@@ -1,0 +1,4 @@
+# 词表源文件固定 LF：names.json.gz 由其逐字节压缩生成，
+# checkout 转 CRLF 会导致压缩版与源文件不一致（单元测试校验）。
+src/SteamNameHelper.Core/Data/names.json text eol=lf
+src/SteamNameHelper.Core/Data/names.json.gz binary
