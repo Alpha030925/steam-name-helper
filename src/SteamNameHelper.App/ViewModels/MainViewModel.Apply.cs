@@ -36,7 +36,7 @@ public partial class MainViewModel
 
         if (writable.Count == 0)
         {
-            ShowInfo("无可写入项", "勾选项均无法写入（未汉化、已汉化或无目标文件）。", InfoBarSeverity.Warning);
+            ShowInfo("无可写入项", "勾选项均无法写入。", InfoBarSeverity.Warning);
             return;
         }
 
@@ -119,11 +119,11 @@ public partial class MainViewModel
         var undoLines = string.Join(
             Environment.NewLine,
             batch.Items.Select(item =>
-                $"• {item.AppliedName}（AppId {item.AppId}）→ 恢复为 {item.OriginalName}"));
+                $"• {item.AppliedName}，AppId {item.AppId}，恢复为 {item.OriginalName}"));
         var confirm = new ConfirmDialog(
             "撤销",
             $"将撤销以下 {batch.Items.Count} 款游戏的汉化名称，恢复为汉化前的原名" +
-            $"（应用时间 {batch.AppliedAtUtc.ToLocalTime():yyyy-MM-dd HH:mm:ss}）：{Environment.NewLine}{undoLines}" +
+            $"应用时间 {batch.AppliedAtUtc.ToLocalTime():yyyy-MM-dd HH:mm:ss}：{Environment.NewLine}{undoLines}" +
             $"{Environment.NewLine}写入前会自动备份当前文件。",
             "撤销")
         {
@@ -294,7 +294,7 @@ public partial class MainViewModel
         }
     }
 
-    /// <summary>首次汉化完成后引导开启「固定显示中文」；记录用户选择，不重复提示。</summary>
+    /// <summary>首次汉化完成后引导开启「固定显示中文名」；记录用户选择，不重复提示。</summary>
     private void MaybePromptAutoRepair()
     {
         if (_autoRepairPromptShown || AutoRepairOnLogon)
@@ -305,7 +305,7 @@ public partial class MainViewModel
         _autoRepairPromptShown = true;
         SaveSettings();
         var dialog = new ConfirmDialog(
-            "固定显示中文",
+            "固定显示中文名",
             "Steam 更新后，中文名称可能被官方名称覆盖。开启后，程序将在登录时及每 6 小时在后台检查一次，并恢复被覆盖的中文名称；检查完成后自动退出，不保持后台运行。是否现在开启？可在设置中随时开启或关闭。",
             "开启")
         {
@@ -317,7 +317,7 @@ public partial class MainViewModel
         }
         else
         {
-            AddLog("已跳过「固定显示中文」引导，可在设置中开启。");
+            AddLog("已跳过「固定显示中文名」引导，可在设置中开启。");
         }
     }
 
