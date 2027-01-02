@@ -55,9 +55,9 @@
 
 界面采用左侧边栏导航，分为游戏库、备份管理、操作日志、设置四页；未检测到 Steam 时，游戏库页会提示手动选择 Steam 安装目录。以下为真实使用截图：
 
-<p align="center"><img src="assets/app-screenshot.jpg" alt="SteamNameHelper 游戏库页：749 款游戏全部汉化" width="820" /></p>
+<p align="center"><img src="assets/app-screenshot.jpg" alt="SteamNameHelper v2.0.0 游戏库页：左侧边栏导航" width="820" /></p>
 
-<p align="center"><em>游戏库页：扫描后逐项预览当前名称与拟显示名称，底部汇总汉化状态</em></p>
+<p align="center"><em>游戏库页（v2.0.0 侧边栏新版，冒烟测试真实截图）：扫描后逐项预览当前名称与拟显示名称，底部汇总汉化状态</em></p>
 
 <p align="center"><img src="assets/steam-library.jpg" alt="汉化后的 Steam 游戏库列表，游戏名均为中文" width="420" /></p>
 
