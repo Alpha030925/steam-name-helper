@@ -14,7 +14,7 @@
             </Grid.RowDefinitions>
 
             <!-- 四卡片 2x2 栅格：同行等高、同列等宽，内容多少不同也整齐 -->
-                <ui:Card Effect="{StaticResource CardShadow}" Grid.Row="0" Grid.Column="0" Padding="20" Margin="0,0,10,20">
+                <ui:Card Effect="{StaticResource CardShadow}" VerticalAlignment="Stretch" Grid.Row="0" Grid.Column="0" Padding="20" Margin="0,0,10,20">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
                             <Border Width="40" Height="40" CornerRadius="10" Margin="0,0,12,0"
@@ -62,7 +62,7 @@
                     </StackPanel>
                 </ui:Card>
 
-                <ui:Card Effect="{StaticResource CardShadow}" Grid.Row="1" Grid.Column="0" Padding="20" Margin="0,0,10,0">
+                <ui:Card Effect="{StaticResource CardShadow}" VerticalAlignment="Stretch" Grid.Row="1" Grid.Column="0" Padding="20" Margin="0,0,10,0">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
                             <Border Width="40" Height="40" CornerRadius="10" Margin="0,0,12,0"
@@ -80,13 +80,13 @@
                         </StackPanel>
                         <Grid Margin="0,0,0,14">
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="110" />
+                                <ColumnDefinition Width="88" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" Text="显示模式" VerticalAlignment="Center"
                                        Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                             <WrapPanel Grid.Column="1">
-                                <RadioButton Content="纯中文" GroupName="DisplayMode" Margin="0,0,24,0"
+                                <RadioButton Content="纯中文" GroupName="DisplayMode" Margin="0,0,16,0"
                                              IsChecked="{Binding IsChineseOnly}" />
                                 <RadioButton Content="中英双语" GroupName="DisplayMode"
                                              IsChecked="{Binding IsBilingual}" />
@@ -94,13 +94,13 @@
                         </Grid>
                         <Grid Margin="0,0,0,14">
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="110" />
+                                <ColumnDefinition Width="88" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" Text="主题" VerticalAlignment="Center"
                                        Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                             <WrapPanel Grid.Column="1">
-                                <RadioButton Content="深色模式" GroupName="Theme" Margin="0,0,24,0"
+                                <RadioButton Content="深色模式" GroupName="Theme" Margin="0,0,16,0"
                                              IsChecked="{Binding IsDarkTheme}" />
                                 <RadioButton Content="浅色模式" GroupName="Theme"
                                              IsChecked="{Binding IsLightTheme}" />
@@ -108,13 +108,13 @@
                         </Grid>
                         <Grid Margin="0,0,0,18">
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="110" />
+                                <ColumnDefinition Width="88" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" Text="中文显示" VerticalAlignment="Center"
                                        Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                             <WrapPanel Grid.Column="1">
-                                <RadioButton Content="简体中文" GroupName="Script" Margin="0,0,24,0"
+                                <RadioButton Content="简体中文" GroupName="Script" Margin="0,0,16,0"
                                              IsChecked="{Binding IsSimplified}" />
                                 <RadioButton Content="繁體中文" GroupName="Script"
                                              IsChecked="{Binding IsTraditional}" />
@@ -143,7 +143,7 @@
                     </StackPanel>
                 </ui:Card>
 
-                <ui:Card Effect="{StaticResource CardShadow}" Grid.Row="0" Grid.Column="1" Padding="20" Margin="10,0,0,20">
+                <ui:Card Effect="{StaticResource CardShadow}" VerticalAlignment="Stretch" Grid.Row="0" Grid.Column="1" Padding="20" Margin="10,0,0,20">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
                             <Border Width="40" Height="40" CornerRadius="10" Margin="0,0,12,0"
@@ -189,7 +189,7 @@
                     </StackPanel>
                 </ui:Card>
 
-                <ui:Card Effect="{StaticResource CardShadow}" Grid.Row="1" Grid.Column="1" Padding="20" Margin="10,0,0,0">
+                <ui:Card Effect="{StaticResource CardShadow}" VerticalAlignment="Stretch" Grid.Row="1" Grid.Column="1" Padding="20" Margin="10,0,0,0">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
                             <Border Width="40" Height="40" CornerRadius="10" Margin="0,0,12,0"
