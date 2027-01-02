@@ -212,7 +212,7 @@
             </Border>
 
             <!-- 详情面板：选中才显示，只留关键信息与操作 -->
-            <ui:Card Grid.Column="1" Width="284" Margin="16,0,0,0" Padding="16" Effect="{StaticResource CardShadow}"
+            <ui:Card Grid.Column="1" VerticalContentAlignment="Top" HorizontalContentAlignment="Stretch" Width="284" Margin="16,0,0,0" Padding="16" Effect="{StaticResource CardShadow}"
                      VerticalAlignment="Top"
                      Visibility="{Binding SelectedGame, Converter={StaticResource NotNullToVisibility}}">
                 <Grid>
