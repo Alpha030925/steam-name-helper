@@ -14,8 +14,8 @@
             </Grid.RowDefinitions>
 
             <!-- 四卡片 2x2 栅格：同行等高、同列等宽，内容多少不同也整齐 -->
-                <ui:Card Effect="{StaticResource CardShadow}" VerticalAlignment="Stretch" Grid.Row="0" Grid.Column="0" Padding="16" Margin="0,0,8,16">
-                    <StackPanel>
+                <ui:Card Effect="{StaticResource CardShadow}" VerticalAlignment="Stretch" VerticalContentAlignment="Top" HorizontalContentAlignment="Stretch" Grid.Row="0" Grid.Column="0" Padding="16" Margin="0,0,8,16">
+                    <StackPanel VerticalAlignment="Top">
                         <StackPanel Orientation="Horizontal" Height="40" Margin="0,0,0,16">
                             <Border Width="40" Height="40" CornerRadius="10" Margin="0,0,12,0"
                                     Background="{StaticResource AccentSoftBrush}">
@@ -62,8 +62,8 @@
                     </StackPanel>
                 </ui:Card>
 
-                <ui:Card Effect="{StaticResource CardShadow}" VerticalAlignment="Stretch" Grid.Row="1" Grid.Column="0" Padding="16" Margin="0,0,8,0">
-                    <StackPanel>
+                <ui:Card Effect="{StaticResource CardShadow}" VerticalAlignment="Stretch" VerticalContentAlignment="Top" HorizontalContentAlignment="Stretch" Grid.Row="1" Grid.Column="0" Padding="16" Margin="0,0,8,0">
+                    <StackPanel VerticalAlignment="Top">
                         <StackPanel Orientation="Horizontal" Height="40" Margin="0,0,0,16">
                             <Border Width="40" Height="40" CornerRadius="10" Margin="0,0,12,0"
                                     Background="{StaticResource AccentSoftBrush}">
@@ -136,7 +136,7 @@
                                              IsChecked="{Binding ShowCoverArt}" />
                         </Grid>
                         <Grid Margin="0,12,0,0">
-                            <TextBlock Text="固定显示中文" VerticalAlignment="Center" />
+                            <TextBlock Text="固定显示中文名" VerticalAlignment="Center" />
                             <ui:ToggleSwitch HorizontalAlignment="Right" VerticalAlignment="Center"
                                              IsChecked="{Binding AutoRepairOnLogon}" />
                         </Grid>
@@ -146,8 +146,8 @@
                     </StackPanel>
                 </ui:Card>
 
-                <ui:Card Effect="{StaticResource CardShadow}" VerticalAlignment="Stretch" Grid.Row="0" Grid.Column="1" Padding="16" Margin="8,0,0,16">
-                    <StackPanel>
+                <ui:Card Effect="{StaticResource CardShadow}" VerticalAlignment="Stretch" VerticalContentAlignment="Top" HorizontalContentAlignment="Stretch" Grid.Row="0" Grid.Column="1" Padding="16" Margin="8,0,0,16">
+                    <StackPanel VerticalAlignment="Top">
                         <StackPanel Orientation="Horizontal" Height="40" Margin="0,0,0,16">
                             <Border Width="40" Height="40" CornerRadius="10" Margin="0,0,12,0"
                                     Background="{StaticResource AccentSoftBrush}">
@@ -164,7 +164,7 @@
                         </StackPanel>
                         <TextBlock Text="备份保留最近次数"
                                    Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                        <TextBlock Text="超过此数量的旧备份将被自动删除（0 为不清理）" FontSize="12"
+                        <TextBlock Text="超过此数量的旧备份将被自动删除。0 表示不清理。" FontSize="12"
                                    Margin="0,4,0,8"
                                    Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                         <StackPanel Orientation="Horizontal" Height="40" Margin="0,0,0,16">
@@ -187,8 +187,8 @@
                     </StackPanel>
                 </ui:Card>
 
-                <ui:Card Effect="{StaticResource CardShadow}" VerticalAlignment="Stretch" Grid.Row="1" Grid.Column="1" Padding="16" Margin="8,0,0,0">
-                    <StackPanel>
+                <ui:Card Effect="{StaticResource CardShadow}" VerticalAlignment="Stretch" VerticalContentAlignment="Top" HorizontalContentAlignment="Stretch" Grid.Row="1" Grid.Column="1" Padding="16" Margin="8,0,0,0">
+                    <StackPanel VerticalAlignment="Top">
                         <StackPanel Orientation="Horizontal" Height="40" Margin="0,0,0,16">
                             <Border Width="40" Height="40" CornerRadius="10" Margin="0,0,12,0"
                                     Background="{StaticResource AccentSoftBrush}">
