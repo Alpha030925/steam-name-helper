@@ -17,51 +17,27 @@
             <converters:NotNullToVisibilityConverter x:Key="NotNullToVisibility" />
 
             <!-- v1.9.0 极简清爽改版：全局样式统一放应用级。
-                 隐式样式必须 BasedOn WPF-UI 原样式，否则会顶掉其控件模板。
+                 注意隐式样式会顶掉 WPF-UI 同类型样式，只给自带模板或无模板依赖的类型用。
                  选中/悬停底色用半透明蓝，浅/深主题下均成立；
                  文字与表面色走 DynamicResource 随主题切换，缺失也不崩。 -->
             <SolidColorBrush x:Key="AccentBrush" Color="#2563EB" />
             <SolidColorBrush x:Key="AccentSoftBrush" Color="#2E2563EB" />
             <SolidColorBrush x:Key="HoverSoftBrush" Color="#142563EB" />
 
-            <!-- 全局字体统一微软雅黑；正文前景色随主题切换（深色浅字），
-                 避免 TextBlock 默认黑色在深色背景不可读。局部 Foreground
-                 （状态胶囊、次要灰字等）优先级更高，不受影响。 -->
-            <Style TargetType="TextBlock">
-                <Setter Property="FontFamily" Value="Microsoft YaHei" />
-                <Setter Property="Foreground"
-                        Value="{DynamicResource TextFillColorPrimaryBrush}" />
-            </Style>
-            <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
-                <Setter Property="FontFamily" Value="Microsoft YaHei" />
-                <Setter Property="CornerRadius" Value="10" />
-            </Style>
-            <Style TargetType="ui:TextBox" BasedOn="{StaticResource {x:Type ui:TextBox}}">
-                <Setter Property="FontFamily" Value="Microsoft YaHei" />
-            </Style>
-            <Style TargetType="ui:ToggleSwitch" BasedOn="{StaticResource {x:Type ui:ToggleSwitch}}">
-                <Setter Property="FontFamily" Value="Microsoft YaHei" />
-            </Style>
-            <Style TargetType="ui:NumberBox" BasedOn="{StaticResource {x:Type ui:NumberBox}}">
-                <Setter Property="FontFamily" Value="Microsoft YaHei" />
-            </Style>
-            <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
-                <Setter Property="FontFamily" Value="Microsoft YaHei" />
-            </Style>
-            <Style TargetType="RadioButton" BasedOn="{StaticResource {x:Type RadioButton}}">
-                <Setter Property="FontFamily" Value="Microsoft YaHei" />
-            </Style>
-            <Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
-                <Setter Property="FontFamily" Value="Microsoft YaHei" />
-            </Style>
-
+            <!-- 字体统一微软雅黑靠根节点继承：MainWindow 与各对话框根节点
+                 已设 FontFamily="Microsoft YaHei"，子控件自动继承。
+                 切勿再给 ui:Button/ui:TextBox/ui:ToggleSwitch 等控件加
+                 隐式样式并：
+                 隐式样式的键就是类型本身，BasedOn 会自引用、顶掉
+                 WPF-UI 控件模板，按钮变黑框、开关变横条、搜索框丢
+                 图标占位（v1.9.1 样式回归根因）。 -->
             <!-- 顶部标签：选中加粗 + 蓝色下划线，未选中灰色退后 -->
-            <Style TargetType="TabControl" BasedOn="{StaticResource {x:Type TabControl}}">
+            <Style TargetType="TabControl">
                 <Setter Property="Background" Value="Transparent" />
                 <Setter Property="BorderThickness" Value="0" />
                 <Setter Property="Padding" Value="0" />
             </Style>
-            <Style TargetType="TabItem" BasedOn="{StaticResource {x:Type TabItem}}">
+            <Style TargetType="TabItem">
                 <Setter Property="FontFamily" Value="Microsoft YaHei" />
                 <Setter Property="FontSize" Value="14" />
                 <Setter Property="Padding" Value="14,9" />
@@ -99,7 +75,7 @@
             </Style>
 
             <!-- 表格：无边框、弱表头、圆角行、选中浅蓝底（无黑框） -->
-            <Style TargetType="DataGrid" BasedOn="{StaticResource {x:Type DataGrid}}">
+            <Style TargetType="DataGrid">
                 <Setter Property="FontFamily" Value="Microsoft YaHei" />
                 <Setter Property="Foreground"
                         Value="{DynamicResource TextFillColorPrimaryBrush}" />
@@ -107,11 +83,11 @@
                 <Setter Property="BorderThickness" Value="0" />
                 <Setter Property="GridLinesVisibility" Value="None" />
                 <Setter Property="RowHeight" Value="44" />
+                <Setter Property="FontWeight" Value="Normal" />
                 <Setter Property="FontSize" Value="13.5" />
                 <Setter Property="FocusVisualStyle" Value="{x:Null}" />
             </Style>
-            <Style TargetType="DataGridColumnHeader"
-                   BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
+            <Style TargetType="DataGridColumnHeader">
                 <Setter Property="FontFamily" Value="Microsoft YaHei" />
                 <Setter Property="Background" Value="Transparent" />
                 <Setter Property="BorderThickness" Value="0,0,0,1" />
@@ -124,7 +100,7 @@
                 <Setter Property="Padding" Value="8,10" />
                 <Setter Property="HorizontalContentAlignment" Value="Left" />
             </Style>
-            <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}">
+            <Style TargetType="DataGridCell">
                 <Setter Property="FontFamily" Value="Microsoft YaHei" />
                 <Setter Property="Foreground"
                         Value="{DynamicResource TextFillColorPrimaryBrush}" />
@@ -141,7 +117,7 @@
                     </Trigger>
                 </Style.Triggers>
             </Style>
-            <Style TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}">
+            <Style TargetType="DataGridRow">
                 <Setter Property="Background" Value="Transparent" />
                 <Setter Property="FocusVisualStyle" Value="{x:Null}" />
                 <Setter Property="Template">
@@ -182,12 +158,12 @@
             </Style>
 
             <!-- 列表（备份卡片 / 日志时间轴）：无边框、圆角选中 -->
-            <Style TargetType="ListBox" BasedOn="{StaticResource {x:Type ListBox}}">
+            <Style TargetType="ListBox">
                 <Setter Property="Background" Value="Transparent" />
                 <Setter Property="BorderThickness" Value="0" />
                 <Setter Property="FocusVisualStyle" Value="{x:Null}" />
             </Style>
-            <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+            <Style TargetType="ListBoxItem">
                 <Setter Property="FontFamily" Value="Microsoft YaHei" />
                 <Setter Property="Padding" Value="0" />
                 <Setter Property="Margin" Value="0,0,0,8" />

@@ -43,6 +43,12 @@ foreach ($exe in $Exes) {
     if (-not (Test-Path $resultFile)) {
         throw "smoke: $exe produced no smoke-result.txt"
     }
+    $shotDir = Join-Path (Get-Location) "smoke-screenshots"
+    New-Item -ItemType Directory -Force -Path $shotDir | Out-Null
+    Get-ChildItem $dataDir -Filter "smoke-*.png" | ForEach-Object {
+        Copy-Item $_.FullName (Join-Path $shotDir $_.Name) -Force
+        Write-Host "smoke screenshot: $($_.Name) ($($_.Length) bytes)"
+    }
     Write-Host "smoke: $exe OK"
 }
 Write-Host "smoke: all variants passed"

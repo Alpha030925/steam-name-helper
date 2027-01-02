@@ -1,6 +1,8 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using SteamNameHelper.App.Dialogs;
 using SteamNameHelper.App.ViewModels;
@@ -49,6 +51,11 @@ public static class SmokeTest
             mainWindow.Show();
             PumpDispatcher();
             loaded.Add("MainWindow(LibraryView/BackupsView/LogView/SettingsView)");
+
+            // 逐页截图存数据目录，CI 上传 artifact 供人工核对控件外观：
+            // 样式回归（如 v1.9.1 模板被顶掉）冒烟加载查不出，截图能查。
+            CaptureTabScreenshots(mainWindow);
+            loaded.Add("screenshots");
 
             // 四个视图再独立构造一次，覆盖脱离主窗口的资源解析路径。
             Progress("constructing views");
@@ -128,6 +135,52 @@ public static class SmokeTest
 
             return 1;
         }
+    }
+
+    private static void CaptureTabScreenshots(Window window)
+    {
+        var tabControl = FindDescendant<TabControl>(window);
+        var names = new[] { "library", "backups", "log", "settings" };
+        for (var i = 0; i < names.Length; i++)
+        {
+            if (tabControl is not null && i < tabControl.Items.Count)
+            {
+                tabControl.SelectedIndex = i;
+            }
+
+            window.UpdateLayout();
+            PumpDispatcher();
+            var width = Math.Max(1, (int)Math.Ceiling(window.ActualWidth));
+            var height = Math.Max(1, (int)Math.Ceiling(window.ActualHeight));
+            var bitmap = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
+            bitmap.Render(window);
+            var encoder = new PngBitmapEncoder();
+            encoder.Frames.Add(BitmapFrame.Create(bitmap));
+            using var stream = File.Create(
+                Path.Combine(CrashLog.DataDirectory, $"smoke-{names[i]}.png"));
+            encoder.Save(stream);
+            Progress("screenshot " + names[i]);
+        }
+    }
+
+    private static T? FindDescendant<T>(DependencyObject root) where T : DependencyObject
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            if (child is T match)
+            {
+                return match;
+            }
+
+            var nested = FindDescendant<T>(child);
+            if (nested is not null)
+            {
+                return nested;
+            }
+        }
+
+        return null;
     }
 
     private static void Progress(string stage)

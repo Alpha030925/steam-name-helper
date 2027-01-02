@@ -99,6 +99,34 @@ def main() -> int:
                     "WPF-UI SymbolRegular list (check the enum, "
                     "then add it to VERIFIED_SYMBOLS)"
                 )
+        # 背景三：隐式样式（无 x:Key）的键就是 TargetType 本身，
+        # BasedOn="{StaticResource {x:Type 同类型}}" 会自引用、顶掉
+        # WPF-UI 控件模板（v1.9.1 按钮变黑框、开关变横条即此因）。
+        # 拦截隐式样式自引用 BasedOn，以及给 ui: 控件加隐式样式。
+        # 仅查 App.xaml 资源字典：元素本地 Style（如 <ui:Button.Style>）
+        # 不进字典，BasedOn 同类型解析到的是 WPF-UI 原样式，属正确写法。
+        styles = re.finditer(r"<Style\b([^>]*)>", text) if xaml == APP_XAML else []
+        for style in styles:
+            attrs = style.group(1)
+            if "x:Key" in attrs:
+                continue
+            target = re.search(r'TargetType="([^"]+)"', attrs)
+            if not target:
+                continue
+            if target.group(1).startswith("ui:"):
+                problems.append(
+                    f"{rel}: implicit Style TargetType='{target.group(1)}' "
+                    "shadows the WPF-UI template; use root FontFamily "
+                    "inheritance or a keyed style instead"
+                )
+            based = re.search(
+                r'BasedOn="\{StaticResource \{x:Type ([^}]+)\}\}"', attrs)
+            if based and based.group(1) == target.group(1):
+                problems.append(
+                    f"{rel}: implicit Style TargetType='{target.group(1)}' "
+                    "BasedOn itself via StaticResource {x:Type ...}; "
+                    "the base template is lost at runtime"
+                )
         for attr, members in ENUM_ATTRS.items():
             for value in attr_values(text, attr):
                 if value.startswith("{"):
