@@ -144,32 +144,24 @@ jobs:
       - name: Test core library
         run: dotnet test tests/SteamNameHelper.Core.Tests -c Release
 
-      # 双包与 build.yml 一致：框架依赖版 + 自包含免安装版，均为单文件。
-      - name: Publish app (framework-dependent single file, win-x64)
-        run: dotnet publish src/SteamNameHelper.App -c Release -r win-x64 --self-contained false -o publish
-
+      # 与 build.yml 一致：只发布自包含免安装版，单文件 exe。
       - name: Publish app (self-contained single file, win-x64)
-        run: |
-          dotnet publish src/SteamNameHelper.App -c Release -r win-x64 --self-contained true -p:EnableCompressionInSingleFile=true -o publish-self-contained
-          Move-Item publish-self-contained/SteamNameHelper.exe publish/SteamNameHelper-self-contained.exe
+        run: dotnet publish src/SteamNameHelper.App -c Release -r win-x64 --self-contained true -p:EnableCompressionInSingleFile=true -o publish
 
-      - name: Verify dual single-file publish output
+      - name: Verify single-file publish output
         shell: pwsh
         run: |
-          $files = Get-ChildItem publish -File
+          $files = @(Get-ChildItem publish -File)
           $files | ForEach-Object { "{0}  {1:N2} MB" -f $_.Name, ($_.Length / 1MB) }
-          $names = $files.Name | Sort-Object
-          if ($files.Count -ne 2 -or
-              $names[0] -ne "SteamNameHelper-self-contained.exe" -or
-              $names[1] -ne "SteamNameHelper.exe") {
-            throw "Publish output must be SteamNameHelper.exe + SteamNameHelper-self-contained.exe"
+          if ($files.Count -ne 1 -or $files[0].Name -ne "SteamNameHelper.exe") {
+            throw "Publish output must be SteamNameHelper.exe only"
           }
 
-      # 启动冒烟门禁：与 build.yml 一致，双包真实启动加载全部窗口/视图/
+      # 启动冒烟门禁：与 build.yml 一致，真实启动加载全部窗口/视图/
       # 对话框通过后才发 Release 并删旧版，崩溃构建不替换可用旧版。
-      - name: Windows launch smoke test (both variants)
+      - name: Windows launch smoke test
         shell: pwsh
-        run: ./tools/smoke-test.ps1 publish/SteamNameHelper.exe publish/SteamNameHelper-self-contained.exe
+        run: ./tools/smoke-test.ps1 publish/SteamNameHelper.exe
 
       # 计划任务真实注册/查询/删除验证（临时任务名，完成后自动清理）。
       - name: Scheduled task registration self-test
@@ -195,7 +187,7 @@ jobs:
           VERSION: ${{ needs.refresh.outputs.version }}
         run: |
           $tag = "v$env:VERSION"
-          gh release create $tag publish/SteamNameHelper.exe publish/SteamNameHelper-self-contained.exe --notes-file .github/RELEASE_NOTES.md --generate-notes --repo $env:GITHUB_REPOSITORY
+          gh release create $tag publish/SteamNameHelper.exe --notes-file .github/RELEASE_NOTES.md --generate-notes --repo $env:GITHUB_REPOSITORY
           if ($LASTEXITCODE -ne 0) { throw "gh release create failed" }
           $releases = @(gh release list --repo $env:GITHUB_REPOSITORY --limit 100 --json tagName,createdAt |
             ConvertFrom-Json | Sort-Object { [datetime]$_.createdAt } -Descending)
@@ -208,7 +200,7 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw "failed to delete old release $($release.tagName)" }
           }
 
-      # 发版后把双包实际大小回写 README 下载表并提交 main（[skip ci]
+      # 发版后把包体实际大小回写 README 下载表并提交 main（[skip ci]
       # 防循环触发）；失败只报错标红本步，不影响已发布的 Release。
       - name: Sync README package sizes
         continue-on-error: true
@@ -218,7 +210,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git fetch origin main
           git checkout -B main origin/main
-          python tools/update_readme_sizes.py publish/SteamNameHelper-self-contained.exe publish/SteamNameHelper.exe
+          python tools/update_readme_sizes.py publish/SteamNameHelper.exe
           if ($LASTEXITCODE -ne 0) { throw "update_readme_sizes.py failed" }
           git diff --quiet -- README.md
           if ($LASTEXITCODE -eq 0) { Write-Host "README package sizes already up to date"; exit 0 }
