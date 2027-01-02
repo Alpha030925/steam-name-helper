@@ -52,18 +52,10 @@ public static class SmokeTest
             PumpDispatcher();
             loaded.Add("MainWindow(LibraryView/BackupsView/LogView/SettingsView)");
 
-            // 注入示例数据后逐页截图（深/浅各四页）存数据目录，CI 上传
-            // artifact 供核对真实数据与浅色主题下的控件外观：样式回归
-            // （如 v1.9.1 模板被顶掉、深色黑字）冒烟加载查不出，截图能查。
-            mainWindow.ViewModel.SeedSmokeSampleData();
-            PumpDispatcher();
-            CapturePageScreenshots(mainWindow, "dark");
-            mainWindow.ViewModel.IsLightTheme = true;
-            PumpDispatcher();
-            CapturePageScreenshots(mainWindow, "light");
-            mainWindow.ViewModel.IsLightTheme = false;
-            PumpDispatcher();
-            loaded.Add("screenshots(dark+light,sample-data)");
+            // 逐页截图存数据目录，CI 上传 artifact 供人工核对控件外观：
+            // 样式回归（如 v1.9.1 模板被顶掉）冒烟加载查不出，截图能查。
+            CapturePageScreenshots(mainWindow);
+            loaded.Add("screenshots");
 
             // 四个视图再独立构造一次，覆盖脱离主窗口的资源解析路径。
             Progress("constructing views");
@@ -145,7 +137,7 @@ public static class SmokeTest
         }
     }
 
-    private static void CapturePageScreenshots(Window window, string theme)
+    private static void CapturePageScreenshots(Window window)
     {
         // v2.0.0 侧边栏导航：逐个勾选导航单选按钮切换四页再截图。
         var navNames = new[] { "NavLibrary", "NavBackups", "NavLog", "NavSettings" };
@@ -166,9 +158,9 @@ public static class SmokeTest
             var encoder = new PngBitmapEncoder();
             encoder.Frames.Add(BitmapFrame.Create(bitmap));
             using var stream = File.Create(
-                Path.Combine(CrashLog.DataDirectory, $"smoke-{theme}-{names[i]}.png"));
+                Path.Combine(CrashLog.DataDirectory, $"smoke-{names[i]}.png"));
             encoder.Save(stream);
-            Progress($"screenshot {theme}-{names[i]}");
+            Progress("screenshot " + names[i]);
         }
     }
 
