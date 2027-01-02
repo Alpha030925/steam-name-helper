@@ -122,8 +122,11 @@ public sealed class AppSettings
     /// <summary>中文显示脚本（简体/繁体），持久化。</summary>
     public ChineseScript Script { get; set; } = ChineseScript.Simplified;
 
-    /// <summary>登录时自动修复被 Steam 覆盖的汉化名（计划任务无界面运行，默认关）。</summary>
+    /// <summary>一直固定中文名：计划任务多触发自动修复被 Steam 覆盖的汉化名（默认关）。字段名保留兼容旧 settings.json。</summary>
     public bool AutoRepairOnLogon { get; set; }
+
+    /// <summary>是否已展示过首次汉化后的自动修复引导（记住选择，不重复打扰）。</summary>
+    public bool AutoRepairPromptShown { get; set; }
 
     /// <summary>备份保留最近次数，超限自动清理最旧；0 表示关闭自动清理。默认 10。</summary>
     public int BackupRetentionCount { get; set; } = 10;
