@@ -197,16 +197,11 @@ public partial class MainViewModel
                 AddLog($"写入错误：{error}");
             }
 
+            // 日志聚合：批量操作只记一行汇总（成功/失败数），失败逐条
+            // 已在上方保留；不再逐款刷行淹没日志。复制日志同口径。
             AddLog($"{description}：成功 {result.ChangedGames} 个" +
+                (result.Errors.Count > 0 ? $"，失败 {result.Errors.Count} 项" : string.Empty) +
                 (result.BackupId is null ? "。" : $"，备份 {result.BackupId}。"));
-            if (result.Errors.Count == 0)
-            {
-                foreach (var change in changes)
-                {
-                    AddLog($"{(isUndo ? "撤销" : "汉化")}：{change.CurrentName}" +
-                        $"（AppId {change.AppId}）→ {change.NewName}");
-                }
-            }
             RefreshBackups();
             CleanupBackups();
 

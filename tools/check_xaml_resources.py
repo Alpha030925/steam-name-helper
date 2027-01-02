@@ -33,6 +33,7 @@ VERIFIED_SYMBOLS = {
     "Database24",
     "Delete24",
     "Desktop24",
+    "Dismiss24",
     "DocumentBulletList24",
     "Games24",
     "Eraser24",

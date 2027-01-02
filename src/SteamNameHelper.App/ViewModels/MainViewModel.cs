@@ -80,9 +80,14 @@ public partial class MainViewModel : ObservableObject
     private BitmapImage? _coverImage;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasGames))]
+    [NotifyPropertyChangedFor(nameof(LocalizedPercent))]
+    [NotifyPropertyChangedFor(nameof(LocalizedProgressText))]
     private int _totalCount;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(LocalizedPercent))]
+    [NotifyPropertyChangedFor(nameof(LocalizedProgressText))]
     private int _localizedCount;
 
     [ObservableProperty]
@@ -166,6 +171,14 @@ public partial class MainViewModel : ObservableObject
         string.IsNullOrWhiteSpace(SteamPath) ? "未设置 Steam 目录" : SteamPath;
 
     public bool HasOverwritten => OverwrittenCount > 0;
+
+    /// <summary>侧边栏汉化进度卡（真实扫描数据；未扫描时不显示）。</summary>
+    public bool HasGames => TotalCount > 0;
+
+    public double LocalizedPercent =>
+        TotalCount > 0 ? LocalizedCount * 100.0 / TotalCount : 0;
+
+    public string LocalizedProgressText => $"已汉化 {LocalizedCount} / {TotalCount}";
 
     public string OverwrittenMessage =>
         $"检测到 {OverwrittenCount} 个游戏未汉化（可能由 Steam 更新引起），可重新汉化。";
@@ -899,12 +912,52 @@ public partial class MainViewModel : ObservableObject
         }
     }
 
+    private DispatcherTimer? _infoTimer;
+
     internal void ShowInfo(string title, string message, InfoBarSeverity severity)
     {
         InfoTitle = title;
         InfoMessage = message;
         InfoSeverity = severity;
         IsInfoOpen = true;
+        // 成功/提示横幅数秒后自动消失，不跨页常驻；警告/错误保留到
+        // 用户手动关闭，避免重要信息一闪而过。手动关闭同样停表。
+        _infoTimer?.Stop();
+        if (severity is InfoBarSeverity.Success or InfoBarSeverity.Informational)
+        {
+            _infoTimer ??= CreateInfoTimer();
+            _infoTimer.Start();
+        }
+    }
+
+    private DispatcherTimer CreateInfoTimer()
+    {
+        var timer = new DispatcherTimer(
+            TimeSpan.FromSeconds(6), DispatcherPriority.Normal,
+            (_, _) =>
+            {
+                _infoTimer?.Stop();
+                IsInfoOpen = false;
+            },
+            _dispatcher);
+        return timer;
+    }
+
+    partial void OnIsInfoOpenChanged(bool value)
+    {
+        if (!value)
+        {
+            _infoTimer?.Stop();
+        }
+    }
+
+    /// <summary>切页时收起成功/提示横幅，警告/错误保留。</summary>
+    internal void OnNavigated()
+    {
+        if (InfoSeverity is InfoBarSeverity.Success or InfoBarSeverity.Informational)
+        {
+            IsInfoOpen = false;
+        }
     }
 
     internal void AddLog(string message)

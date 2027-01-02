@@ -65,6 +65,24 @@
                         Value="{DynamicResource TextFillColorSecondaryBrush}" />
             </Style>
 
+            <!-- 主按钮键控样式：主色底白字；禁用态灰底灰字可读。
+                 此前各按钮本地 Foreground="White" 覆盖禁用态文字色，
+                 灰底白字几乎看不见（v2.0.1 汉化按钮禁用态）。
+                 键控样式 BasedOn 控件库隐式样式，不顶掉模板。 -->
+            <Style x:Key="PrimaryButtonStyle" TargetType="ui:Button"
+                   BasedOn="{StaticResource {x:Type ui:Button}}">
+                <Setter Property="Appearance" Value="Primary" />
+                <Setter Property="Foreground" Value="White" />
+                <Style.Triggers>
+                    <Trigger Property="IsEnabled" Value="False">
+                        <Setter Property="Background"
+                                Value="{DynamicResource ControlFillColorDisabledBrush}" />
+                        <Setter Property="Foreground"
+                                Value="{DynamicResource TextFillColorDisabledBrush}" />
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+
             <!-- 卡片容器（自带模板的 Border 键控样式，不碰 ui: 控件隐式样式） -->
             <Style x:Key="CardBorderStyle" TargetType="Border">
                 <Setter Property="CornerRadius" Value="{StaticResource Radius10}" />

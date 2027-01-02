@@ -71,6 +71,7 @@ public partial class MainWindow : FluentWindow
         PageBackups.Visibility = tag == "1" ? Visibility.Visible : Visibility.Collapsed;
         PageLog.Visibility = tag == "2" ? Visibility.Visible : Visibility.Collapsed;
         PageSettings.Visibility = tag == "3" ? Visibility.Visible : Visibility.Collapsed;
+        _viewModel.OnNavigated();
     }
 
     private async void OnLoaded(object sender, RoutedEventArgs e)

@@ -27,7 +27,7 @@
                         <ui:SymbolIcon Symbol="ArrowUndo24" />
                     </ui:Button.Icon>
                 </ui:Button>
-                <ui:Button Content="汉化" Appearance="Primary" Foreground="White"
+                <ui:Button Content="汉化" Style="{StaticResource PrimaryButtonStyle}"
                            Command="{Binding ApplySelectedCommand}">
                     <ui:Button.Icon>
                         <ui:SymbolIcon Symbol="Translate24" />
@@ -99,6 +99,7 @@
                           HeadersVisibility="Column" RowHeaderWidth="0"
                           GridLinesVisibility="None" SelectionMode="Single"
                           RowHeight="44" MouseDoubleClick="OnGridMouseDoubleClick"
+                          ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                           FocusVisualStyle="{x:Null}">
                     <DataGrid.Columns>
                         <DataGridCheckBoxColumn Header="勾选" Width="44" MinWidth="44"
@@ -190,7 +191,7 @@
                     <TextBlock Text="{Binding EmptyStateText}" Margin="0,8,0,12"
                                TextWrapping="Wrap" TextAlignment="Center" LineHeight="22"
                                Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                    <ui:Button Content="选择 Steam 目录" Appearance="Primary" Foreground="White"
+                    <ui:Button Content="选择 Steam 目录" Style="{StaticResource PrimaryButtonStyle}"
                                HorizontalAlignment="Center"
                                Command="{Binding ChooseSteamPathCommand}" />
                 </StackPanel>
@@ -214,6 +215,7 @@
             <ui:Card Grid.Column="1" Width="284" Margin="16,0,0,0" Padding="16" Effect="{StaticResource CardShadow}"
                      VerticalAlignment="Top"
                      Visibility="{Binding SelectedGame, Converter={StaticResource NotNullToVisibility}}">
+                <Grid>
                 <StackPanel>
                     <Border CornerRadius="10" Margin="0,0,0,16" Height="124"
                             Background="{DynamicResource CardBackgroundFillColorSecondaryBrush}"
@@ -230,17 +232,9 @@
                                    RenderOptions.BitmapScalingMode="HighQuality" />
                         </Grid>
                     </Border>
-                    <Grid Margin="0,0,0,4">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="{Binding SelectedGame.CurrentName}"
-                                   FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap"
-                                   ToolTip="{Binding SelectedGame.CurrentName}" />
-                        <ui:Button Grid.Column="1" Content="关闭" Padding="8,0" Margin="8,0,0,0"
-                                   VerticalAlignment="Top" Command="{Binding CloseDetailCommand}" />
-                    </Grid>
+                    <TextBlock Text="{Binding SelectedGame.CurrentName}" Margin="0,0,0,4"
+                               FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap"
+                               ToolTip="{Binding SelectedGame.CurrentName}" />
                     <TextBlock Margin="0,0,0,12" TextWrapping="Wrap"
                                Foreground="{DynamicResource TextFillColorSecondaryBrush}">
                         <Run Text="AppId " />
@@ -254,7 +248,7 @@
                                Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                     <TextBlock Text="{Binding SelectedGame.DisplayNameText}" Margin="0,0,0,12"
                                FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" />
-                    <ui:Button Content="编辑自定义译名" Appearance="Primary" Foreground="White"
+                    <ui:Button Content="编辑自定义译名" Style="{StaticResource PrimaryButtonStyle}"
                                HorizontalAlignment="Stretch"
                                Command="{Binding EditNameCommand}"
                                CommandParameter="{Binding SelectedGame}" />
@@ -268,6 +262,18 @@
                                ToolTip="{Binding SelectedGame.TargetFilesText}"
                                Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                 </StackPanel>
+                <!-- 关闭：右上角小叉图标按钮（Dismiss24 已核对 WPF-UI 4.3.0 枚举） -->
+                <ui:Button Width="32" Height="32" Padding="0" Margin="0,-8,-8,0"
+                           HorizontalAlignment="Right" VerticalAlignment="Top"
+                           Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                           BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                           ToolTip="关闭"
+                           Command="{Binding CloseDetailCommand}">
+                    <ui:Button.Icon>
+                        <ui:SymbolIcon Symbol="Dismiss24" FontSize="16" />
+                    </ui:Button.Icon>
+                </ui:Button>
+                </Grid>
             </ui:Card>
         </Grid>
 

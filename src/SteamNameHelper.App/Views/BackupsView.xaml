@@ -113,6 +113,12 @@
                                                         <Setter Property="Appearance" Value="Primary" />
                                                         <Setter Property="Foreground" Value="White" />
                                                     </DataTrigger>
+                                                    <Trigger Property="IsEnabled" Value="False">
+                                                        <Setter Property="Background"
+                                                                Value="{DynamicResource ControlFillColorDisabledBrush}" />
+                                                        <Setter Property="Foreground"
+                                                                Value="{DynamicResource TextFillColorDisabledBrush}" />
+                                                    </Trigger>
                                                 </Style.Triggers>
                                             </Style>
                                         </ui:Button.Style>
@@ -153,15 +159,18 @@
             </Grid.RowDefinitions>
             <TextBlock Grid.Row="0" Text="{Binding SelectedBackup.DetailHeaderText}" FontWeight="SemiBold"
                        Margin="0,0,0,8" />
-            <DataGrid Grid.Row="1" ItemsSource="{Binding SelectedBackup.Games}"
-                      Visibility="{Binding SelectedBackup.HasGameDetails, Converter={StaticResource BoolToVisibility}}"
+            <Border Grid.Row="1" Style="{StaticResource CardBorderStyle}" Padding="8,4"
+                    Visibility="{Binding SelectedBackup.HasGameDetails, Converter={StaticResource BoolToVisibility}}">
+            <DataGrid ItemsSource="{Binding SelectedBackup.Games}"
                       AutoGenerateColumns="False" IsReadOnly="True"
                       CanUserAddRows="False" CanUserDeleteRows="False"
                       CanUserSortColumns="False"
                       HeadersVisibility="Column" RowHeaderWidth="0"
-                      SelectionMode="Single" RowHeight="36"
+                      SelectionMode="Single" RowHeight="40"
+                      GridLinesVisibility="Horizontal"
+                      HorizontalGridLinesBrush="{DynamicResource DividerStrokeColorDefaultBrush}"
                       HorizontalAlignment="Stretch"
-                      ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                       ScrollViewer.VerticalScrollBarVisibility="Auto">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="AppId" Binding="{Binding AppId}" Width="90" MinWidth="90">
@@ -187,11 +196,14 @@
                                 <Setter Property="TextTrimming" Value="CharacterEllipsis" />
                                 <Setter Property="ToolTip" Value="{Binding NewName}" />
                                 <Setter Property="VerticalAlignment" Value="Center" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                                <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
                             </Style>
                         </DataGridTextColumn.ElementStyle>
                     </DataGridTextColumn>
                 </DataGrid.Columns>
             </DataGrid>
+            </Border>
         </Grid>
     </Grid>
 </UserControl>

@@ -92,6 +92,28 @@
                     </StackPanel>
 
                     <StackPanel Grid.Row="3">
+                        <!-- 汉化进度小卡：填补侧边栏中部空白，真实扫描数据 -->
+                        <Border CornerRadius="10" Padding="12" Margin="0,0,0,8"
+                                Background="{StaticResource HoverSoftBrush}"
+                                Visibility="{Binding HasGames, Converter={StaticResource BoolToVisibility}}">
+                            <StackPanel>
+                                <Grid>
+                                    <TextBlock Text="汉化进度" FontSize="12" VerticalAlignment="Center"
+                                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                    <TextBlock HorizontalAlignment="Right" FontSize="20"
+                                               FontWeight="SemiBold" VerticalAlignment="Center"
+                                               Text="{Binding LocalizedPercent, StringFormat={}{0:0.#}%}"
+                                               Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                </Grid>
+                                <ProgressBar Height="6" Margin="0,8,0,8" Minimum="0" Maximum="100"
+                                             Value="{Binding LocalizedPercent, Mode=OneWay}"
+                                             Foreground="{StaticResource AccentBrush}"
+                                             Background="{StaticResource AccentSoftBrush}"
+                                             BorderThickness="0" />
+                                <TextBlock Text="{Binding LocalizedProgressText}" FontSize="12"
+                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                        </Border>
                         <Border CornerRadius="10" Padding="12,8"
                                 Background="{StaticResource HoverSoftBrush}">
                             <StackPanel>

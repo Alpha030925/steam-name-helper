@@ -25,7 +25,7 @@
                        HorizontalAlignment="Left" Click="OnClearClick" />
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <ui:Button Content="取消" MinWidth="88" Margin="0,0,10,0" Click="OnCancelClick" />
-                <ui:Button Content="保存" MinWidth="88" Appearance="Primary" Foreground="White" Click="OnSaveClick" />
+                <ui:Button Content="保存" MinWidth="88" Style="{StaticResource PrimaryButtonStyle}" Click="OnSaveClick" />
             </StackPanel>
         </Grid>
     </Grid>
