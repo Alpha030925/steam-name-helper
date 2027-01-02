@@ -73,17 +73,17 @@ public partial class MainViewModel
             if (result.HasUpdate)
             {
                 UpdateStatusText =
-                    $"发现新版本 {result.LatestTag}（当前 {AppVersion}），点击「打开下载页」获取最新版。";
-                AddLog($"检查更新：发现新版本 {result.LatestTag}（当前 {AppVersion}）。");
+                    $"发现新版本 {result.LatestTag}，当前 {AppVersion}。点击「打开下载页」获取最新版。";
+                AddLog($"检查更新：发现新版本 {result.LatestTag}，当前 {AppVersion}。");
                 ShowInfo(
                     "发现新版本",
-                    $"最新版 {result.LatestTag} 已发布（当前 {AppVersion}），可在设置页打开下载页更新。",
+                    $"最新版 {result.LatestTag} 已发布，当前 {AppVersion}。可在设置页打开下载页更新。",
                     InfoBarSeverity.Informational);
             }
             else
             {
-                UpdateStatusText = $"已是最新版本（当前 {AppVersion}）。";
-                AddLog($"检查更新：已是最新版本（当前 {AppVersion}，最新 {result.LatestTag ?? "未知"}）。");
+                UpdateStatusText = $"已是最新版本 {AppVersion}。";
+                AddLog($"检查更新：已是最新版本 {AppVersion}。");
                 if (manual)
                 {
                     ShowInfo("已是最新版本", UpdateStatusText, InfoBarSeverity.Success);
