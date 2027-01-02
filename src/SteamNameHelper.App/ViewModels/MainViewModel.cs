@@ -34,6 +34,7 @@ public partial class MainViewModel : ObservableObject
     private AppTheme _theme = AppTheme.Dark;
     private ChineseScript _script = ChineseScript.Simplified;
     private bool _loading = true;
+    private bool _autoRepairPromptShown;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SteamPathDisplay))]
@@ -46,6 +47,7 @@ public partial class MainViewModel : ObservableObject
     private bool _autoScanOnStart;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AutoRepairStatusText))]
     private bool _autoRepairOnLogon;
 
     [ObservableProperty]
@@ -194,6 +196,11 @@ public partial class MainViewModel : ObservableObject
     public string CrashLogPath => CrashLog.CrashLogPath;
 
     public string AppVersion => CrashLog.AppVersion;
+
+    /// <summary>设置页自动修复状态：开关说明 + 上次修复记录。</summary>
+    public string AutoRepairStatusText => AutoRepairOnLogon
+        ? $"已开启：登录时与每 6 小时自动检查修复。{AutoRepairService.LastRepairStatusText()}"
+        : "未开启：Steam 更新可能把汉化名刷回英文。";
 
     /// <summary>显示模式：中英双语开关（工具栏）与设置页单选共用。</summary>
     public bool IsBilingual
@@ -402,6 +409,7 @@ public partial class MainViewModel : ObservableObject
             CheckForUpdatesOnStart = settings.CheckForUpdatesOnStart;
             _script = settings.Script;
             AutoRepairOnLogon = settings.AutoRepairOnLogon;
+            _autoRepairPromptShown = settings.AutoRepairPromptShown;
             BackupRetentionCount = settings.BackupRetentionCount;
             ShowCoverArt = settings.ShowCoverArt;
             SteamPath = SteamLocator.NormalizePath(settings.SteamPath) ?? string.Empty;
@@ -471,6 +479,7 @@ public partial class MainViewModel : ObservableObject
                 Theme = _theme,
                 Script = _script,
                 AutoRepairOnLogon = AutoRepairOnLogon,
+                AutoRepairPromptShown = _autoRepairPromptShown,
                 BackupRetentionCount = BackupRetentionCount,
                 ShowCoverArt = ShowCoverArt,
             });
@@ -513,8 +522,8 @@ public partial class MainViewModel : ObservableObject
         if (error is null)
         {
             AddLog(value
-                ? "已开启登录时自动修复（计划任务已注册，登录后无界面运行）。"
-                : "已关闭登录时自动修复（计划任务已删除）。");
+                ? "已开启一直固定中文名（登录 + 每 6 小时自动修复，计划任务已注册）。"
+                : "已关闭一直固定中文名（计划任务已删除）。");
         }
         else
         {
