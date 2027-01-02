@@ -11,7 +11,7 @@ public partial class EditNameDialog : FluentWindow
     {
         InitializeComponent();
         GameInfoText.Text =
-            $"AppId：{row.AppId}\n英文名：{row.EnglishNameText}\n当前名称：{row.CurrentName}\n当前译名：{row.ChineseNameText}（{row.SourceText}）";
+            $"AppId：{row.AppId}\n英文名：{row.EnglishNameText}\n当前名称：{row.CurrentName}\n当前译名：{row.ChineseNameText}\n译名来源：{row.SourceText}";
         NameTextBox.Text = customName ?? row.ChineseName ?? string.Empty;
         ClearButton.Visibility = hasCustom ? Visibility.Visible : Visibility.Collapsed;
         Loaded += (_, _) =>
