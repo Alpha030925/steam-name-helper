@@ -5,8 +5,10 @@ using SteamNameHelper.Core;
 namespace SteamNameHelper.App.Services;
 
 /// <summary>
-/// 登录时自动修复被 Steam 覆盖的汉化名：
-/// 开启时注册用户级计划任务（schtasks，登录触发、延迟 1 分钟、无需管理员），
+/// 一直固定中文名：自动修复被 Steam 覆盖的汉化名。
+/// 开启时注册两个用户级计划任务（schtasks，无需管理员）：登录触发
+/// （延迟 1 分钟）+ 每 6 小时定时兜底（Steam 进程退出无可靠事件源，
+/// 定时检查覆盖该场景）；
 /// 任务以 --repair 无界面运行本程序：扫描后只重刷「曾汉化但被覆盖」的游戏
 /// （尊重自定义译名/显示模式/简繁设置），日志写 repair.log，跑完退出、不常驻。
 /// 关闭时删除计划任务。每次开启都以当前 exe 路径重注册，路径变化自动更新。
@@ -14,6 +16,7 @@ namespace SteamNameHelper.App.Services;
 public static class AutoRepairService
 {
     public const string TaskName = "SteamNameHelperAutoRepair";
+    public const string PeriodicTaskName = "SteamNameHelperAutoRepairPeriodic";
     public const string RepairArgument = "--repair";
 
     public static string RepairLogPath => Path.Combine(CrashLog.DataDirectory, "repair.log");
@@ -29,18 +32,56 @@ public static class AutoRepairService
 
         // /SC ONLOGON 登录触发，/DELAY 0001:00 延迟 1 分钟等 Steam 就绪，
         // /RL LIMITED 用户级权限，/F 覆盖同名任务（exe 路径变化时更新）。
-        return RunSchtasks(
+        string? error = RunSchtasks(
             $"/Create /TN \"{TaskName}\" /TR \"\\\"{exePath}\\\" {RepairArgument}\" " +
             "/SC ONLOGON /DELAY 0001:00 /RL LIMITED /F");
+        if (error is not null)
+        {
+            return error;
+        }
+
+        // 每 6 小时定时兜底：Steam 白天更新覆盖后，最迟 6 小时内自动修回。
+        return RunSchtasks(
+            $"/Create /TN \"{PeriodicTaskName}\" /TR \"\\\"{exePath}\\\" {RepairArgument}\" " +
+            "/SC HOURLY /MO 6 /RL LIMITED /F");
     }
 
     /// <summary>删除计划任务。任务不存在视为成功。</summary>
     public static string? UnregisterTask()
     {
-        string? error = RunSchtasks($"/Delete /TN \"{TaskName}\" /F");
+        string? first = DeleteTask(TaskName);
+        string? second = DeleteTask(PeriodicTaskName);
+        return first ?? second;
+    }
+
+    private static string? DeleteTask(string name)
+    {
+        string? error = RunSchtasks($"/Delete /TN \"{name}\" /F");
         return error is not null && error.Contains("cannot find", StringComparison.OrdinalIgnoreCase)
             ? null
             : error;
+    }
+
+    /// <summary>上次修复状态（读 repair.log 最后一行），供设置页展示。</summary>
+    public static string LastRepairStatusText()
+    {
+        try
+        {
+            if (!File.Exists(RepairLogPath))
+            {
+                return "上次修复：暂无记录";
+            }
+
+            string? last = File.ReadLines(RepairLogPath)
+                .LastOrDefault(line => !string.IsNullOrWhiteSpace(line));
+            return string.IsNullOrWhiteSpace(last)
+                ? "上次修复：暂无记录"
+                : $"上次修复：{last.Trim()}";
+        }
+        catch
+        {
+            return "上次修复：暂无记录";
+        }
     }
 
     private static string? RunSchtasks(string arguments)
@@ -157,7 +198,7 @@ public static class AutoRepairService
 
             var backupService = new BackupService(CrashLog.DataDirectory);
             var applyService = new ApplyService(backupService);
-            ApplyResult result = applyService.Apply(changes, "登录自动修复");
+            ApplyResult result = applyService.Apply(changes, "自动修复（固定中文名）");
             if (result.Errors.Count > 0)
             {
                 Log($"修复失败：{string.Join("；", result.Errors)}");
