@@ -136,10 +136,13 @@
                                              IsChecked="{Binding ShowCoverArt}" />
                         </Grid>
                         <Grid Margin="0,12,0,0">
-                            <TextBlock Text="登录时自动修复汉化名" VerticalAlignment="Center" />
+                            <TextBlock Text="一直固定中文名（自动修复）" VerticalAlignment="Center" />
                             <ui:ToggleSwitch HorizontalAlignment="Right" VerticalAlignment="Center"
                                              IsChecked="{Binding AutoRepairOnLogon}" />
                         </Grid>
+                        <TextBlock Text="{Binding AutoRepairStatusText}" FontSize="12"
+                                   Margin="0,8,0,0" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                     </StackPanel>
                 </ui:Card>
 
