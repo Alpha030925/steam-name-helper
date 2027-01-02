@@ -15,6 +15,7 @@
             <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
             <converters:InverseBooleanToVisibilityConverter x:Key="InverseBoolToVisibility" />
             <converters:NotNullToVisibilityConverter x:Key="NotNullToVisibility" />
+            <converters:PrimaryButtonForegroundConverter x:Key="PrimaryButtonForeground" />
 
             <!-- v2.0.0 设计系统令牌（集中定义，全应用引用）：
                  主色/语义色/中性灰阶、字体层级 20/14/12、8px 间距网格、
@@ -65,9 +66,11 @@
                         Value="{DynamicResource TextFillColorSecondaryBrush}" />
             </Style>
 
-            <!-- 主按钮键控样式：主色底白字；禁用态灰底灰字可读。
-                 此前各按钮本地 Foreground="White" 覆盖禁用态文字色，
-                 灰底白字几乎看不见（v2.0.1 汉化按钮禁用态）。
+            <!-- 主按钮键控样式：主色底；禁用态灰底。文字色由各按钮
+                 Foreground 绑定 PrimaryButtonForeground 转换器给出
+                 （启用白/禁用灰）：模板触发器优先级高于样式 setter，
+                 只靠样式 Foreground 启用时会变黑字（冒烟截图实测），
+                 本地写死 White 又会让禁用态灰底白字看不见（v2.0.1）。
                  键控样式 BasedOn 控件库隐式样式，不顶掉模板。 -->
             <Style x:Key="PrimaryButtonStyle" TargetType="ui:Button"
                    BasedOn="{StaticResource {x:Type ui:Button}}">

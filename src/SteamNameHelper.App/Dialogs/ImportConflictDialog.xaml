@@ -29,7 +29,7 @@
                     Margin="24,8,24,20">
             <ui:Button Content="取消导入" MinWidth="96" Margin="0,0,10,0" Click="OnCancelClick" />
             <ui:Button Content="跳过冲突导入" MinWidth="116" Margin="0,0,10,0" Click="OnSkipClick" />
-            <ui:Button Content="覆盖冲突导入" MinWidth="116" Style="{StaticResource PrimaryButtonStyle}" Click="OnOverwriteClick" />
+            <ui:Button Content="覆盖冲突导入" MinWidth="116" Style="{StaticResource PrimaryButtonStyle}" Foreground="{Binding IsEnabled, RelativeSource={RelativeSource Self}, Converter={StaticResource PrimaryButtonForeground}}" Click="OnOverwriteClick" />
         </StackPanel>
     </Grid>
 </ui:FluentWindow>

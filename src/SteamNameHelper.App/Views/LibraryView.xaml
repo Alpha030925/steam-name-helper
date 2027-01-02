@@ -27,7 +27,7 @@
                         <ui:SymbolIcon Symbol="ArrowUndo24" />
                     </ui:Button.Icon>
                 </ui:Button>
-                <ui:Button Content="汉化" Style="{StaticResource PrimaryButtonStyle}"
+                <ui:Button Content="汉化" Style="{StaticResource PrimaryButtonStyle}" Foreground="{Binding IsEnabled, RelativeSource={RelativeSource Self}, Converter={StaticResource PrimaryButtonForeground}}"
                            Command="{Binding ApplySelectedCommand}">
                     <ui:Button.Icon>
                         <ui:SymbolIcon Symbol="Translate24" />
@@ -191,7 +191,7 @@
                     <TextBlock Text="{Binding EmptyStateText}" Margin="0,8,0,12"
                                TextWrapping="Wrap" TextAlignment="Center" LineHeight="22"
                                Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                    <ui:Button Content="选择 Steam 目录" Style="{StaticResource PrimaryButtonStyle}"
+                    <ui:Button Content="选择 Steam 目录" Style="{StaticResource PrimaryButtonStyle}" Foreground="{Binding IsEnabled, RelativeSource={RelativeSource Self}, Converter={StaticResource PrimaryButtonForeground}}"
                                HorizontalAlignment="Center"
                                Command="{Binding ChooseSteamPathCommand}" />
                 </StackPanel>
@@ -248,7 +248,7 @@
                                Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                     <TextBlock Text="{Binding SelectedGame.DisplayNameText}" Margin="0,0,0,12"
                                FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" />
-                    <ui:Button Content="编辑自定义译名" Style="{StaticResource PrimaryButtonStyle}"
+                    <ui:Button Content="编辑自定义译名" Style="{StaticResource PrimaryButtonStyle}" Foreground="{Binding IsEnabled, RelativeSource={RelativeSource Self}, Converter={StaticResource PrimaryButtonForeground}}"
                                HorizontalAlignment="Stretch"
                                Command="{Binding EditNameCommand}"
                                CommandParameter="{Binding SelectedGame}" />

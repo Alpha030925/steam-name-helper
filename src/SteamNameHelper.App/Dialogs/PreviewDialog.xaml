@@ -31,7 +31,7 @@
                     Margin="24,8,24,20">
             <ui:Button Content="取消" MinWidth="88" Margin="0,0,10,0" Click="OnCancelClick" />
             <ui:Button x:Name="ConfirmButton" Content="确认汉化" MinWidth="104"
-                       Style="{StaticResource PrimaryButtonStyle}" Click="OnConfirmClick" />
+                       Style="{StaticResource PrimaryButtonStyle}" Foreground="{Binding IsEnabled, RelativeSource={RelativeSource Self}, Converter={StaticResource PrimaryButtonForeground}}" Click="OnConfirmClick" />
         </StackPanel>
     </Grid>
 </ui:FluentWindow>
