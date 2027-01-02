@@ -267,6 +267,10 @@ public partial class MainViewModel
                     $"已成功处理 {result.ChangedGames} 个游戏。" +
                     (result.BackupId is null ? string.Empty : "写入前备份已保存在备份管理中。"),
                     InfoBarSeverity.Success);
+                if (!isUndo)
+                {
+                    MaybePromptAutoRepair();
+                }
             }
             else
             {
@@ -287,6 +291,33 @@ public partial class MainViewModel
             IsBusy = false;
             BusyText = string.Empty;
             UpdateEmptyState();
+        }
+    }
+
+    /// <summary>首次汉化完成引导开启「一直固定中文名」，记住选择不重复打扰。</summary>
+    private void MaybePromptAutoRepair()
+    {
+        if (_autoRepairPromptShown || AutoRepairOnLogon)
+        {
+            return;
+        }
+
+        _autoRepairPromptShown = true;
+        SaveSettings();
+        var dialog = new ConfirmDialog(
+            "一直固定中文名",
+            "Steam 更新后可能把汉化名刷回英文。开启自动修复后，程序会在登录时与每 6 小时无界面检查并自动修回，不常驻后台。是否现在开启？（之后可在设置页随时开关）",
+            "开启自动修复")
+        {
+            Owner = Application.Current.MainWindow,
+        };
+        if (dialog.ShowDialog() == true)
+        {
+            AutoRepairOnLogon = true;
+        }
+        else
+        {
+            AddLog("已跳过自动修复引导，可在设置页开启「一直固定中文名」。");
         }
     }
 
