@@ -131,7 +131,7 @@ public partial class MainViewModel
             _gateway.SaveCustomNames(_customNames);
             RefreshRows();
             AddLog($"导入自定义译名完成：合并 {merged} 条，冲突 {conflicts.Count} 条" +
-                (choice == ImportConflictChoice.SkipConflicts ? "（已跳过冲突）。" : "。"));
+                (choice == ImportConflictChoice.SkipConflicts ? "，已跳过冲突。" : "。"));
             ShowInfo("导入完成", $"已合并 {merged} 条自定义译名。", InfoBarSeverity.Success);
         }
         catch (Exception ex)
@@ -188,7 +188,7 @@ public partial class MainViewModel
         catch (Exception ex)
         {
             ShowInfo("打开浏览器失败",
-                $"无法打开纠错表单（可能无网络或无默认浏览器）。链接：{url}",
+                $"无法打开纠错表单。链接：{url}",
                 InfoBarSeverity.Warning);
             AddLog($"打开译名纠错表单失败：{ex.Message}；链接：{url}");
         }
@@ -236,7 +236,7 @@ public partial class MainViewModel
 
         var confirm = new ConfirmDialog(
             "还原备份",
-            $"将还原 {backup.CreatedText} 的备份（{backup.Description}，{backup.FileCount} 个文件，{backup.SizeText}）。" +
+            $"将还原 {backup.CreatedText} 的备份。{backup.Description}，共 {backup.FileCount} 个文件，{backup.SizeText}。" +
             $"{Environment.NewLine}涉及游戏：{Environment.NewLine}{FormatBackupGames(backup)}" +
             $"{Environment.NewLine}当前对应的 Steam 文件将被覆盖，还原后已应用状态与撤销记录将被清空。是否继续？",
             "还原",
@@ -259,7 +259,7 @@ public partial class MainViewModel
             SaveAppliedState();
             _lastApplyStore.Delete();
             UpdateLastApplyState();
-            AddLog($"已还原备份 {id}（{backup.Description}），并清空已应用状态。");
+            AddLog($"已还原备份 {id}，并清空已应用状态。");
             if (backup.HasGameDetails)
             {
                 AddLog($"还原涉及 {backup.Games.Count} 款游戏，明细见备份管理。");
@@ -299,7 +299,7 @@ public partial class MainViewModel
 
         var confirm = new ConfirmDialog(
             "删除备份",
-            $"确定删除 {backup.CreatedText} 的备份（{backup.Description}，{backup.SizeText}）？" +
+            $"确定删除 {backup.CreatedText} 的备份？{backup.Description}，{backup.SizeText}。" +
             $"{Environment.NewLine}涉及游戏：{Environment.NewLine}{FormatBackupGames(backup)}" +
             $"{Environment.NewLine}删除后无法恢复。",
             "删除",
@@ -315,7 +315,7 @@ public partial class MainViewModel
         try
         {
             _backupService.DeleteBackup(backup.Id);
-            AddLog($"已删除备份 {backup.Id}（{backup.Description}）。");
+            AddLog($"已删除备份 {backup.Id}。");
             ShowInfo("已删除", "备份已删除。", InfoBarSeverity.Success);
             RefreshBackups();
         }
@@ -332,7 +332,7 @@ public partial class MainViewModel
             ? string.Join(
                 Environment.NewLine,
                 backup.Games.Select(game =>
-                    $"• {game.OriginalName} → {game.NewName}（AppId {game.AppId}）"))
+                    $"• {game.OriginalName} → {game.NewName}，AppId {game.AppId}"))
             : "旧版备份，无游戏明细记录。";
 
     /// <summary>按保留策略手动清理旧备份（与自动清理同一核心方法）。</summary>
@@ -341,7 +341,7 @@ public partial class MainViewModel
     {
         if (BackupRetentionCount <= 0)
         {
-            ShowInfo("未清理", "自动清理已关闭（保留次数为 0），备份全部保留。可在设置页调整保留次数。",
+            ShowInfo("未清理", "自动清理已关闭，备份全部保留。可在设置页调整保留次数。",
                 InfoBarSeverity.Informational);
             return;
         }
@@ -353,7 +353,7 @@ public partial class MainViewModel
         ShowInfo("清理完成",
             removed > 0 ? $"已清理 {removed} 份旧备份，保留最近 {BackupRetentionCount} 次。" : "没有需要清理的旧备份。",
             InfoBarSeverity.Success);
-        AddLog($"手动清理旧备份：删除 {removed} 份（保留最近 {BackupRetentionCount} 次）。");
+        AddLog($"手动清理旧备份：删除 {removed} 份。");
     }
 
     [RelayCommand]
