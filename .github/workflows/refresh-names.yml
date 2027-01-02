@@ -179,7 +179,9 @@ jobs:
           path: smoke-screenshots/
           if-no-files-found: ignore
 
-      - name: Create Release and delete old releases (keep latest only)
+      # 保留最近两个 Release（本次 + 上一版，最新版出问题可回退），
+      # 更旧的删除；gh release delete 不带 --cleanup-tag，git tag 保留。
+      - name: Create Release and prune old releases (keep latest two)
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
@@ -188,9 +190,13 @@ jobs:
           $tag = "v$env:VERSION"
           gh release create $tag publish/SteamNameHelper.exe publish/SteamNameHelper-self-contained.exe --notes-file .github/RELEASE_NOTES.md --generate-notes --repo $env:GITHUB_REPOSITORY
           if ($LASTEXITCODE -ne 0) { throw "gh release create failed" }
-          $old = gh release list --repo $env:GITHUB_REPOSITORY --limit 100 --json tagName |
-            ConvertFrom-Json | Where-Object { $_.tagName -ne $tag }
-          foreach ($release in $old) {
+          $releases = @(gh release list --repo $env:GITHUB_REPOSITORY --limit 100 --json tagName,createdAt |
+            ConvertFrom-Json | Sort-Object { [datetime]$_.createdAt } -Descending)
+          $keep = @($tag)
+          $previous = $releases | Where-Object { $_.tagName -ne $tag } | Select-Object -First 1
+          if ($previous) { $keep += $previous.tagName }
+          foreach ($release in $releases) {
+            if ($keep -contains $release.tagName) { continue }
             gh release delete $release.tagName --yes --repo $env:GITHUB_REPOSITORY
             if ($LASTEXITCODE -ne 0) { throw "failed to delete old release $($release.tagName)" }
           }
