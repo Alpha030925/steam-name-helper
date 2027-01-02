@@ -184,11 +184,11 @@ public partial class MainViewModel : ObservableObject
     public string LocalizedProgressText => $"已汉化 {LocalizedCount} / {TotalCount}";
 
     public string OverwrittenMessage =>
-        $"检测到 {OverwrittenCount} 款游戏未汉化（可能由 Steam 更新引起），可重新汉化。";
+        $"检测到 {OverwrittenCount} 款游戏未汉化，可重新汉化。";
 
     public string EmptyStateText =>
         "暂无游戏数据。未检测到 Steam 时，请点击下方「选择 Steam 目录」手动选择 Steam 安装目录" +
-        "（包含 steam.exe 与 steamapps 的文件夹），随后自动扫描；也可在「设置」页修改目录。";
+        "该目录包含 steam.exe 与 steamapps，随后自动扫描；也可在「设置」页修改目录。";
 
     public int SelectedCount => _allRows.Count(row => row.IsSelected);
 
@@ -282,7 +282,7 @@ public partial class MainViewModel : ObservableObject
 
     /// <summary>备份自动清理策略说明（备份页与设置页共用）。</summary>
     public string BackupPolicyText => BackupRetentionCount > 0
-        ? $"自动清理：保留最近 {BackupRetentionCount} 次备份，超限删最旧（最近一次永不清理）。"
+        ? $"自动清理：保留最近 {BackupRetentionCount} 次备份，超限删最旧。"
         : "自动清理：已关闭，备份全部保留。";
 
     private void SetTheme(AppTheme theme)
@@ -523,8 +523,8 @@ public partial class MainViewModel : ObservableObject
         {
             SaveSettings();
             AddLog(value
-                ? "已开启固定显示中文（计划任务已注册）。"
-                : "已关闭固定显示中文（计划任务已删除）。");
+                ? "已开启固定显示中文名。"
+                : "已关闭固定显示中文名。");
         }
         else
         {
@@ -558,7 +558,7 @@ public partial class MainViewModel : ObservableObject
             IReadOnlyList<string> cleaned = _backupService.CleanupOldBackups(BackupRetentionCount);
             if (cleaned.Count > 0)
             {
-                AddLog($"已自动清理旧备份 {cleaned.Count} 份（保留最近 {BackupRetentionCount} 次）。");
+                AddLog($"已自动清理旧备份 {cleaned.Count} 份。");
                 RefreshBackups();
             }
         }
@@ -673,7 +673,7 @@ public partial class MainViewModel : ObservableObject
             SetGames(result.Games);
             var stats = result.Statistics;
             string filteredText = stats.FilteredNonGameCount > 0
-                ? $"；已过滤非游戏 {stats.FilteredNonGameCount} 个（{stats.DescribeFiltered()}）"
+                ? $"；已过滤非游戏 {stats.FilteredNonGameCount} 个：{stats.DescribeFiltered()}"
                 : "；已过滤非游戏 0 个";
             AddLog($"扫描完成：游戏 {stats.GameCount} 个{filteredText}，{result.LibraryPaths.Count} 个库目录，appinfo 版本 {result.AppInfoVersion}。");
             AddLog($"总数构成：{stats.DescribeComposition()}。若与 Steam 入库数不一致，请把本行发给开发者核对。");
