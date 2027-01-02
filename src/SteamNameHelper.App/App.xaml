@@ -16,57 +16,107 @@
             <converters:InverseBooleanToVisibilityConverter x:Key="InverseBoolToVisibility" />
             <converters:NotNullToVisibilityConverter x:Key="NotNullToVisibility" />
 
-            <!-- v1.9.0 极简清爽改版：全局样式统一放应用级。
-                 注意隐式样式会顶掉 WPF-UI 同类型样式，只给自带模板或无模板依赖的类型用。
-                 选中/悬停底色用半透明蓝，浅/深主题下均成立；
-                 文字与表面色走 DynamicResource 随主题切换，缺失也不崩。 -->
-            <SolidColorBrush x:Key="AccentBrush" Color="#2563EB" />
+            <!-- v2.0.0 设计系统令牌（集中定义，全应用引用）：
+                 主色/语义色/中性灰阶、字体层级 20/14/12、8px 间距网格、
+                 圆角统一 10（胶囊全圆）、阴影克制。浅/深主题下文字与
+                 表面色走 DynamicResource 随主题切换，语义色半透明底两主题均成立。 -->
+            <Color x:Key="PrimaryColor">#2563EB</Color>
+            <Color x:Key="SuccessColor">#16A34A</Color>
+            <Color x:Key="DangerColor">#DC2626</Color>
+            <Color x:Key="WarningColor">#F59E0B</Color>
+            <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource PrimaryColor}" />
+            <SolidColorBrush x:Key="SuccessBrush" Color="{StaticResource SuccessColor}" />
+            <SolidColorBrush x:Key="DangerBrush" Color="{StaticResource DangerColor}" />
+            <SolidColorBrush x:Key="WarningBrush" Color="{StaticResource WarningColor}" />
             <SolidColorBrush x:Key="AccentSoftBrush" Color="#2E2563EB" />
             <SolidColorBrush x:Key="HoverSoftBrush" Color="#142563EB" />
+            <SolidColorBrush x:Key="Gray900Brush" Color="#111827" />
+            <SolidColorBrush x:Key="Gray700Brush" Color="#374151" />
+            <SolidColorBrush x:Key="Gray500Brush" Color="#6B7280" />
+            <SolidColorBrush x:Key="Gray300Brush" Color="#D1D5DB" />
+            <SolidColorBrush x:Key="Gray100Brush" Color="#F3F4F6" />
+            <SolidColorBrush x:Key="LightBackgroundBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="SubtleBackgroundBrush" Color="#F8FAFC" />
+            <SolidColorBrush x:Key="DarkBackgroundBrush" Color="#0F172A" />
+            <CornerRadius x:Key="Radius10">10</CornerRadius>
+            <CornerRadius x:Key="RadiusPill">999</CornerRadius>
+            <DropShadowEffect x:Key="CardShadow" BlurRadius="12" ShadowDepth="2"
+                              Direction="270" Opacity="0.10" Color="#111827" />
 
-            <!-- 字体统一微软雅黑靠根节点继承：MainWindow 与各对话框根节点
-                 已设 FontFamily="Microsoft YaHei"，子控件自动继承。
-                 切勿再给 ui:Button/ui:TextBox/ui:ToggleSwitch 等控件加
-                 隐式样式并：
-                 隐式样式的键就是类型本身，BasedOn 会自引用、顶掉
-                 WPF-UI 控件模板，按钮变黑框、开关变横条、搜索框丢
-                 图标占位（v1.9.1 样式回归根因）。 -->
-            <!-- 顶部标签：选中加粗 + 蓝色下划线，未选中灰色退后 -->
-            <Style TargetType="TabControl">
-                <Setter Property="Background" Value="Transparent" />
-                <Setter Property="BorderThickness" Value="0" />
-                <Setter Property="Padding" Value="0" />
+            <!-- 字体层级：标题 20 SemiBold / 正文 14 / 次要 12 灰（微软雅黑靠根节点继承） -->
+            <Style x:Key="PageTitleStyle" TargetType="TextBlock">
+                <Setter Property="FontFamily" Value="Microsoft YaHei" />
+                <Setter Property="FontSize" Value="20" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="Foreground"
+                        Value="{DynamicResource TextFillColorPrimaryBrush}" />
             </Style>
-            <Style TargetType="TabItem">
+            <Style x:Key="SectionTitleStyle" TargetType="TextBlock">
+                <Setter Property="FontFamily" Value="Microsoft YaHei" />
+                <Setter Property="FontSize" Value="16" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="Foreground"
+                        Value="{DynamicResource TextFillColorPrimaryBrush}" />
+            </Style>
+            <Style x:Key="CaptionStyle" TargetType="TextBlock">
+                <Setter Property="FontFamily" Value="Microsoft YaHei" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="Foreground"
+                        Value="{DynamicResource TextFillColorSecondaryBrush}" />
+            </Style>
+
+            <!-- 卡片容器（自带模板的 Border 键控样式，不碰 ui: 控件隐式样式） -->
+            <Style x:Key="CardBorderStyle" TargetType="Border">
+                <Setter Property="CornerRadius" Value="{StaticResource Radius10}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="BorderBrush"
+                        Value="{DynamicResource CardStrokeColorDefaultBrush}" />
+                <Setter Property="Background"
+                        Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+                <Setter Property="Effect" Value="{StaticResource CardShadow}" />
+            </Style>
+
+            <!-- 侧边栏导航项：键控 RadioButton 模板，选中浅蓝底 + 左侧蓝条，
+                 未选中灰色退后、悬停浅底。键控样式不顶掉控件库模板。 -->
+            <Style x:Key="NavItemStyle" TargetType="RadioButton">
                 <Setter Property="FontFamily" Value="Microsoft YaHei" />
                 <Setter Property="FontSize" Value="14" />
-                <Setter Property="Padding" Value="14,9" />
-                <Setter Property="Margin" Value="0,0,4,0" />
+                <Setter Property="Margin" Value="0,0,0,4" />
+                <Setter Property="Padding" Value="12,10" />
                 <Setter Property="Foreground"
                         Value="{DynamicResource TextFillColorSecondaryBrush}" />
                 <Setter Property="FocusVisualStyle" Value="{x:Null}" />
                 <Setter Property="Template">
                     <Setter.Value>
-                        <ControlTemplate TargetType="TabItem">
-                            <Border x:Name="TabBorder" Background="Transparent"
-                                    BorderBrush="Transparent" BorderThickness="0,0,0,2"
+                        <ControlTemplate TargetType="RadioButton">
+                            <Border x:Name="NavBorder" CornerRadius="10"
+                                    Background="Transparent"
                                     Padding="{TemplateBinding Padding}"
                                     SnapsToDevicePixels="True">
-                                <ContentPresenter ContentSource="Header"
-                                                  HorizontalAlignment="Center"
-                                                  VerticalAlignment="Center" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border x:Name="NavBar" Width="3" CornerRadius="2"
+                                            Margin="-8,2,9,2" Background="Transparent" />
+                                    <ContentPresenter Grid.Column="1"
+                                                      VerticalAlignment="Center" />
+                                </Grid>
                             </Border>
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="TabBorder" Property="Background"
+                                    <Setter TargetName="NavBorder" Property="Background"
                                             Value="{StaticResource HoverSoftBrush}" />
                                 </Trigger>
-                                <Trigger Property="IsSelected" Value="True">
-                                    <Setter TargetName="TabBorder" Property="BorderBrush"
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter TargetName="NavBorder" Property="Background"
+                                            Value="{StaticResource AccentSoftBrush}" />
+                                    <Setter TargetName="NavBar" Property="Background"
+                                            Value="{StaticResource AccentBrush}" />
+                                    <Setter Property="Foreground"
                                             Value="{StaticResource AccentBrush}" />
                                     <Setter Property="FontWeight" Value="SemiBold" />
-                                    <Setter Property="Foreground"
-                                            Value="{DynamicResource TextFillColorPrimaryBrush}" />
                                 </Trigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
@@ -84,7 +134,7 @@
                 <Setter Property="GridLinesVisibility" Value="None" />
                 <Setter Property="RowHeight" Value="44" />
                 <Setter Property="FontWeight" Value="Normal" />
-                <Setter Property="FontSize" Value="13.5" />
+                <Setter Property="FontSize" Value="14" />
                 <Setter Property="FocusVisualStyle" Value="{x:Null}" />
             </Style>
             <Style TargetType="DataGridColumnHeader">
@@ -95,7 +145,7 @@
                         Value="{DynamicResource DividerStrokeColorDefaultBrush}" />
                 <Setter Property="Foreground"
                         Value="{DynamicResource TextFillColorSecondaryBrush}" />
-                <Setter Property="FontSize" Value="12.5" />
+                <Setter Property="FontSize" Value="12" />
                 <Setter Property="FontWeight" Value="SemiBold" />
                 <Setter Property="Padding" Value="8,10" />
                 <Setter Property="HorizontalContentAlignment" Value="Left" />
@@ -126,7 +176,14 @@
                             <Border x:Name="RowBorder" CornerRadius="10" Margin="0,1"
                                     Background="{TemplateBinding Background}"
                                     SnapsToDevicePixels="True">
-                                <SelectiveScrollingGrid>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border x:Name="RowBar" Width="3" CornerRadius="2"
+                                            Margin="2,8,0,8" Background="Transparent" />
+                                <SelectiveScrollingGrid Grid.Column="1">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />
@@ -141,6 +198,7 @@
                                     <DataGridDetailsPresenter Grid.Column="1" Grid.Row="1"
                                         Visibility="{TemplateBinding DetailsVisibility}" />
                                 </SelectiveScrollingGrid>
+                                </Grid>
                             </Border>
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
@@ -150,6 +208,8 @@
                                 <Trigger Property="IsSelected" Value="True">
                                     <Setter TargetName="RowBorder" Property="Background"
                                             Value="{StaticResource AccentSoftBrush}" />
+                                    <Setter TargetName="RowBar" Property="Background"
+                                            Value="{StaticResource AccentBrush}" />
                                 </Trigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
@@ -177,7 +237,15 @@
                             <Border x:Name="ItemBorder" CornerRadius="10"
                                     Background="{TemplateBinding Background}"
                                     SnapsToDevicePixels="True">
-                                <ContentPresenter />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border x:Name="ItemBar" Width="3" CornerRadius="2"
+                                            Margin="2,8,0,8" Background="Transparent" />
+                                    <ContentPresenter Grid.Column="1" />
+                                </Grid>
                             </Border>
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
@@ -187,6 +255,8 @@
                                 <Trigger Property="IsSelected" Value="True">
                                     <Setter TargetName="ItemBorder" Property="Background"
                                             Value="{StaticResource AccentSoftBrush}" />
+                                    <Setter TargetName="ItemBar" Property="Background"
+                                            Value="{StaticResource AccentBrush}" />
                                 </Trigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>

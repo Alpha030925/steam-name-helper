@@ -67,10 +67,10 @@ public partial class GameRowViewModel : ObservableObject
     /// <summary>状态胶囊底色：同色半透明，浅/深主题下均成立。</summary>
     public Brush StatusPillBrush => Status == GameStatus.Localized ? LocalizedPillBrush : NotLocalizedPillBrush;
 
-    private static readonly Brush LocalizedBrush = Frozen(0x2E, 0xA6, 0x4E);
-    private static readonly Brush NotLocalizedBrush = Frozen(0xD6, 0x45, 0x45);
-    private static readonly Brush LocalizedPillBrush = FrozenAlpha(0x2E, 0x2E, 0xA6, 0x4E);
-    private static readonly Brush NotLocalizedPillBrush = FrozenAlpha(0x2E, 0xD6, 0x45, 0x45);
+    private static readonly Brush LocalizedBrush = Frozen(0x16, 0xA3, 0x4A);
+    private static readonly Brush NotLocalizedBrush = Frozen(0xDC, 0x26, 0x26);
+    private static readonly Brush LocalizedPillBrush = FrozenAlpha(0x2E, 0x16, 0xA3, 0x4A);
+    private static readonly Brush NotLocalizedPillBrush = FrozenAlpha(0x2E, 0xDC, 0x26, 0x26);
 
     private static Brush Frozen(byte r, byte g, byte b) => FrozenAlpha(0xFF, r, g, b);
 

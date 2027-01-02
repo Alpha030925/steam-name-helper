@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <Grid Margin="20,14,20,16">
+        <Grid Margin="24,16,24,16">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="*" />
@@ -14,7 +14,7 @@
             </Grid.RowDefinitions>
 
             <!-- 四卡片 2x2 栅格：同行等高、同列等宽，内容多少不同也整齐 -->
-                <ui:Card Grid.Row="0" Grid.Column="0" Padding="20" Margin="0,0,10,20">
+                <ui:Card Effect="{StaticResource CardShadow}" Grid.Row="0" Grid.Column="0" Padding="20" Margin="0,0,10,20">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
                             <Border Width="40" Height="40" CornerRadius="10" Margin="0,0,12,0"
@@ -25,7 +25,7 @@
                             </Border>
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock Text="Steam 目录" FontSize="16" FontWeight="SemiBold" />
-                                <TextBlock Text="设置 Steam 安装路径，用于扫描游戏库" FontSize="12.5"
+                                <TextBlock Text="设置 Steam 安装路径，用于扫描游戏库" FontSize="12"
                                            Margin="0,2,0,0"
                                            Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                             </StackPanel>
@@ -43,7 +43,7 @@
                             </Grid.ColumnDefinitions>
                             <ui:TextBox Grid.Column="0" PlaceholderText="例如 D:\Steam"
                                         Text="{Binding SteamPathInput, UpdateSourceTrigger=PropertyChanged}" />
-                            <ui:Button Grid.Column="1" Content="使用此路径" Margin="10,0,0,0"
+                            <ui:Button Grid.Column="1" Content="使用此路径" Appearance="Primary" Margin="10,0,0,0"
                                        Command="{Binding ApplySteamPathInputCommand}" />
                         </Grid>
                         <WrapPanel>
@@ -62,7 +62,7 @@
                     </StackPanel>
                 </ui:Card>
 
-                <ui:Card Grid.Row="1" Grid.Column="0" Padding="20" Margin="0,0,10,0">
+                <ui:Card Effect="{StaticResource CardShadow}" Grid.Row="1" Grid.Column="0" Padding="20" Margin="0,0,10,0">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
                             <Border Width="40" Height="40" CornerRadius="10" Margin="0,0,12,0"
@@ -73,7 +73,7 @@
                             </Border>
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock Text="显示与启动" FontSize="16" FontWeight="SemiBold" />
-                                <TextBlock Text="自定义界面显示与应用启动行为" FontSize="12.5"
+                                <TextBlock Text="自定义界面显示与应用启动行为" FontSize="12"
                                            Margin="0,2,0,0"
                                            Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                             </StackPanel>
@@ -120,21 +120,30 @@
                                              IsChecked="{Binding IsTraditional}" />
                             </WrapPanel>
                         </Grid>
-                        <ui:ToggleSwitch Content="启动时自动扫描"
-                                         IsChecked="{Binding AutoScanOnStart}" />
-                        <ui:ToggleSwitch Content="启动时检查更新"
-                                         Margin="0,14,0,0"
-                                         IsChecked="{Binding CheckForUpdatesOnStart}" />
-                        <ui:ToggleSwitch Content="显示游戏封面图"
-                                         Margin="0,14,0,0"
-                                         IsChecked="{Binding ShowCoverArt}" />
-                        <ui:ToggleSwitch Content="登录时自动修复汉化名"
-                                         Margin="0,14,0,0"
-                                         IsChecked="{Binding AutoRepairOnLogon}" />
+                        <Grid>
+                            <TextBlock Text="启动时自动扫描" VerticalAlignment="Center" />
+                            <ui:ToggleSwitch HorizontalAlignment="Right" VerticalAlignment="Center"
+                                             IsChecked="{Binding AutoScanOnStart}" />
+                        </Grid>
+                        <Grid Margin="0,14,0,0">
+                            <TextBlock Text="启动时检查更新" VerticalAlignment="Center" />
+                            <ui:ToggleSwitch HorizontalAlignment="Right" VerticalAlignment="Center"
+                                             IsChecked="{Binding CheckForUpdatesOnStart}" />
+                        </Grid>
+                        <Grid Margin="0,14,0,0">
+                            <TextBlock Text="显示游戏封面图" VerticalAlignment="Center" />
+                            <ui:ToggleSwitch HorizontalAlignment="Right" VerticalAlignment="Center"
+                                             IsChecked="{Binding ShowCoverArt}" />
+                        </Grid>
+                        <Grid Margin="0,14,0,0">
+                            <TextBlock Text="登录时自动修复汉化名" VerticalAlignment="Center" />
+                            <ui:ToggleSwitch HorizontalAlignment="Right" VerticalAlignment="Center"
+                                             IsChecked="{Binding AutoRepairOnLogon}" />
+                        </Grid>
                     </StackPanel>
                 </ui:Card>
 
-                <ui:Card Grid.Row="0" Grid.Column="1" Padding="20" Margin="10,0,0,20">
+                <ui:Card Effect="{StaticResource CardShadow}" Grid.Row="0" Grid.Column="1" Padding="20" Margin="10,0,0,20">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
                             <Border Width="40" Height="40" CornerRadius="10" Margin="0,0,12,0"
@@ -145,14 +154,14 @@
                             </Border>
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock Text="数据与日志" FontSize="16" FontWeight="SemiBold" />
-                                <TextBlock Text="管理备份保留与日志文件" FontSize="12.5"
+                                <TextBlock Text="管理备份保留与日志文件" FontSize="12"
                                            Margin="0,2,0,0"
                                            Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                             </StackPanel>
                         </StackPanel>
                         <TextBlock Text="备份保留最近次数"
                                    Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                        <TextBlock Text="超过此数量的旧备份将被自动删除（0 为不清理）" FontSize="12.5"
+                        <TextBlock Text="超过此数量的旧备份将被自动删除（0 为不清理）" FontSize="12"
                                    Margin="0,3,0,8"
                                    Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
@@ -162,9 +171,15 @@
                                        Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                         </StackPanel>
                         <TextBlock Text="数据目录" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                        <TextBlock Text="{Binding DataDirectory}" Margin="0,4,0,12" TextWrapping="Wrap" />
+                        <Border CornerRadius="10" Padding="12,9" Margin="0,6,0,12"
+                                Background="{StaticResource HoverSoftBrush}">
+                            <TextBlock Text="{Binding DataDirectory}" TextWrapping="Wrap" />
+                        </Border>
                         <TextBlock Text="崩溃日志" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                        <TextBlock Text="{Binding CrashLogPath}" Margin="0,4,0,14" TextWrapping="Wrap" />
+                        <Border CornerRadius="10" Padding="12,9" Margin="0,6,0,14"
+                                Background="{StaticResource HoverSoftBrush}">
+                            <TextBlock Text="{Binding CrashLogPath}" TextWrapping="Wrap" />
+                        </Border>
                         <ui:Button Content="打开数据目录" HorizontalAlignment="Left"
                                    Command="{Binding OpenDataDirectoryCommand}">
                             <ui:Button.Icon>
@@ -174,7 +189,7 @@
                     </StackPanel>
                 </ui:Card>
 
-                <ui:Card Grid.Row="1" Grid.Column="1" Padding="20" Margin="10,0,0,0">
+                <ui:Card Effect="{StaticResource CardShadow}" Grid.Row="1" Grid.Column="1" Padding="20" Margin="10,0,0,0">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
                             <Border Width="40" Height="40" CornerRadius="10" Margin="0,0,12,0"
@@ -196,7 +211,7 @@
                         <Border CornerRadius="10" Padding="10,3" Margin="0,8,0,0"
                                 HorizontalAlignment="Center"
                                 Background="{StaticResource HoverSoftBrush}">
-                            <TextBlock FontSize="12.5"
+                            <TextBlock FontSize="12"
                                        Foreground="{DynamicResource TextFillColorSecondaryBrush}">
                                 <Run Text="{Binding AppVersion, Mode=OneWay}" />
                             </TextBlock>

@@ -3,80 +3,156 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
         xmlns:views="clr-namespace:SteamNameHelper.App.Views"
-        Title="SteamNameHelper" Width="1180" Height="760"
-        MinWidth="980" MinHeight="620" FontFamily="Microsoft YaHei" WindowStartupLocation="CenterScreen">
+        Title="SteamNameHelper" Width="1240" Height="800"
+        MinWidth="1040" MinHeight="640" FontFamily="Microsoft YaHei" WindowStartupLocation="CenterScreen">
 
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- 标题栏：左上角 logo + 应用名（logo 由代码加载嵌入资源，XAML 不引用图片资源）；
-             主题切换（浅色/深色模式）在设置页 -->
-        <Grid Grid.Row="0">
-            <ui:TitleBar Title="" />
-            <StackPanel Orientation="Horizontal" VerticalAlignment="Center"
-                        Margin="12,0,0,0" IsHitTestVisible="False">
-                <!-- logo 图自带透明内边距（内容 86%），圆角不贴边、显示时不被裁切；
-                     HighQuality（Fant）缩放 + 设备像素对齐，避免 512→22 大比例
-                     缩小时圆角边缘锯齿（v1.5.0 用户反馈四角锯齿） -->
-                <Image x:Name="LogoImage" Width="22" Height="22"
-                       VerticalAlignment="Center" Stretch="Uniform"
-                       RenderOptions.BitmapScalingMode="HighQuality"
-                       SnapsToDevicePixels="True" />
-                <TextBlock Text="SteamNameHelper" Margin="8,0,0,0"
-                           VerticalAlignment="Center" FontSize="13" FontWeight="SemiBold"
-                           Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
-            </StackPanel>
+        <!-- 标题栏只保留窗口控制与拖拽区，品牌与导航移入左侧边栏（v2.0.0） -->
+        <ui:TitleBar Grid.Row="0" Title="" />
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="216" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- 左侧边栏：logo + 名称、四项导航、底部版本与统计 -->
+            <Border Grid.Column="0" BorderThickness="0,0,1,0"
+                    BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}"
+                    Background="{DynamicResource CardBackgroundFillColorSecondaryBrush}">
+                <Grid Margin="16,8,16,16">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="4,4,0,24">
+                        <!-- logo 由代码加载嵌入资源，XAML 不引用图片资源（v1.3.2 教训）；
+                             HighQuality 缩放避免大比例缩小时圆角锯齿 -->
+                        <Image x:Name="LogoImage" Width="40" Height="40"
+                               VerticalAlignment="Center" Stretch="Uniform"
+                               RenderOptions.BitmapScalingMode="HighQuality"
+                               SnapsToDevicePixels="True" />
+                        <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="SteamNameHelper" FontSize="15" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                            <TextBlock Text="Steam 游戏名汉化" FontSize="12" Margin="0,2,0,0"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1">
+                        <RadioButton x:Name="NavLibrary" GroupName="MainNav" Tag="0"
+                                     Style="{StaticResource NavItemStyle}" IsChecked="True"
+                                     Checked="OnNavChecked">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="Games24" FontSize="20"
+                                               VerticalAlignment="Center" />
+                                <TextBlock Text="游戏库" Margin="12,0,0,0" FontSize="14"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="NavBackups" GroupName="MainNav" Tag="1"
+                                     Style="{StaticResource NavItemStyle}"
+                                     Checked="OnNavChecked">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="Database24" FontSize="20"
+                                               VerticalAlignment="Center" />
+                                <TextBlock Text="备份管理" Margin="12,0,0,0" FontSize="14"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="NavLog" GroupName="MainNav" Tag="2"
+                                     Style="{StaticResource NavItemStyle}"
+                                     Checked="OnNavChecked">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="DocumentBulletList24" FontSize="20"
+                                               VerticalAlignment="Center" />
+                                <TextBlock Text="操作日志" Margin="12,0,0,0" FontSize="14"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="NavSettings" GroupName="MainNav" Tag="3"
+                                     Style="{StaticResource NavItemStyle}"
+                                     Checked="OnNavChecked">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="Settings24" FontSize="20"
+                                               VerticalAlignment="Center" />
+                                <TextBlock Text="设置" Margin="12,0,0,0" FontSize="14"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                        </RadioButton>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="3">
+                        <Border CornerRadius="10" Padding="12,10"
+                                Background="{StaticResource HoverSoftBrush}">
+                            <StackPanel>
+                                <TextBlock Text="{Binding StatsText}" FontSize="12"
+                                           TextWrapping="Wrap" LineHeight="18"
+                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                <TextBlock Margin="0,6,0,0" FontSize="12"
+                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                                    <Run Text="版本 " />
+                                    <Run Text="{Binding AppVersion, Mode=OneWay}" />
+                                </TextBlock>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- 主内容区：提示条 + 四页（可见性由侧边栏导航切换） -->
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <StackPanel Grid.Row="0" Margin="16,4,16,0">
+                    <ui:InfoBar Title="{Binding InfoTitle}" Message="{Binding InfoMessage}"
+                                Severity="{Binding InfoSeverity}" Margin="0,0,0,8"
+                                IsOpen="{Binding IsInfoOpen, Mode=TwoWay}" />
+                    <Grid Margin="0,0,0,8"
+                          Visibility="{Binding HasOverwritten, Converter={StaticResource BoolToVisibility}}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <ui:InfoBar Grid.Column="0" Title="有游戏未汉化"
+                                    Message="{Binding OverwrittenMessage}" Severity="Warning"
+                                    IsClosable="False" IsOpen="True" />
+                        <ui:Button Grid.Column="1" Content="选中这些游戏" Margin="10,0,0,0"
+                                   VerticalAlignment="Center" Command="{Binding SelectOverwrittenCommand}" />
+                    </Grid>
+                    <Grid Margin="0,0,0,8"
+                          Visibility="{Binding HasScanError, Converter={StaticResource BoolToVisibility}}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <ui:InfoBar Grid.Column="0" Title="扫描失败"
+                                    Message="{Binding ScanErrorMessage}" Severity="Error"
+                                    IsClosable="False" IsOpen="True" />
+                        <ui:Button Grid.Column="1" Content="重试扫描" Margin="10,0,0,0"
+                                   VerticalAlignment="Center" Command="{Binding ScanCommand}" />
+                    </Grid>
+                </StackPanel>
+
+                <Grid Grid.Row="1">
+                    <views:LibraryView x:Name="PageLibrary" />
+                    <views:BackupsView x:Name="PageBackups" Visibility="Collapsed" />
+                    <views:LogView x:Name="PageLog" Visibility="Collapsed" />
+                    <views:SettingsView x:Name="PageSettings" Visibility="Collapsed" />
+                </Grid>
+            </Grid>
         </Grid>
-
-        <!-- 提示区（仅出现时占高）：通用信息 / 被覆盖 / 扫描失败 -->
-        <StackPanel Grid.Row="1" Margin="16,4,16,0">
-            <ui:InfoBar Title="{Binding InfoTitle}" Message="{Binding InfoMessage}"
-                        Severity="{Binding InfoSeverity}" Margin="0,0,0,8"
-                        IsOpen="{Binding IsInfoOpen, Mode=TwoWay}" />
-            <Grid Margin="0,0,0,8"
-                  Visibility="{Binding HasOverwritten, Converter={StaticResource BoolToVisibility}}">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <ui:InfoBar Grid.Column="0" Title="有游戏未汉化"
-                            Message="{Binding OverwrittenMessage}" Severity="Warning"
-                            IsClosable="False" IsOpen="True" />
-                <ui:Button Grid.Column="1" Content="选中这些游戏" Margin="10,0,0,0"
-                           VerticalAlignment="Center" Command="{Binding SelectOverwrittenCommand}" />
-            </Grid>
-            <Grid Margin="0,0,0,8"
-                  Visibility="{Binding HasScanError, Converter={StaticResource BoolToVisibility}}">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <ui:InfoBar Grid.Column="0" Title="扫描失败"
-                            Message="{Binding ScanErrorMessage}" Severity="Error"
-                            IsClosable="False" IsOpen="True" />
-                <ui:Button Grid.Column="1" Content="重试扫描" Margin="10,0,0,0"
-                           VerticalAlignment="Center" Command="{Binding ScanCommand}" />
-            </Grid>
-        </StackPanel>
-
-        <!-- 导航紧贴标题栏；工具栏与统计只在游戏库页内 -->
-        <TabControl Grid.Row="2" Margin="12,2,12,6">
-            <TabItem Header="游戏库">
-                <views:LibraryView />
-            </TabItem>
-            <TabItem Header="备份管理">
-                <views:BackupsView />
-            </TabItem>
-            <TabItem Header="操作日志">
-                <views:LogView />
-            </TabItem>
-            <TabItem Header="设置">
-                <views:SettingsView />
-            </TabItem>
-        </TabControl>
     </Grid>
 </ui:FluentWindow>

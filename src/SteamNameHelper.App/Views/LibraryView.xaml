@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
 
-    <Grid Margin="20,14,20,14">
+    <Grid Margin="24,16,24,16">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -90,7 +90,8 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
-            <Grid Grid.Column="0">
+            <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}" Padding="8,4">
+            <Grid>
                 <DataGrid ItemsSource="{Binding FilteredGames}"
                           SelectedItem="{Binding SelectedGame}"
                           AutoGenerateColumns="False" CanUserAddRows="False"
@@ -117,7 +118,7 @@
                                 </Style>
                             </DataGridTextColumn.ElementStyle>
                         </DataGridTextColumn>
-                        <DataGridTextColumn Header="当前名称" Binding="{Binding CurrentName}" Width="2.2*" IsReadOnly="True">
+                        <DataGridTextColumn Header="当前名称" Binding="{Binding CurrentName}" Width="2.4*" IsReadOnly="True">
                             <DataGridTextColumn.ElementStyle>
                                 <Style TargetType="TextBlock">
                                     <Setter Property="TextTrimming" Value="CharacterEllipsis" />
@@ -128,36 +129,29 @@
                                 </Style>
                             </DataGridTextColumn.ElementStyle>
                         </DataGridTextColumn>
-                        <DataGridTextColumn Header="拟显示名称" Binding="{Binding DisplayNameText}" Width="1.8*" IsReadOnly="True">
+                        <DataGridTextColumn Header="拟显示名称" Binding="{Binding DisplayNameText}" Width="2*" IsReadOnly="True">
                             <DataGridTextColumn.ElementStyle>
                                 <Style TargetType="TextBlock">
                                     <Setter Property="TextTrimming" Value="CharacterEllipsis" />
                                     <Setter Property="ToolTip" Value="{Binding DisplayNameText}" />
                                     <Setter Property="VerticalAlignment" Value="Center" />
                                     <Setter Property="FontSize" Value="14" />
+                                    <Setter Property="FontWeight" Value="SemiBold" />
                                     <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
-                                </Style>
-                            </DataGridTextColumn.ElementStyle>
-                        </DataGridTextColumn>
-                        <DataGridTextColumn Header="来源" Binding="{Binding SourceText}" Width="76" IsReadOnly="True">
-                            <DataGridTextColumn.ElementStyle>
-                                <Style TargetType="TextBlock">
-                                    <Setter Property="VerticalAlignment" Value="Center" />
-                                    <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
                                 </Style>
                             </DataGridTextColumn.ElementStyle>
                         </DataGridTextColumn>
                         <DataGridTemplateColumn Header="状态" Width="96" MinWidth="96" IsReadOnly="True">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
-                                    <Border CornerRadius="10" Padding="9,3" HorizontalAlignment="Left"
+                                    <Border CornerRadius="999" Padding="9,3" HorizontalAlignment="Left"
                                             VerticalAlignment="Center"
                                             Background="{Binding StatusPillBrush}">
                                         <StackPanel Orientation="Horizontal">
                                             <Ellipse Width="8" Height="8" Margin="0,0,6,0"
                                                      VerticalAlignment="Center"
                                                      Fill="{Binding StatusBrush}" />
-                                            <TextBlock Text="{Binding StatusText}" FontSize="12.5"
+                                            <TextBlock Text="{Binding StatusText}" FontSize="12"
                                                        VerticalAlignment="Center"
                                                        Foreground="{Binding StatusBrush}" />
                                         </StackPanel>
@@ -214,9 +208,10 @@
                                Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                 </StackPanel>
             </Grid>
+            </Border>
 
             <!-- 详情面板：选中才显示，只留关键信息与操作 -->
-            <ui:Card Grid.Column="1" Width="284" Margin="16,0,0,0" Padding="18"
+            <ui:Card Grid.Column="1" Width="284" Margin="16,0,0,0" Padding="18" Effect="{StaticResource CardShadow}"
                      VerticalAlignment="Top"
                      Visibility="{Binding SelectedGame, Converter={StaticResource NotNullToVisibility}}">
                 <StackPanel>
@@ -253,14 +248,12 @@
                         <Run Text=" · " />
                         <Run Text="{Binding SelectedGame.InstalledText, Mode=OneWay}" />
                         <Run Text=" · " />
-                        <Run Text="{Binding SelectedGame.SourceText, Mode=OneWay}" />
-                        <Run Text=" / " />
                         <Run Text="{Binding SelectedGame.StatusText, Mode=OneWay}" />
                     </TextBlock>
                     <TextBlock Text="拟显示名称"
                                Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                     <TextBlock Text="{Binding SelectedGame.DisplayNameText}" Margin="0,2,0,14"
-                               FontSize="15" TextWrapping="Wrap" />
+                               FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" />
                     <ui:Button Content="编辑自定义译名" Appearance="Primary"
                                HorizontalAlignment="Stretch"
                                Command="{Binding EditNameCommand}"
@@ -269,10 +262,13 @@
                                HorizontalAlignment="Stretch"
                                Command="{Binding ReportNameIssueCommand}"
                                CommandParameter="{Binding SelectedGame}" />
-                    <TextBlock Text="{Binding SelectedGame.TargetFilesText}" Margin="0,12,0,0"
-                               TextWrapping="Wrap" FontSize="11" LineHeight="16"
-                               ToolTip="{Binding SelectedGame.TargetFilesText}"
-                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    <Border CornerRadius="10" Padding="10,8" Margin="0,12,0,0"
+                            Background="{StaticResource HoverSoftBrush}">
+                        <TextBlock Text="{Binding SelectedGame.TargetFilesText}"
+                                   TextWrapping="Wrap" FontSize="12" LineHeight="16"
+                                   ToolTip="{Binding SelectedGame.TargetFilesText}"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    </Border>
                 </StackPanel>
             </ui:Card>
         </Grid>
@@ -288,12 +284,12 @@
                            Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                 <TextBlock Text="{Binding TotalCount}" Margin="7,0,22,0"
                            FontWeight="SemiBold" FontSize="15" VerticalAlignment="Center" />
-                <Ellipse Width="9" Height="9" Margin="0,0,7,0" VerticalAlignment="Center" Fill="#2EA64E" />
+                <Ellipse Width="9" Height="9" Margin="0,0,7,0" VerticalAlignment="Center" Fill="{StaticResource SuccessBrush}" />
                 <TextBlock Text="已汉化" VerticalAlignment="Center"
                            Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                 <TextBlock Text="{Binding LocalizedCount}" Margin="7,0,22,0"
                            FontWeight="SemiBold" FontSize="15" VerticalAlignment="Center" />
-                <Ellipse Width="9" Height="9" Margin="0,0,7,0" VerticalAlignment="Center" Fill="#D64545" />
+                <Ellipse Width="9" Height="9" Margin="0,0,7,0" VerticalAlignment="Center" Fill="{StaticResource DangerBrush}" />
                 <TextBlock Text="未汉化" VerticalAlignment="Center"
                            Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                 <TextBlock Text="{Binding NotLocalizedCount}" Margin="7,0,0,0"

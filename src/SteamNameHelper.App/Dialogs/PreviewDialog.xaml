@@ -23,7 +23,6 @@
                 <DataGridTextColumn Header="AppId" Binding="{Binding AppId}" Width="80" />
                 <DataGridTextColumn Header="原名" Binding="{Binding CurrentName}" Width="*" />
                 <DataGridTextColumn Header="新名" Binding="{Binding NewName}" Width="*" />
-                <DataGridTextColumn Header="来源" Binding="{Binding SourceText}" Width="90" />
                 <DataGridTextColumn Header="说明" Binding="{Binding Note}" Width="170" />
                 <DataGridTextColumn Header="目标文件" Binding="{Binding TargetFilesText}" Width="240" />
             </DataGrid.Columns>

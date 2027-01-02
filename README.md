@@ -53,7 +53,7 @@
 
 ## 界面
 
-界面分为游戏库、备份管理、操作日志、设置四个页签；未检测到 Steam 时，游戏库页会提示手动选择 Steam 安装目录。以下为真实使用截图：
+界面采用左侧边栏导航，分为游戏库、备份管理、操作日志、设置四页；未检测到 Steam 时，游戏库页会提示手动选择 Steam 安装目录。以下为真实使用截图：
 
 <p align="center"><img src="assets/app-screenshot.jpg" alt="SteamNameHelper 游戏库页：749 款游戏全部汉化" width="820" /></p>
 

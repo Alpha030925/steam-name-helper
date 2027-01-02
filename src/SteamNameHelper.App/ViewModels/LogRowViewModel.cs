@@ -34,7 +34,7 @@ public sealed class LogRowViewModel
     public Brush CategoryBrush => Category switch
     {
         "汉化" or "备份" => GreenBrush,
-        "提示" => RedBrush,
+        "提示" => AmberBrush,
         "扫描" or "导入" or "导出" => BlueBrush,
         _ => GrayBrush,
     };
@@ -43,7 +43,7 @@ public sealed class LogRowViewModel
     public Brush CategoryPillBrush => Category switch
     {
         "汉化" or "备份" => GreenPillBrush,
-        "提示" => RedPillBrush,
+        "提示" => AmberPillBrush,
         "扫描" or "导入" or "导出" => BluePillBrush,
         _ => GrayPillBrush,
     };
@@ -83,14 +83,14 @@ public sealed class LogRowViewModel
         return "系统";
     }
 
-    private static readonly Brush GreenBrush = Frozen(0xFF, 0x2E, 0xA6, 0x4E);
-    private static readonly Brush RedBrush = Frozen(0xFF, 0xD6, 0x45, 0x45);
+    private static readonly Brush GreenBrush = Frozen(0xFF, 0x16, 0xA3, 0x4A);
+    private static readonly Brush AmberBrush = Frozen(0xFF, 0xF5, 0x9E, 0x0B);
     private static readonly Brush BlueBrush = Frozen(0xFF, 0x25, 0x63, 0xEB);
-    private static readonly Brush GrayBrush = Frozen(0xFF, 0x8A, 0x8F, 0x98);
-    private static readonly Brush GreenPillBrush = Frozen(0x2E, 0x2E, 0xA6, 0x4E);
-    private static readonly Brush RedPillBrush = Frozen(0x2E, 0xD6, 0x45, 0x45);
+    private static readonly Brush GrayBrush = Frozen(0xFF, 0x6B, 0x72, 0x80);
+    private static readonly Brush GreenPillBrush = Frozen(0x2E, 0x16, 0xA3, 0x4A);
+    private static readonly Brush AmberPillBrush = Frozen(0x2E, 0xF5, 0x9E, 0x0B);
     private static readonly Brush BluePillBrush = Frozen(0x2E, 0x25, 0x63, 0xEB);
-    private static readonly Brush GrayPillBrush = Frozen(0x2E, 0x8A, 0x8F, 0x98);
+    private static readonly Brush GrayPillBrush = Frozen(0x2E, 0x6B, 0x72, 0x80);
 
     private static Brush Frozen(byte a, byte r, byte g, byte b)
     {

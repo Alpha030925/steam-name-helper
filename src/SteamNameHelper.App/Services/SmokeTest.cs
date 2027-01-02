@@ -54,7 +54,7 @@ public static class SmokeTest
 
             // 逐页截图存数据目录，CI 上传 artifact 供人工核对控件外观：
             // 样式回归（如 v1.9.1 模板被顶掉）冒烟加载查不出，截图能查。
-            CaptureTabScreenshots(mainWindow);
+            CapturePageScreenshots(mainWindow);
             loaded.Add("screenshots");
 
             // 四个视图再独立构造一次，覆盖脱离主窗口的资源解析路径。
@@ -137,15 +137,16 @@ public static class SmokeTest
         }
     }
 
-    private static void CaptureTabScreenshots(Window window)
+    private static void CapturePageScreenshots(Window window)
     {
-        var tabControl = FindDescendant<TabControl>(window);
+        // v2.0.0 侧边栏导航：逐个勾选导航单选按钮切换四页再截图。
+        var navNames = new[] { "NavLibrary", "NavBackups", "NavLog", "NavSettings" };
         var names = new[] { "library", "backups", "log", "settings" };
         for (var i = 0; i < names.Length; i++)
         {
-            if (tabControl is not null && i < tabControl.Items.Count)
+            if (window.FindName(navNames[i]) is RadioButton nav)
             {
-                tabControl.SelectedIndex = i;
+                nav.IsChecked = true;
             }
 
             window.UpdateLayout();

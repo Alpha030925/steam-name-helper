@@ -33,6 +33,8 @@ VERIFIED_SYMBOLS = {
     "Database24",
     "Delete24",
     "Desktop24",
+    "DocumentBulletList24",
+    "Games24",
     "Eraser24",
     "Folder24",
     "FolderOpen24",
@@ -41,6 +43,7 @@ VERIFIED_SYMBOLS = {
     "Info24",
     "PaintBrush24",
     "Search24",
+    "Settings24",
     "Translate24",
 }
 

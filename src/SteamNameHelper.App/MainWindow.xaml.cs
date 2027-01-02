@@ -1,6 +1,7 @@
 using System.IO;
 using System.Reflection;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Media.Imaging;
 using SteamNameHelper.App.Services;
 using SteamNameHelper.App.ViewModels;
@@ -44,9 +45,9 @@ public partial class MainWindow : FluentWindow
             var image = new BitmapImage();
             image.BeginInit();
             image.CacheOption = BitmapCacheOption.OnLoad;
-            // 解码到显示尺寸的整数倍（22×8），再由 HighQuality 缩放收尾，
-            // 避免 512 原图直接缩到 22 时圆角边缘锯齿；高 DPI 下仍足够清晰。
-            image.DecodePixelWidth = 176;
+            // 解码到显示尺寸的整数倍（40×8），再由 HighQuality 缩放收尾，
+            // 避免 512 原图直接缩到 40 时圆角边缘锯齿；高 DPI 下仍足够清晰。
+            image.DecodePixelWidth = 320;
             image.StreamSource = stream;
             image.EndInit();
             image.Freeze();
@@ -56,6 +57,20 @@ public partial class MainWindow : FluentWindow
         {
             CrashLog.Write(ex, "MainWindow.LoadLogo");
         }
+    }
+
+    /// <summary>侧边栏导航切换主内容区四页可见性。</summary>
+    private void OnNavChecked(object sender, RoutedEventArgs e)
+    {
+        if (PageLibrary is null || sender is not RadioButton { Tag: string tag })
+        {
+            return;
+        }
+
+        PageLibrary.Visibility = tag == "0" ? Visibility.Visible : Visibility.Collapsed;
+        PageBackups.Visibility = tag == "1" ? Visibility.Visible : Visibility.Collapsed;
+        PageLog.Visibility = tag == "2" ? Visibility.Visible : Visibility.Collapsed;
+        PageSettings.Visibility = tag == "3" ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private async void OnLoaded(object sender, RoutedEventArgs e)
