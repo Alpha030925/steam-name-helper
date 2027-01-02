@@ -165,6 +165,8 @@
             </Style>
             <Style TargetType="ListBoxItem">
                 <Setter Property="FontFamily" Value="Microsoft YaHei" />
+                <Setter Property="Foreground"
+                        Value="{DynamicResource TextFillColorPrimaryBrush}" />
                 <Setter Property="Padding" Value="0" />
                 <Setter Property="Margin" Value="0,0,0,8" />
                 <Setter Property="Background" Value="Transparent" />
