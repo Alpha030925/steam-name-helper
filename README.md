@@ -30,7 +30,7 @@
 | **免安装版（推荐）** | [⬇ SteamNameHelper-self-contained.exe](https://github.com/Alpha030925/steam-name-helper/releases/latest/download/SteamNameHelper-self-contained.exe) | 69.88 MiB | 内含 .NET 运行时，**下载即用**，无需预装任何东西 |
 | 精简版 | [⬇ SteamNameHelper.exe](https://github.com/Alpha030925/steam-name-helper/releases/latest/download/SteamNameHelper.exe) | 12.23 MiB | 包体小，但需预装 [.NET 10 Desktop Runtime（x64）](https://dotnet.microsoft.com/zh-cn/download/dotnet/10.0) |
 
-不确定选哪个就下免安装版。全部下载与校验值见 [Releases 页面](https://github.com/Alpha030925/steam-name-helper/releases)（只保留最新版）。精简版若启动时提示缺少运行时，改下免安装版，或到微软官方下载页的「.NET Desktop Runtime」一栏安装 Windows x64 版本后再运行。
+不确定选哪个就下免安装版。全部下载与校验值见 [Releases 页面](https://github.com/Alpha030925/steam-name-helper/releases)（保留最近两个版本，最新版出问题可回退上一版）。精简版若启动时提示缺少运行时，改下免安装版，或到微软官方下载页的「.NET Desktop Runtime」一栏安装 Windows x64 版本后再运行。
 
 > **SmartScreen 提示**：本程序未做代码签名，首次运行时 Windows SmartScreen 可能弹出「Windows 已保护你的电脑」。点击「更多信息」→「仍要运行」即可。这是未签名开源软件的常见提示；源码完全公开，可自行审计或从源码构建。
 
@@ -107,7 +107,7 @@ Steam 客户端显示的游戏名称来自本地数据：各游戏库目录下�
 | **合计** | **201,068** | 覆盖 Steam 全库约 20.1 万款游戏的 **99.8%** |
 
 - **全中文化清洗**：所有译名统一清洗为纯中文——只保留汉字、数字系列号与中文标点，去除中英混排的英文部分、书名号/括号等特殊符号与日文假名，罗马数字转阿拉伯数字（如「文明 6」）。清洗规则在刷新脚本与程序加载层双重执行，自动更新进来的新条目同样全中文。
-- **每月自动更新**：GitHub Actions 每月 1 号北京时间 10:00 增量刷新（简/繁子集与近期新游，只查未收录游戏），有新增时自动升补丁版本号、构建、发布新 Release 并删除旧 Release（只保留最新版，tag 保留）；无变化不发版。商店后来补上官方中文名时，刷新会自动以官方名替换人工译名。刷新脚本开源在 `tools/refresh-names/`，数据来源与合并过程可复现、可审计。
+- **每月自动更新**：GitHub Actions 每月 1 号北京时间 10:00 增量刷新（简/繁子集与近期新游，只查未收录游戏），有新增时自动升补丁版本号、构建、发布新 Release 并清理更旧的 Release（保留最近两个版本可回退，tag 保留）；无变化不发版。商店后来补上官方中文名时，刷新会自动以官方名替换人工译名。刷新脚本开源在 `tools/refresh-names/`，数据来源与合并过程可复现、可审计。
 - **剩余未覆盖约 0.2%**：主要为纯数字标题（如「2048」，本身无需汉化）、低质刷量标题、商店已下架/查不到的条目，均为有意不收录。未收录的游戏可自行添加自定义译名，或导入他人分享的译名文件。
 
 ## 风险与注意事项
