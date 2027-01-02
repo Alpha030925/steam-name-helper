@@ -122,7 +122,7 @@ public sealed class AppSettings
     /// <summary>中文显示脚本（简体/繁体），持久化。</summary>
     public ChineseScript Script { get; set; } = ChineseScript.Simplified;
 
-    /// <summary>固定显示中文：通过计划任务自动恢复被 Steam 更新覆盖的中文名称（默认关闭）。字段名保留兼容旧 settings.json。</summary>
+    /// <summary>固定显示中文名：通过计划任务自动恢复被 Steam 更新覆盖的中文名称（默认关闭）。字段名保留兼容旧 settings.json。</summary>
     public bool AutoRepairOnLogon { get; set; }
 
     /// <summary>是否已展示首次汉化后的引导提示（记录选择，不重复提示）。</summary>
@@ -184,7 +184,7 @@ public sealed record ScanStatistics(
             ? $"；类型未知保留 {UnknownTypeCount}"
             : string.Empty;
         return $"已安装 {InstalledCount}、未安装 {UninstalledCount}" +
-               $"（appinfo 共 {AppInfoEntryCount} 条{skippedText}{unknownText}）";
+               $"，appinfo 共 {AppInfoEntryCount} 条{skippedText}{unknownText}";
     }
 
     /// <summary>被过滤非游戏的分类描述，如「DLC 2、工具 1、Demo 1、其他 3」；无过滤时为空串。</summary>
