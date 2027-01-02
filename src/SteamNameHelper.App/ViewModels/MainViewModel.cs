@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
 using System.Windows;
+using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -79,19 +80,15 @@ public partial class MainViewModel : ObservableObject
     private BitmapImage? _coverImage;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(StatsText))]
     private int _totalCount;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(StatsText))]
     private int _localizedCount;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(StatsText))]
     private int _notLocalizedCount;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(StatsText))]
     [NotifyPropertyChangedFor(nameof(HasOverwritten))]
     [NotifyPropertyChangedFor(nameof(OverwrittenMessage))]
     private int _overwrittenCount;
@@ -158,6 +155,8 @@ public partial class MainViewModel : ObservableObject
     /// <summary>日志时间轴行（与 LogLines 同步，LogLines 保留原始文本供复制）。</summary>
     public ObservableCollection<LogRowViewModel> LogEntries { get; } = [];
 
+    public bool HasLogEntries => LogEntries.Count > 0;
+
     public IReadOnlyList<string> FilterOptions { get; } =
         ["全部", "已汉化", "未汉化"];
 
@@ -174,10 +173,6 @@ public partial class MainViewModel : ObservableObject
     public string EmptyStateText =>
         "暂无游戏数据。未检测到 Steam 时，请点击下方「选择 Steam 目录」手动选择 Steam 安装目录" +
         "（包含 steam.exe 与 steamapps 的文件夹），随后自动扫描；也可在「设置」页修改目录。";
-
-    /// <summary>底部一行紧凑统计，替代原五张统计卡。</summary>
-    public string StatsText =>
-        $"共 {TotalCount} 个游戏 · 已汉化 {LocalizedCount} · 未汉化 {NotLocalizedCount}";
 
     public int SelectedCount => _allRows.Count(row => row.IsSelected);
 
@@ -296,6 +291,13 @@ public partial class MainViewModel : ObservableObject
                 _theme == AppTheme.Light ? ApplicationTheme.Light : ApplicationTheme.Dark,
                 WindowBackdropType.None,
                 updateAccent: false);
+            // 设计系统主色令牌 #2563EB：锁定 WPF-UI 强调色，避免跟随系统
+            // 浅蓝导致主按钮偏色；悬停/按下用同色系深一档（#1D4ED8/#1E40AF）。
+            ApplicationAccentColorManager.Apply(
+                Color.FromRgb(0x25, 0x63, 0xEB),
+                Color.FromRgb(0x1D, 0x4E, 0xD8),
+                Color.FromRgb(0x25, 0x63, 0xEB),
+                Color.FromRgb(0x1E, 0x40, 0xAF));
         }
         catch (Exception ex)
         {
@@ -912,6 +914,7 @@ public partial class MainViewModel : ObservableObject
         {
             LogLines.Add(line);
             LogEntries.Add(new LogRowViewModel(line));
+            OnPropertyChanged(nameof(HasLogEntries));
         }
         else
         {
@@ -919,6 +922,7 @@ public partial class MainViewModel : ObservableObject
             {
                 LogLines.Add(line);
                 LogEntries.Add(new LogRowViewModel(line));
+            OnPropertyChanged(nameof(HasLogEntries));
             });
         }
     }

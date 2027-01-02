@@ -15,7 +15,7 @@
     <!-- WPF 原生库须随单文件自解压，否则自包含版启动 DllNotFoundException
          （CI 冒烟门禁实测捕获，v1.8.3） -->
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
-    <Version>2.0.0</Version>
+    <Version>2.0.1</Version>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <Authors>Alpha030925</Authors>
     <Description>SteamNameHelper — Steam 游戏名汉化工具</Description>

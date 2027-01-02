@@ -39,7 +39,7 @@
             <SolidColorBrush x:Key="SubtleBackgroundBrush" Color="#F8FAFC" />
             <SolidColorBrush x:Key="DarkBackgroundBrush" Color="#0F172A" />
             <CornerRadius x:Key="Radius10">10</CornerRadius>
-            <CornerRadius x:Key="RadiusPill">999</CornerRadius>
+            <CornerRadius x:Key="RadiusPill">12</CornerRadius>
             <DropShadowEffect x:Key="CardShadow" BlurRadius="12" ShadowDepth="2"
                               Direction="270" Opacity="0.10" Color="#111827" />
 

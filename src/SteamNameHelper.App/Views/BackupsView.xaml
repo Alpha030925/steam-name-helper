@@ -6,8 +6,8 @@
     <Grid Margin="24,16,24,16">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
         <!-- 页头：图标 + 标题 + 策略说明；右侧刷新 / 清理 -->
@@ -49,7 +49,7 @@
         <!-- 卡片式备份列表：最新一份高亮 + 标签 -->
         <Grid Grid.Row="1">
             <ListBox ItemsSource="{Binding Backups}" SelectedItem="{Binding SelectedBackup}"
-                     HorizontalContentAlignment="Stretch"
+                     MaxHeight="320" HorizontalContentAlignment="Stretch"
                      ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                 <ListBox.ItemTemplate>
                     <DataTemplate>
@@ -86,11 +86,11 @@
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="{Binding CreatedText}" FontSize="14"
                                                    FontWeight="SemiBold" VerticalAlignment="Center" />
-                                        <Border CornerRadius="999" Padding="8,0" Margin="8,0,0,0"
+                                        <Border CornerRadius="12" Height="24" Padding="8,0" Margin="8,0,0,0"
                                                 VerticalAlignment="Center"
                                                 Background="{StaticResource AccentBrush}"
                                                 Visibility="{Binding IsLatest, Converter={StaticResource BoolToVisibility}}">
-                                            <TextBlock Text="最新备份" FontSize="12"
+                                            <TextBlock Text="最新备份" FontSize="12" VerticalAlignment="Center"
                                                        Foreground="White" />
                                         </Border>
                                     </StackPanel>
@@ -144,17 +144,21 @@
         </Grid>
 
         <!-- 选中备份的游戏明细：AppId / 备份前名称 → 写入名称；旧版备份标注无明细 -->
-        <StackPanel Grid.Row="2" Margin="0,12,0,0"
+        <Grid Grid.Row="2" Margin="0,12,0,0"
                     Visibility="{Binding HasBackups, Converter={StaticResource BoolToVisibility}}">
-            <TextBlock Text="{Binding SelectedBackup.DetailHeaderText}" FontWeight="SemiBold"
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <TextBlock Grid.Row="0" Text="{Binding SelectedBackup.DetailHeaderText}" FontWeight="SemiBold"
                        Margin="0,0,0,8" />
-            <DataGrid ItemsSource="{Binding SelectedBackup.Games}"
+            <DataGrid Grid.Row="1" ItemsSource="{Binding SelectedBackup.Games}"
                       Visibility="{Binding SelectedBackup.HasGameDetails, Converter={StaticResource BoolToVisibility}}"
                       AutoGenerateColumns="False" IsReadOnly="True"
                       CanUserAddRows="False" CanUserDeleteRows="False"
                       CanUserSortColumns="False"
                       HeadersVisibility="Column" RowHeaderWidth="0"
-                      SelectionMode="Single" RowHeight="36" MaxHeight="240"
+                      SelectionMode="Single" RowHeight="36"
                       HorizontalAlignment="Stretch"
                       ScrollViewer.HorizontalScrollBarVisibility="Auto"
                       ScrollViewer.VerticalScrollBarVisibility="Auto">
@@ -187,6 +191,6 @@
                     </DataGridTextColumn>
                 </DataGrid.Columns>
             </DataGrid>
-        </StackPanel>
+        </Grid>
     </Grid>
 </UserControl>

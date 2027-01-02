@@ -144,7 +144,7 @@
                         <DataGridTemplateColumn Header="状态" Width="96" MinWidth="96" IsReadOnly="True">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
-                                    <Border CornerRadius="999" Padding="8,4" HorizontalAlignment="Left"
+                                    <Border CornerRadius="12" Height="24" Padding="8,0" HorizontalAlignment="Left"
                                             VerticalAlignment="Center"
                                             Background="{Binding StatusPillBrush}">
                                         <StackPanel Orientation="Horizontal">
@@ -262,13 +262,11 @@
                                HorizontalAlignment="Stretch"
                                Command="{Binding ReportNameIssueCommand}"
                                CommandParameter="{Binding SelectedGame}" />
-                    <Border CornerRadius="10" Padding="8,8" Margin="0,12,0,0"
-                            Background="{StaticResource HoverSoftBrush}">
-                        <TextBlock Text="{Binding SelectedGame.TargetFilesText}"
-                                   TextWrapping="Wrap" FontSize="12" LineHeight="16"
-                                   ToolTip="{Binding SelectedGame.TargetFilesText}"
-                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                    </Border>
+                    <TextBlock Text="{Binding SelectedGame.TargetFilesText}"
+                               TextWrapping="Wrap" FontSize="12" LineHeight="16"
+                               Margin="0,12,0,0" Opacity="0.72"
+                               ToolTip="{Binding SelectedGame.TargetFilesText}"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                 </StackPanel>
             </ui:Card>
         </Grid>

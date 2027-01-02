@@ -21,7 +21,7 @@
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
-            <!-- 左侧边栏：logo + 名称、四项导航、底部版本与统计 -->
+            <!-- 左侧边栏：logo + 名称、四项导航、底部仅版本（统计只在游戏库底部一行，避免重复） -->
             <Border Grid.Column="0" BorderThickness="0,0,1,0"
                     BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}"
                     Background="{DynamicResource CardBackgroundFillColorSecondaryBrush}">
@@ -95,10 +95,7 @@
                         <Border CornerRadius="10" Padding="12,8"
                                 Background="{StaticResource HoverSoftBrush}">
                             <StackPanel>
-                                <TextBlock Text="{Binding StatsText}" FontSize="12"
-                                           TextWrapping="Wrap" LineHeight="18"
-                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                                <TextBlock Margin="0,4,0,0" FontSize="12"
+                                <TextBlock FontSize="12"
                                            Foreground="{DynamicResource TextFillColorSecondaryBrush}">
                                     <Run Text="版本 " />
                                     <Run Text="{Binding AppVersion, Mode=OneWay}" />
