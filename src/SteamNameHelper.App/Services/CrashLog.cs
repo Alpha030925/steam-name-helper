@@ -98,7 +98,7 @@ public static class CrashLog
             Directory.CreateDirectory(DataDirectory);
             var text =
                 $"[{DateTimeOffset.Now:yyyy-MM-dd HH:mm:ss zzz}] 来源：{source}{Environment.NewLine}" +
-                $"应用版本：{AppVersion}；操作系统：{RuntimeInformation.OSDescription}（{Environment.OSVersion}）{Environment.NewLine}" +
+                $"应用版本：{AppVersion}；操作系统：{RuntimeInformation.OSDescription}{Environment.NewLine}" +
                 $"异常类型：{exception.GetType().FullName}{Environment.NewLine}" +
                 $"消息：{exception.Message}{Environment.NewLine}" +
                 $"堆栈：{Environment.NewLine}{exception.StackTrace}{Environment.NewLine}" +
