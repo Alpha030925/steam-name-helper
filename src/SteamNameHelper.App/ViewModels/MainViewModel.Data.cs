@@ -236,8 +236,8 @@ public partial class MainViewModel
 
         var confirm = new ConfirmDialog(
             "还原备份",
-            $"将还原 {backup.CreatedText} 的备份。{backup.Description}，共 {backup.FileCount} 个文件，{backup.SizeText}。" +
-            $"{Environment.NewLine}涉及游戏：{Environment.NewLine}{FormatBackupGames(backup)}" +
+            $"将还原 {backup.CreatedText} 的备份，{backup.SizeText}。" +
+            $"{Environment.NewLine}涉及游戏：{FormatBackupGames(backup)}" +
             $"{Environment.NewLine}当前对应的 Steam 文件将被覆盖，还原后已应用状态与撤销记录将被清空。是否继续？",
             "还原",
             isDanger: true)
@@ -299,8 +299,8 @@ public partial class MainViewModel
 
         var confirm = new ConfirmDialog(
             "删除备份",
-            $"确定删除 {backup.CreatedText} 的备份？{backup.Description}，{backup.SizeText}。" +
-            $"{Environment.NewLine}涉及游戏：{Environment.NewLine}{FormatBackupGames(backup)}" +
+            $"确定删除 {backup.CreatedText} 的备份，{backup.SizeText}？" +
+            $"{Environment.NewLine}涉及游戏：{FormatBackupGames(backup)}" +
             $"{Environment.NewLine}删除后无法恢复。",
             "删除",
             isDanger: true)
@@ -326,14 +326,19 @@ public partial class MainViewModel
         }
     }
 
-    /// <summary>备份涉及游戏的逐行清单；旧版备份明确标注无明细。</summary>
-    private static string FormatBackupGames(BackupRowViewModel backup) =>
-        backup.HasGameDetails
-            ? string.Join(
-                Environment.NewLine,
-                backup.Games.Select(game =>
-                    $"• {game.OriginalName} → {game.NewName}，AppId {game.AppId}"))
-            : "旧版备份，无游戏明细记录。";
+    /// <summary>备份涉及游戏的摘要：只列前三款，其余汇总，避免长列表撑满对话框。</summary>
+    private static string FormatBackupGames(BackupRowViewModel backup)
+    {
+        if (!backup.HasGameDetails)
+        {
+            return "旧版备份，无游戏明细记录。";
+        }
+
+        var names = string.Join("、", backup.Games.Take(3).Select(game => game.NewName));
+        return backup.Games.Count > 3
+            ? $"{names} 等 {backup.Games.Count} 款游戏。"
+            : $"{names}，共 {backup.Games.Count} 款游戏。";
+    }
 
     /// <summary>按保留策略手动清理旧备份（与自动清理同一核心方法）。</summary>
     [RelayCommand]
