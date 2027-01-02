@@ -24,9 +24,9 @@ body:
   - type: input
     id: version
     attributes:
-      label: 程序版本与下载的版本类型
-      description: 设置页「关于」里有版本号；注明免安装版还是精简版
-      placeholder: 例如：v1.6.0 免安装版
+      label: 程序版本
+      description: 设置页「关于」里有版本号
+      placeholder: 例如：v2.1.4
     validations:
       required: true
   - type: input

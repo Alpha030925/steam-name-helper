@@ -1,8 +1,8 @@
-# Windows launch smoke gate: run each published exe variant with --smoke-test.
+# Windows launch smoke gate: run the published exe with --smoke-test.
 # The app loads the main window, every view and every dialog in an isolated
 # temp data directory (no update check / network / scheduled tasks), writes
 # smoke-result.txt and exits 0 on success, 1 on any load failure.
-# Usage: pwsh tools/smoke-test.ps1 publish/SteamNameHelper.exe publish/SteamNameHelper-self-contained.exe
+# Usage: pwsh tools/smoke-test.ps1 publish/SteamNameHelper.exe
 param(
     [Parameter(Mandatory = $true, ValueFromRemainingArguments = $true)]
     [string[]]$Exes

@@ -23,14 +23,13 @@
 
 ## 下载
 
-两个版本功能完全相同，按需选一个下载即可。均为单个 exe，无需解压。系统要求 Windows 10 / 11 64 位。
+单个 exe，无需解压，下载即用。系统要求 Windows 10 / 11 64 位。
 
-| 版本 | 下载 | 大小 | 说明 |
-| --- | --- | ---: | --- |
-| **免安装版，推荐** | [⬇ SteamNameHelper-self-contained.exe](https://github.com/Alpha030925/steam-name-helper/releases/latest/download/SteamNameHelper-self-contained.exe) | 69.88 MiB | 内含 .NET 运行时，**下载即用**，无需预装任何东西 |
-| 精简版 | [⬇ SteamNameHelper.exe](https://github.com/Alpha030925/steam-name-helper/releases/latest/download/SteamNameHelper.exe) | 12.24 MiB | 包体小，但需预装 [.NET 10 Desktop Runtime x64](https://dotnet.microsoft.com/zh-cn/download/dotnet/10.0) |
+| 下载 | 大小 |
+| --- | ---: |
+| [⬇ SteamNameHelper.exe](https://github.com/Alpha030925/steam-name-helper/releases/latest/download/SteamNameHelper.exe) | 69.88 MiB |
 
-不确定选哪个就下免安装版。全部下载与校验值见 [Releases 页面](https://github.com/Alpha030925/steam-name-helper/releases)。保留最近两个版本，最新版出问题可回退上一版。精简版若启动时提示缺少运行时，改下免安装版，或到微软官方下载页的「.NET Desktop Runtime」一栏安装 Windows x64 版本后再运行。
+全部下载与校验值见 [Releases 页面](https://github.com/Alpha030925/steam-name-helper/releases)。保留最近两个版本，最新版出问题可回退上一版。
 
 > **SmartScreen 提示**：本程序未做代码签名，首次运行时 Windows SmartScreen 可能弹出「Windows 已保护你的电脑」。点击「更多信息」→「仍要运行」即可。这是未签名开源软件的常见提示；源码完全公开，可自行审计或从源码构建。
 
@@ -65,7 +64,7 @@
 
 ## 使用方法
 
-1. 下载任一版本 exe，推荐免安装版，无需解压。首次运行若被 SmartScreen 拦截，点「更多信息」→「仍要运行」。
+1. 下载 exe，无需解压。首次运行若被 SmartScreen 拦截，点「更多信息」→「仍要运行」。
 2. 把 exe 放到任意目录后双击运行。
 3. 汉化前请先**完全关闭 Steam 客户端**，包括系统托盘中的 Steam。
 4. 在程序中扫描游戏库，勾选需要汉化的游戏，查看预览结果，确认无误后再点击应用。
@@ -146,11 +145,8 @@ dotnet build -c Release
 # 运行核心库单元测试
 dotnet test tests/SteamNameHelper.Core.Tests -c Release
 
-# 发布精简版
-dotnet publish src/SteamNameHelper.App -c Release -r win-x64 --self-contained false -o publish
-
 # 发布免安装版
-dotnet publish src/SteamNameHelper.App -c Release -r win-x64 --self-contained true -p:EnableCompressionInSingleFile=true -o publish-self-contained
+dotnet publish src/SteamNameHelper.App -c Release -r win-x64 --self-contained true -p:EnableCompressionInSingleFile=true -o publish
 ```
 
 内置词表源文件为 `src/SteamNameHelper.Core/Data/names.json`，
