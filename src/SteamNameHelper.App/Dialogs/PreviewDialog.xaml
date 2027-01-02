@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
         Title="汉化预览" Width="920" Height="560"
-        MinWidth="720" MinHeight="420" FontFamily="Microsoft YaHei" FontSize="14" WindowStartupLocation="CenterOwner">
+        MinWidth="720" MinHeight="420" FontFamily="Microsoft YaHei" FontSize="14" MaxHeight="720" WindowStartupLocation="CenterOwner">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
