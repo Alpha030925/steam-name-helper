@@ -111,6 +111,7 @@
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding IsLatest}" Value="True">
                                                         <Setter Property="Appearance" Value="Primary" />
+                                                        <Setter Property="Foreground" Value="White" />
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
@@ -130,7 +131,7 @@
                 </ListBox.ItemTemplate>
             </ListBox>
 
-            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="440"
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,96,0,0" MaxWidth="440"
                         Visibility="{Binding HasBackups, Converter={StaticResource InverseBoolToVisibility}}">
                 <ui:SymbolIcon Symbol="Database24" FontSize="36" HorizontalAlignment="Center"
                                Margin="0,0,0,12"
