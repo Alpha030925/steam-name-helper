@@ -175,11 +175,6 @@
                                 Background="{StaticResource HoverSoftBrush}">
                             <TextBlock Text="{Binding DataDirectory}" TextWrapping="Wrap" />
                         </Border>
-                        <TextBlock Text="崩溃日志" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                        <Border CornerRadius="10" Padding="12,9" Margin="0,6,0,14"
-                                Background="{StaticResource HoverSoftBrush}">
-                            <TextBlock Text="{Binding CrashLogPath}" TextWrapping="Wrap" />
-                        </Border>
                         <ui:Button Content="打开数据目录" HorizontalAlignment="Left"
                                    Command="{Binding OpenDataDirectoryCommand}">
                             <ui:Button.Icon>
