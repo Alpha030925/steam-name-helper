@@ -74,7 +74,9 @@ jobs:
             publish/SteamNameHelper.exe
             publish/SteamNameHelper-self-contained.exe
 
-      - name: Create or update GitHub Release on tag
+      # 保留最近两个 Release（本次 + 上一版，最新版出问题可回退），
+      # 更旧的删除；gh release delete 不带 --cleanup-tag，git tag 保留。
+      - name: Create or update GitHub Release on tag (keep latest two)
         if: startsWith(github.ref, 'refs/tags/v')
         shell: pwsh
         env:
@@ -86,6 +88,17 @@ jobs:
             gh release upload $tag publish/SteamNameHelper.exe publish/SteamNameHelper-self-contained.exe --clobber --repo $env:GITHUB_REPOSITORY
           } else {
             gh release create $tag publish/SteamNameHelper.exe publish/SteamNameHelper-self-contained.exe --notes-file .github/RELEASE_NOTES.md --generate-notes --repo $env:GITHUB_REPOSITORY
+          }
+          if ($LASTEXITCODE -ne 0) { throw "gh release create/upload failed" }
+          $releases = @(gh release list --repo $env:GITHUB_REPOSITORY --limit 100 --json tagName,createdAt |
+            ConvertFrom-Json | Sort-Object { [datetime]$_.createdAt } -Descending)
+          $keep = @($tag)
+          $previous = $releases | Where-Object { $_.tagName -ne $tag } | Select-Object -First 1
+          if ($previous) { $keep += $previous.tagName }
+          foreach ($release in $releases) {
+            if ($keep -contains $release.tagName) { continue }
+            gh release delete $release.tagName --yes --repo $env:GITHUB_REPOSITORY
+            if ($LASTEXITCODE -ne 0) { throw "failed to delete old release $($release.tagName)" }
           }
 
       # 发版后把双包实际大小回写 README 下载表并提交 main（[skip ci]
