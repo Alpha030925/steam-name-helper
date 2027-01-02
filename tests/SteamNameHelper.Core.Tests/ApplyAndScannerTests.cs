@@ -43,7 +43,7 @@ public class ApplyServiceTests
                 new PlannedChange(570, "Dota 2", "刀塔 2", NameSource.BuiltIn,
                     new[] { appInfo }),
             },
-            "汉化 2 个游戏");
+            "汉化 2 款游戏");
 
         Assert.Equal(2, result.ChangedGames);
         Assert.Empty(result.Errors);

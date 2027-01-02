@@ -1,16 +1,17 @@
-using System.Diagnostics;
+using System.Runtime.InteropServices;
+using System.Security.Principal;
 using System.IO;
 using SteamNameHelper.Core;
 
 namespace SteamNameHelper.App.Services;
 
 /// <summary>
-/// 一直固定中文名：自动修复被 Steam 覆盖的汉化名。
-/// 开启时注册两个用户级计划任务（schtasks，无需管理员）：登录触发
+/// 固定显示中文：自动修复被 Steam 覆盖的汉化名。
+/// 开启时注册两个用户级计划任务（无需管理员权限）：登录触发
 /// （延迟 1 分钟）+ 每 6 小时定时兜底（Steam 进程退出无可靠事件源，
 /// 定时检查覆盖该场景）；
-/// 任务以 --repair 无界面运行本程序：扫描后只重刷「曾汉化但被覆盖」的游戏
-/// （尊重自定义译名/显示模式/简繁设置），日志写 repair.log，跑完退出、不常驻。
+/// 任务以 --repair 在后台运行本程序：扫描后仅恢复曾应用汉化但已被覆盖的名称
+/// （尊重自定义译名/显示模式/简繁设置），日志写入 repair.log，运行完成后退出，不保持后台运行。
 /// 关闭时删除计划任务。每次开启都以当前 exe 路径重注册，路径变化自动更新。
 /// </summary>
 public static class AutoRepairService
@@ -21,8 +22,62 @@ public static class AutoRepairService
 
     public static string RepairLogPath => Path.Combine(CrashLog.DataDirectory, "repair.log");
 
-    /// <summary>注册/更新计划任务。成功返回 null，失败返回错误信息。</summary>
-    public static string? RegisterTask()
+    /// <summary>
+    /// 注册/更新计划任务。成功返回 null，失败返回可读错误信息。
+    /// 使用 Task Scheduler COM 接口以当前用户交互令牌注册用户级任务：
+    /// schtasks.exe /Create /SC ONLOGON 在部分系统上因缺少显式用户主体
+    /// 返回「拒绝访问」（v2.1.0 用户实测），COM 接口显式指定主体与
+    /// 登录类型，不依赖命令行参数解析，含空格的程序路径亦无引号问题。
+    /// </summary>
+    public static string? RegisterTask() => RegisterTasks(TaskName, PeriodicTaskName);
+
+    /// <summary>删除计划任务。任务不存在视为成功。</summary>
+    public static string? UnregisterTask() => UnregisterTasks(TaskName, PeriodicTaskName);
+
+    /// <summary>计划任务是否已注册（两个任务均存在）。</summary>
+    public static bool TasksRegistered() =>
+        TaskExists(TaskName) && TaskExists(PeriodicTaskName);
+
+    /// <summary>
+    /// CI 自检（--task-selftest）：以临时任务名真实注册、查询、删除，
+    /// 验证当前系统可完成用户级计划任务注册。返回进程退出码。
+    /// </summary>
+    public static int RunTaskSelfTest()
+    {
+        const string logon = "SteamNameHelperSelfTestLogon";
+        const string periodic = "SteamNameHelperSelfTestPeriodic";
+        try
+        {
+            string? error = RegisterTasks(logon, periodic);
+            if (error is not null)
+            {
+                Console.Error.WriteLine("task-selftest register failed: " + error);
+                return 1;
+            }
+
+            if (!TaskExists(logon) || !TaskExists(periodic))
+            {
+                Console.Error.WriteLine("task-selftest query failed: task not found");
+                return 1;
+            }
+
+            error = UnregisterTasks(logon, periodic);
+            if (error is not null || TaskExists(logon) || TaskExists(periodic))
+            {
+                Console.Error.WriteLine("task-selftest delete failed: " + error);
+                return 1;
+            }
+
+            Console.WriteLine("task-selftest OK");
+            return 0;
+        }
+        finally
+        {
+            UnregisterTasks(logon, periodic);
+        }
+    }
+
+    private static string? RegisterTasks(string logonName, string periodicName)
     {
         string exePath = Environment.ProcessPath ?? string.Empty;
         if (string.IsNullOrWhiteSpace(exePath))
@@ -30,36 +85,142 @@ public static class AutoRepairService
             return "无法确定程序路径，计划任务未注册。";
         }
 
-        // /SC ONLOGON 登录触发，/DELAY 0001:00 延迟 1 分钟等 Steam 就绪，
-        // /RL LIMITED 用户级权限，/F 覆盖同名任务（exe 路径变化时更新）。
-        string? error = RunSchtasks(
-            $"/Create /TN \"{TaskName}\" /TR \"\\\"{exePath}\\\" {RepairArgument}\" " +
-            "/SC ONLOGON /DELAY 0001:00 /RL LIMITED /F");
-        if (error is not null)
+        try
         {
-            return error;
+            using var service = new TaskSchedulerService();
+            service.Register(logonName, exePath, logonTrigger: true);
+            service.Register(periodicName, exePath, logonTrigger: false);
+            return service.Exists(logonName) && service.Exists(periodicName)
+                ? null
+                : "计划任务注册后查询不到，请重试。";
+        }
+        catch (Exception ex)
+        {
+            return $"计划任务注册失败：{ex.Message}。请确认当前账户可创建计划任务后重试。";
+        }
+    }
+
+    private static string? UnregisterTasks(string logonName, string periodicName)
+    {
+        try
+        {
+            using var service = new TaskSchedulerService();
+            service.Delete(logonName);
+            service.Delete(periodicName);
+            return null;
+        }
+        catch (Exception ex)
+        {
+            return $"计划任务删除失败：{ex.Message}。请重试。";
+        }
+    }
+
+    private static bool TaskExists(string name)
+    {
+        try
+        {
+            using var service = new TaskSchedulerService();
+            return service.Exists(name);
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Task Scheduler COM（Schedule.Service）晚绑定封装。
+    /// 枚举值取自任务计划程序 API：TASK_TRIGGER_TIME=1、TASK_TRIGGER_LOGON=9、
+    /// TASK_ACTION_EXEC=0、TASK_CREATE_OR_UPDATE=6、
+    /// TASK_LOGON_INTERACTIVE_TOKEN=3、TASK_RUNLEVEL_LUA=0。
+    /// </summary>
+    private sealed class TaskSchedulerService : IDisposable
+    {
+        private readonly dynamic _service;
+        private readonly dynamic _folder;
+        private readonly string _userId;
+
+        public TaskSchedulerService()
+        {
+            Type type = Type.GetTypeFromProgID("Schedule.Service")
+                ?? throw new InvalidOperationException("系统任务计划程序服务不可用");
+            _service = Activator.CreateInstance(type)
+                ?? throw new InvalidOperationException("系统任务计划程序服务不可用");
+            _service.Connect();
+            _folder = _service.GetFolder("\\");
+            _userId = WindowsIdentity.GetCurrent().Name;
         }
 
-        // 每 6 小时定时兜底：Steam 白天更新覆盖后，最迟 6 小时内自动修回。
-        return RunSchtasks(
-            $"/Create /TN \"{PeriodicTaskName}\" /TR \"\\\"{exePath}\\\" {RepairArgument}\" " +
-            "/SC HOURLY /MO 6 /RL LIMITED /F");
-    }
+        public void Register(string name, string exePath, bool logonTrigger)
+        {
+            dynamic task = _service.NewTask(0);
+            task.RegistrationInfo.Description =
+                "SteamNameHelper 固定显示中文：检查并恢复被 Steam 更新覆盖的中文名称。";
+            task.Principal.UserId = _userId;
+            task.Principal.LogonType = 3; // TASK_LOGON_INTERACTIVE_TOKEN
+            task.Principal.RunLevel = 0; // TASK_RUNLEVEL_LUA，用户级权限
+            task.Settings.Enabled = true;
+            task.Settings.StartWhenAvailable = true;
+            task.Settings.ExecutionTimeLimit = "PT30M";
+            task.Settings.MultipleInstances = 2; // TASK_INSTANCES_IGNORE_NEW
 
-    /// <summary>删除计划任务。任务不存在视为成功。</summary>
-    public static string? UnregisterTask()
-    {
-        string? first = DeleteTask(TaskName);
-        string? second = DeleteTask(PeriodicTaskName);
-        return first ?? second;
-    }
+            dynamic trigger = task.Triggers.Create(logonTrigger ? 9 : 1);
+            trigger.Enabled = true;
+            if (logonTrigger)
+            {
+                trigger.UserId = _userId;
+                trigger.Delay = "PT1M";
+            }
+            else
+            {
+                trigger.StartBoundary =
+                    DateTime.Now.AddMinutes(5).ToString("yyyy-MM-ddTHH:mm:ss");
+                trigger.Repetition.Interval = "PT6H";
+                trigger.Repetition.StopAtDurationEnd = false;
+            }
 
-    private static string? DeleteTask(string name)
-    {
-        string? error = RunSchtasks($"/Delete /TN \"{name}\" /F");
-        return error is not null && error.Contains("cannot find", StringComparison.OrdinalIgnoreCase)
-            ? null
-            : error;
+            dynamic action = task.Actions.Create(0); // TASK_ACTION_EXEC
+            action.Path = exePath;
+            action.Arguments = RepairArgument;
+            action.WorkingDirectory = Path.GetDirectoryName(exePath) ?? string.Empty;
+
+            // TASK_CREATE_OR_UPDATE=6：同名任务更新为当前程序路径。
+            _folder.RegisterTaskDefinition(name, task, 6, _userId, null, 3, null);
+        }
+
+        public bool Exists(string name)
+        {
+            try
+            {
+                _ = _folder.GetTask(name);
+                return true;
+            }
+            catch (COMException)
+            {
+                return false;
+            }
+        }
+
+        public void Delete(string name)
+        {
+            if (Exists(name))
+            {
+                _folder.DeleteTask(name, 0);
+            }
+        }
+
+        public void Dispose()
+        {
+            if (Marshal.IsComObject(_folder))
+            {
+                Marshal.FinalReleaseComObject(_folder);
+            }
+
+            if (Marshal.IsComObject(_service))
+            {
+                Marshal.FinalReleaseComObject(_service);
+            }
+        }
     }
 
     /// <summary>上次修复状态（读 repair.log 最后一行），供设置页展示。</summary>
@@ -84,36 +245,8 @@ public static class AutoRepairService
         }
     }
 
-    private static string? RunSchtasks(string arguments)
-    {
-        try
-        {
-            var startInfo = new ProcessStartInfo
-            {
-                FileName = "schtasks.exe",
-                Arguments = arguments,
-                UseShellExecute = false,
-                CreateNoWindow = true,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-            };
-            using Process process = Process.Start(startInfo)
-                ?? throw new InvalidOperationException("schtasks 启动失败。");
-            string output = process.StandardOutput.ReadToEnd();
-            string error = process.StandardError.ReadToEnd();
-            process.WaitForExit(15000);
-            return process.ExitCode == 0
-                ? null
-                : $"schtasks 退出码 {process.ExitCode}：{(error + output).Trim()}";
-        }
-        catch (Exception ex)
-        {
-            return ex.Message;
-        }
-    }
-
     /// <summary>
-    /// 无界面修复入口（--repair）：全程不弹窗，结果追加写 repair.log。
+    /// 后台修复入口（--repair）：全程不显示窗口，结果追加写 repair.log。
     /// 只处理曾应用汉化但当前名已被覆盖的游戏；无覆盖则直接退出。
     /// </summary>
     public static void RunHeadlessRepair()
@@ -198,7 +331,7 @@ public static class AutoRepairService
 
             var backupService = new BackupService(CrashLog.DataDirectory);
             var applyService = new ApplyService(backupService);
-            ApplyResult result = applyService.Apply(changes, "自动修复（固定中文名）");
+            ApplyResult result = applyService.Apply(changes, "固定显示中文");
             if (result.Errors.Count > 0)
             {
                 Log($"修复失败：{string.Join("；", result.Errors)}");
@@ -217,7 +350,7 @@ public static class AutoRepairService
 
             gateway.SaveAppliedState(appliedState);
             IReadOnlyList<string> cleaned = backupService.CleanupOldBackups(settings.BackupRetentionCount);
-            Log($"修复完成：重刷 {result.ChangedGames} 个游戏" +
+            Log($"修复完成：已恢复 {result.ChangedGames} 款游戏" +
                 (cleaned.Count > 0 ? $"，自动清理旧备份 {cleaned.Count} 份" : string.Empty) + "。");
         }
         catch (Exception ex)
@@ -238,7 +371,7 @@ public static class AutoRepairService
         }
         catch
         {
-            // 日志写失败不影响修复本身，更不能弹窗打扰登录。
+            // 日志写入失败不影响修复本身，亦不显示提示。
         }
     }
 }

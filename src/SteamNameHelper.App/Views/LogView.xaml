@@ -24,12 +24,12 @@
             </StackPanel>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"
                         VerticalAlignment="Center">
-                <ui:Button Content="复制日志" Margin="0,0,8,0" Command="{Binding CopyLogCommand}">
+                <ui:Button Content="复制日志" Margin="0,0,8,0" Command="{Binding CopyLogCommand}" Height="36">
                     <ui:Button.Icon>
                         <ui:SymbolIcon Symbol="Copy24" />
                     </ui:Button.Icon>
                 </ui:Button>
-                <ui:Button Content="清空日志" Command="{Binding ClearLogCommand}">
+                <ui:Button Content="清空日志" Command="{Binding ClearLogCommand}" Height="36">
                     <ui:Button.Icon>
                         <ui:SymbolIcon Symbol="Eraser24" />
                     </ui:Button.Icon>

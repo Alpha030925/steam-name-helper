@@ -28,7 +28,7 @@
 | 版本 | 下载 | 大小 | 说明 |
 | --- | --- | ---: | --- |
 | **免安装版（推荐）** | [⬇ SteamNameHelper-self-contained.exe](https://github.com/Alpha030925/steam-name-helper/releases/latest/download/SteamNameHelper-self-contained.exe) | 69.88 MiB | 内含 .NET 运行时，**下载即用**，无需预装任何东西 |
-| 精简版 | [⬇ SteamNameHelper.exe](https://github.com/Alpha030925/steam-name-helper/releases/latest/download/SteamNameHelper.exe) | 12.24 MiB | 包体小，但需预装 [.NET 10 Desktop Runtime（x64）](https://dotnet.microsoft.com/zh-cn/download/dotnet/10.0) |
+| 精简版 | [⬇ SteamNameHelper.exe](https://github.com/Alpha030925/steam-name-helper/releases/latest/download/SteamNameHelper.exe) | 12.23 MiB | 包体小，但需预装 [.NET 10 Desktop Runtime（x64）](https://dotnet.microsoft.com/zh-cn/download/dotnet/10.0) |
 
 不确定选哪个就下免安装版。全部下载与校验值见 [Releases 页面](https://github.com/Alpha030925/steam-name-helper/releases)（保留最近两个版本，最新版出问题可回退上一版）。精简版若启动时提示缺少运行时，改下免安装版，或到微软官方下载页的「.NET Desktop Runtime」一栏安装 Windows x64 版本后再运行。
 
@@ -44,7 +44,7 @@
 - 状态只分「已汉化 / 未汉化」；Steam 更新把名称改回官方名后显示未汉化，提示重新汉化。
 - 支持浅色 / 深色主题切换（在设置页切换），选择会被记住。
 - 应用内检查更新：启动时自动检查 GitHub Releases 最新版（可在设置页关闭，也可手动检查），有新版时提示并提供下载页入口。仅请求版本信息，不上传任何数据；关闭后不再请求版本信息。
-- 一直固定中文名（自动修复，可选，默认关）：首次汉化后会引导开启，也可在设置页开关。开启后注册 Windows 计划任务，登录时与每 6 小时无界面检查一次，自动重刷被 Steam 下载/更新覆盖的汉化名，跑完即退出、不常驻后台；设置页可看上次修复记录，日志见数据目录 `repair.log`。
+- 固定显示中文（可选，默认关闭）：首次汉化完成后将提示开启，亦可在设置中开启。开启后注册 Windows 计划任务，在登录时及每 6 小时于后台检查一次，恢复被 Steam 下载或更新覆盖的中文名称；检查完成后自动退出，不保持后台运行。设置中可查看上次检查记录，日志位于数据目录 `repair.log`。
 - 拼音搜索：搜索框支持中文名拼音全拼与首字母（如输入 `hsh`、`heishenhua` 找「黑神话」），与名称/AppId 搜索并存。
 - 简体/繁体显示：设置页可切换中文显示脚本，繁体模式下拟显示名转繁体（双语括号内英文不受影响）。
 - 备份自动清理：默认保留最近 10 次备份，超限自动删最旧（最近一次永不清理），可在设置页调整或关闭。

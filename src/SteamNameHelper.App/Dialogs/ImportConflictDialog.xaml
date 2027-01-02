@@ -3,18 +3,20 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
         Title="导入冲突" Width="680" Height="480"
-        MinWidth="560" MinHeight="360" FontFamily="Microsoft YaHei" WindowStartupLocation="CenterOwner">
+        MinWidth="560" MinHeight="360" FontFamily="Microsoft YaHei" FontSize="14" WindowStartupLocation="CenterOwner">
     <Grid>
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
-        <ui:TitleBar Title="导入冲突" />
-        <TextBlock x:Name="SummaryText" Grid.Row="1" Margin="24,14,24,6"
-                   TextWrapping="Wrap" FontSize="14" />
-        <DataGrid x:Name="ConflictGrid" Grid.Row="2" Margin="24,6,24,8"
+        <ui:TitleBar Title="" />
+        <TextBlock Grid.Row="1" Text="导入冲突" Margin="24,8,24,0" Style="{StaticResource PageTitleStyle}" />
+        <TextBlock x:Name="SummaryText" Grid.Row="2" Margin="24,12,24,8"
+                   TextWrapping="Wrap" FontSize="14" LineHeight="22" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+        <DataGrid x:Name="ConflictGrid" Grid.Row="3" Margin="24,8,24,8"
                   AutoGenerateColumns="False" IsReadOnly="True"
                   CanUserAddRows="False" CanUserDeleteRows="False" CanUserSortColumns="False"
                   HeadersVisibility="Column" RowHeaderWidth="0" GridLinesVisibility="Horizontal"
@@ -25,11 +27,11 @@
                 <DataGridTextColumn Header="导入译名" Binding="{Binding ImportedName}" Width="*" />
             </DataGrid.Columns>
         </DataGrid>
-        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right"
-                    Margin="24,8,24,20">
-            <ui:Button Content="取消导入" MinWidth="96" Margin="0,0,10,0" Click="OnCancelClick" />
-            <ui:Button Content="跳过冲突导入" MinWidth="116" Margin="0,0,10,0" Click="OnSkipClick" />
-            <ui:Button Content="覆盖冲突导入" MinWidth="116" Style="{StaticResource PrimaryButtonStyle}" Foreground="{Binding IsEnabled, RelativeSource={RelativeSource Self}, Converter={StaticResource PrimaryButtonForeground}}" Click="OnOverwriteClick" />
+        <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right"
+                    Margin="24,16,24,24">
+            <ui:Button Content="取消导入" MinWidth="96" Height="36" Padding="16,0" Margin="0,0,8,0" Click="OnCancelClick" />
+            <ui:Button Content="跳过冲突导入" MinWidth="116" Height="36" Padding="16,0" Margin="0,0,8,0" Click="OnSkipClick" />
+            <ui:Button Content="覆盖冲突导入" MinWidth="116" Height="36" Padding="16,0" Style="{StaticResource PrimaryButtonStyle}" Foreground="{Binding IsEnabled, RelativeSource={RelativeSource Self}, Converter={StaticResource PrimaryButtonForeground}}" Click="OnOverwriteClick" />
         </StackPanel>
     </Grid>
 </ui:FluentWindow>

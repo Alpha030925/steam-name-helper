@@ -132,7 +132,7 @@ public class BackupServiceTests
             new BackupGameDetail(570, "Dota 2", "刀塔 2"),
         };
 
-        BackupInfo info = backups.CreateBackup(new[] { file }, "一键汉化 2 个游戏", games);
+        BackupInfo info = backups.CreateBackup(new[] { file }, "一键汉化 2 款游戏", games);
         Assert.True(info.HasGameDetails);
         Assert.Equal(games, info.Games);
 

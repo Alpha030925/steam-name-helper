@@ -4,7 +4,7 @@ using Wpf.Ui.Controls;
 
 namespace SteamNameHelper.App.Dialogs;
 
-/// <summary>编辑单个游戏的自定义译名，含非空、长度与控制字符校验。</summary>
+/// <summary>编辑单款游戏的自定义译名，含非空、长度与控制字符校验。</summary>
 public partial class EditNameDialog : FluentWindow
 {
     public EditNameDialog(GameRowViewModel row, string? customName, bool hasCustom)

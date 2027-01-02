@@ -14,7 +14,7 @@
         <!-- 主操作行：扫描在左，撤销 / 汉化在右并突出汉化 -->
         <Grid Grid.Row="0" Margin="0,0,0,12">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
-                <ui:Button Content="扫描" Command="{Binding ScanCommand}">
+                <ui:Button Content="扫描" Command="{Binding ScanCommand}" Height="36">
                     <ui:Button.Icon>
                         <ui:SymbolIcon Symbol="ArrowSync24" />
                     </ui:Button.Icon>
@@ -22,13 +22,13 @@
             </StackPanel>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <ui:Button Content="撤销" Margin="0,0,8,0"
-                           Command="{Binding UndoLastApplyCommand}">
+                           Command="{Binding UndoLastApplyCommand}" Height="36">
                     <ui:Button.Icon>
                         <ui:SymbolIcon Symbol="ArrowUndo24" />
                     </ui:Button.Icon>
                 </ui:Button>
                 <ui:Button Content="汉化" Style="{StaticResource PrimaryButtonStyle}" Foreground="{Binding IsEnabled, RelativeSource={RelativeSource Self}, Converter={StaticResource PrimaryButtonForeground}}"
-                           Command="{Binding ApplySelectedCommand}">
+                           Command="{Binding ApplySelectedCommand}" Height="36">
                     <ui:Button.Icon>
                         <ui:SymbolIcon Symbol="Translate24" />
                     </ui:Button.Icon>
@@ -47,17 +47,17 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <ui:TextBox Grid.Column="0" PlaceholderText="搜索名称或 AppId"
-                        Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}">
+                        Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" Height="36">
                 <ui:TextBox.Icon>
                     <ui:SymbolIcon Symbol="Search24" />
                 </ui:TextBox.Icon>
             </ui:TextBox>
             <ComboBox Grid.Column="1" Width="110" Margin="8,0,0,0"
-                      ItemsSource="{Binding FilterOptions}" SelectedItem="{Binding SelectedFilter}" />
+                      ItemsSource="{Binding FilterOptions}" SelectedItem="{Binding SelectedFilter}" Height="36" />
             <ComboBox Grid.Column="2" Width="100" Margin="8,0,0,0"
                       ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedSort}"
-                      ToolTip="排序方式" />
-            <ui:DropDownButton Grid.Column="3" Content="选择" Margin="8,0,0,0">
+                      ToolTip="排序方式" Height="36" />
+            <ui:DropDownButton Grid.Column="3" Content="选择" Margin="8,0,0,0" Height="36">
                 <ui:DropDownButton.Flyout>
                     <ContextMenu>
                         <ui:MenuItem Header="全选"
@@ -69,7 +69,7 @@
                     </ContextMenu>
                 </ui:DropDownButton.Flyout>
             </ui:DropDownButton>
-            <ui:DropDownButton Grid.Column="4" Content="导入 / 导出" Margin="8,0,0,0">
+            <ui:DropDownButton Grid.Column="4" Content="导入 / 导出" Margin="8,0,0,0" Height="36">
                 <ui:DropDownButton.Flyout>
                     <ContextMenu>
                         <ui:MenuItem Header="导入自定义译名"
@@ -174,7 +174,7 @@
                 <!-- 加载状态 -->
                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
                             Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}">
-                    <ui:ProgressRing IsIndeterminate="True" Width="44" Height="44"
+                    <ui:ProgressRing IsIndeterminate="True" Width="40" Height="40"
                                      HorizontalAlignment="Center" />
                     <TextBlock Text="{Binding BusyText}" Margin="0,12,0,0"
                                HorizontalAlignment="Center" />
@@ -193,13 +193,13 @@
                                Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                     <ui:Button Content="选择 Steam 目录" Style="{StaticResource PrimaryButtonStyle}" Foreground="{Binding IsEnabled, RelativeSource={RelativeSource Self}, Converter={StaticResource PrimaryButtonForeground}}"
                                HorizontalAlignment="Center"
-                               Command="{Binding ChooseSteamPathCommand}" />
+                               Command="{Binding ChooseSteamPathCommand}" Height="36" />
                 </StackPanel>
 
                 <!-- 筛选无结果 -->
                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
                             Visibility="{Binding ShowNoFilterResult, Converter={StaticResource BoolToVisibility}}">
-                    <ui:SymbolIcon Symbol="Search24" FontSize="30" HorizontalAlignment="Center"
+                    <ui:SymbolIcon Symbol="Search24" FontSize="32" HorizontalAlignment="Center"
                                    Margin="0,0,0,8"
                                    Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                     <TextBlock Text="没有符合条件的游戏" FontSize="14" FontWeight="SemiBold"
@@ -225,7 +225,7 @@
                             <Grid.Clip>
                                 <RectangleGeometry Rect="0,0,248,124" RadiusX="10" RadiusY="10" />
                             </Grid.Clip>
-                            <ui:SymbolIcon Symbol="Image24" FontSize="30"
+                            <ui:SymbolIcon Symbol="Image24" FontSize="32"
                                            HorizontalAlignment="Center" VerticalAlignment="Center"
                                            Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                             <Image Source="{Binding CoverImage}" Stretch="UniformToFill"
@@ -251,11 +251,11 @@
                     <ui:Button Content="编辑自定义译名" Style="{StaticResource PrimaryButtonStyle}" Foreground="{Binding IsEnabled, RelativeSource={RelativeSource Self}, Converter={StaticResource PrimaryButtonForeground}}"
                                HorizontalAlignment="Stretch"
                                Command="{Binding EditNameCommand}"
-                               CommandParameter="{Binding SelectedGame}" />
+                               CommandParameter="{Binding SelectedGame}" Height="36" />
                     <ui:Button Content="报告译名问题" Margin="0,8,0,0"
                                HorizontalAlignment="Stretch"
                                Command="{Binding ReportNameIssueCommand}"
-                               CommandParameter="{Binding SelectedGame}" />
+                               CommandParameter="{Binding SelectedGame}" Height="36" />
                     <TextBlock Text="{Binding SelectedGame.TargetFilesText}"
                                TextWrapping="Wrap" FontSize="12" LineHeight="16"
                                Margin="0,12,0,0" Opacity="0.72"

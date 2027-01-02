@@ -32,13 +32,13 @@
             </StackPanel>
             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                 <ui:Button Content="刷新" Margin="0,0,8,0"
-                           Command="{Binding RefreshBackupsCommand}">
+                           Command="{Binding RefreshBackupsCommand}" Height="36">
                     <ui:Button.Icon>
                         <ui:SymbolIcon Symbol="ArrowSync24" />
                     </ui:Button.Icon>
                 </ui:Button>
                 <ui:Button Content="清理旧备份"
-                           Command="{Binding CleanupOldBackupsCommand}">
+                           Command="{Binding CleanupOldBackupsCommand}" Height="36">
                     <ui:Button.Icon>
                         <ui:SymbolIcon Symbol="Broom24" />
                     </ui:Button.Icon>
@@ -74,10 +74,10 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <Border Grid.Column="0" Width="44" Height="44" CornerRadius="10"
+                                <Border Grid.Column="0" Width="40" Height="40" CornerRadius="10"
                                         Margin="0,0,12,0" VerticalAlignment="Center"
                                         Background="{StaticResource HoverSoftBrush}">
-                                    <ui:SymbolIcon Symbol="Database24" FontSize="22"
+                                    <ui:SymbolIcon Symbol="Database24" FontSize="20"
                                                    HorizontalAlignment="Center"
                                                    VerticalAlignment="Center"
                                                    Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
@@ -104,7 +104,7 @@
                                             VerticalAlignment="Center">
                                     <ui:Button Content="还原" Margin="0,0,8,0"
                                         Command="{Binding DataContext.RestoreBackupCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
-                                        CommandParameter="{Binding}">
+                                        CommandParameter="{Binding}" Height="36">
                                         <ui:Button.Style>
                                             <Style TargetType="ui:Button"
                                                    BasedOn="{StaticResource {x:Type ui:Button}}">
@@ -125,7 +125,7 @@
                                     </ui:Button>
                                     <ui:Button Content="删除"
                                         Command="{Binding DataContext.DeleteBackupCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
-                                        CommandParameter="{Binding}">
+                                        CommandParameter="{Binding}" Height="36">
                                         <ui:Button.Icon>
                                             <ui:SymbolIcon Symbol="Delete24" />
                                         </ui:Button.Icon>

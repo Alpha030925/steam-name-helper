@@ -1,5 +1,5 @@
 name: 译名纠错 / 补译
-description: 内置词表里某个游戏的中文名不对，或某个游戏没有译名
+description: 内置词表里某款游戏的中文名不对，或某款游戏没有译名
 title: "[译名] "
 labels: ["译名纠错"]
 body:

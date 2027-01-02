@@ -3,7 +3,7 @@ using SteamNameHelper.App.Services;
 
 namespace SteamNameHelper.App;
 
-/// <summary>应用入口：构造最早注册崩溃日志；--repair 无界面修复后退出，否则打开主窗口。</summary>
+/// <summary>应用入口：构造最早注册崩溃日志；--repair 后台修复后退出，否则打开主窗口。</summary>
 public partial class App : Application
 {
     public App()
@@ -24,9 +24,16 @@ public partial class App : Application
             return;
         }
         if (e.Args.Any(arg => string.Equals(
+                arg, "--task-selftest", StringComparison.OrdinalIgnoreCase)))
+        {
+            // CI 验证：真实注册、查询并删除临时计划任务。
+            Environment.Exit(AutoRepairService.RunTaskSelfTest());
+            return;
+        }
+        if (e.Args.Any(arg => string.Equals(
                 arg, AutoRepairService.RepairArgument, StringComparison.OrdinalIgnoreCase)))
         {
-            // 登录计划任务触发：无界面修复被覆盖的汉化名，日志落 repair.log，不弹窗、不常驻。
+            // 计划任务触发：在后台恢复被覆盖的中文名称，日志写入 repair.log，不显示窗口。
             AutoRepairService.RunHeadlessRepair();
             Shutdown();
             return;

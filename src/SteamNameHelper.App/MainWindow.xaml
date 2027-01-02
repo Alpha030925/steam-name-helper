@@ -135,11 +135,11 @@
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
-                <StackPanel Grid.Row="0" Margin="16,4,16,0">
+                <StackPanel Grid.Row="0" Margin="24,0,24,0">
                     <ui:InfoBar Title="{Binding InfoTitle}" Message="{Binding InfoMessage}"
-                                Severity="{Binding InfoSeverity}" Margin="0,0,0,8"
+                                Severity="{Binding InfoSeverity}" Margin="0,16,0,0" FontFamily="Microsoft YaHei" FontSize="14"
                                 IsOpen="{Binding IsInfoOpen, Mode=TwoWay}" />
-                    <Grid Margin="0,0,0,8"
+                    <Grid Margin="0,16,0,0"
                           Visibility="{Binding HasOverwritten, Converter={StaticResource BoolToVisibility}}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -147,11 +147,11 @@
                         </Grid.ColumnDefinitions>
                         <ui:InfoBar Grid.Column="0" Title="有游戏未汉化"
                                     Message="{Binding OverwrittenMessage}" Severity="Warning"
-                                    IsClosable="False" IsOpen="True" />
+                                    IsClosable="False" IsOpen="True" FontFamily="Microsoft YaHei" FontSize="14" />
                         <ui:Button Grid.Column="1" Content="选中这些游戏" Margin="8,0,0,0"
-                                   VerticalAlignment="Center" Command="{Binding SelectOverwrittenCommand}" />
+                                   VerticalAlignment="Center" Command="{Binding SelectOverwrittenCommand}" Height="36" />
                     </Grid>
-                    <Grid Margin="0,0,0,8"
+                    <Grid Margin="0,16,0,0"
                           Visibility="{Binding HasScanError, Converter={StaticResource BoolToVisibility}}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -159,9 +159,9 @@
                         </Grid.ColumnDefinitions>
                         <ui:InfoBar Grid.Column="0" Title="扫描失败"
                                     Message="{Binding ScanErrorMessage}" Severity="Error"
-                                    IsClosable="False" IsOpen="True" />
+                                    IsClosable="False" IsOpen="True" FontFamily="Microsoft YaHei" FontSize="14" />
                         <ui:Button Grid.Column="1" Content="重试扫描" Margin="8,0,0,0"
-                                   VerticalAlignment="Center" Command="{Binding ScanCommand}" />
+                                   VerticalAlignment="Center" Command="{Binding ScanCommand}" Height="36" />
                     </Grid>
                 </StackPanel>
 

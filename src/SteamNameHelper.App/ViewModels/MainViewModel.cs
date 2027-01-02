@@ -35,6 +35,7 @@ public partial class MainViewModel : ObservableObject
     private ChineseScript _script = ChineseScript.Simplified;
     private bool _loading = true;
     private bool _autoRepairPromptShown;
+    private bool _autoRepairRollback;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SteamPathDisplay))]
@@ -183,7 +184,7 @@ public partial class MainViewModel : ObservableObject
     public string LocalizedProgressText => $"已汉化 {LocalizedCount} / {TotalCount}";
 
     public string OverwrittenMessage =>
-        $"检测到 {OverwrittenCount} 个游戏未汉化（可能由 Steam 更新引起），可重新汉化。";
+        $"检测到 {OverwrittenCount} 款游戏未汉化（可能由 Steam 更新引起），可重新汉化。";
 
     public string EmptyStateText =>
         "暂无游戏数据。未检测到 Steam 时，请点击下方「选择 Steam 目录」手动选择 Steam 安装目录" +
@@ -199,8 +200,8 @@ public partial class MainViewModel : ObservableObject
 
     /// <summary>设置页自动修复状态：开关说明 + 上次修复记录。</summary>
     public string AutoRepairStatusText => AutoRepairOnLogon
-        ? $"已开启：登录时与每 6 小时自动检查修复。{AutoRepairService.LastRepairStatusText()}"
-        : "未开启：Steam 更新可能把汉化名刷回英文。";
+        ? $"已开启：登录时及每 6 小时自动检查。{AutoRepairService.LastRepairStatusText()}"
+        : "未开启：Steam 更新后，中文名称可能被官方名称覆盖。";
 
     /// <summary>显示模式：中英双语开关（工具栏）与设置页单选共用。</summary>
     public bool IsBilingual
@@ -510,23 +511,28 @@ public partial class MainViewModel : ObservableObject
 
     partial void OnAutoRepairOnLogonChanged(bool value)
     {
-        if (_loading)
+        if (_loading || _autoRepairRollback)
         {
             return;
         }
 
-        SaveSettings();
         string? error = value
             ? AutoRepairService.RegisterTask()
             : AutoRepairService.UnregisterTask();
         if (error is null)
         {
+            SaveSettings();
             AddLog(value
-                ? "已开启一直固定中文名（登录 + 每 6 小时自动修复，计划任务已注册）。"
-                : "已关闭一直固定中文名（计划任务已删除）。");
+                ? "已开启固定显示中文（计划任务已注册）。"
+                : "已关闭固定显示中文（计划任务已删除）。");
         }
         else
         {
+            // 注册/删除失败时开关恢复原状态，设置不落盘，避免界面与实际不一致。
+            _autoRepairRollback = true;
+            AutoRepairOnLogon = !value;
+            _autoRepairRollback = false;
+            OnPropertyChanged(nameof(AutoRepairStatusText));
             AddLog($"计划任务{(value ? "注册" : "删除")}失败：{error}");
             ShowInfo("计划任务操作失败", error, InfoBarSeverity.Warning);
         }
@@ -673,7 +679,7 @@ public partial class MainViewModel : ObservableObject
             AddLog($"总数构成：{stats.DescribeComposition()}。若与 Steam 入库数不一致，请把本行发给开发者核对。");
             if (OverwrittenCount > 0)
             {
-                AddLog($"检测到 {OverwrittenCount} 个游戏未汉化。");
+                AddLog($"检测到 {OverwrittenCount} 款游戏未汉化。");
             }
         }
         catch (SteamDataException ex)

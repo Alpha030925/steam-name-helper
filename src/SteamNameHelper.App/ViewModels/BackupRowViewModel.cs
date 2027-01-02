@@ -40,7 +40,7 @@ public sealed class BackupRowViewModel
     public string GameCountText => HasGameDetails ? $"{Games.Count} 个" : "旧版";
 
     public string DetailHeaderText => HasGameDetails
-        ? $"涉及 {Games.Count} 个游戏（备份前名称 → 写入名称）"
+        ? $"涉及 {Games.Count} 款游戏（备份前名称 → 写入名称）"
         : "旧版备份，无游戏明细记录（还原不受影响）";
 
     public static string FormatSize(long bytes)

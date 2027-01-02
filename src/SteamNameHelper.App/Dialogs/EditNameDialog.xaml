@@ -3,29 +3,31 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
         Title="编辑自定义译名" Width="480" SizeToContent="Height"
-        MinWidth="440" ResizeMode="NoResize" FontFamily="Microsoft YaHei" WindowStartupLocation="CenterOwner">
+        MinWidth="440" MinHeight="0" ResizeMode="NoResize" FontFamily="Microsoft YaHei" FontSize="14" WindowStartupLocation="CenterOwner">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
-        <ui:TitleBar Title="编辑自定义译名" />
-        <StackPanel Grid.Row="1" Margin="24,16,24,4">
-            <TextBlock x:Name="GameInfoText" TextWrapping="Wrap" LineHeight="22" />
-            <TextBlock Text="中文名" Margin="0,16,0,6" />
+        <ui:TitleBar Title="" />
+        <TextBlock Grid.Row="1" Text="编辑自定义译名" Margin="24,8,24,0" Style="{StaticResource PageTitleStyle}" />
+        <StackPanel Grid.Row="2" Margin="24,12,24,4">
+            <TextBlock x:Name="GameInfoText" TextWrapping="Wrap" FontSize="14" LineHeight="22" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+            <TextBlock Text="中文名" Margin="0,16,0,8" />
             <ui:TextBox x:Name="NameTextBox" PlaceholderText="输入中文名（最多 200 字）"
-                        MaxLength="220" />
+                        MaxLength="220" Height="36" />
             <TextBlock x:Name="ErrorText" Margin="0,8,0,0" TextWrapping="Wrap"
                        Foreground="{DynamicResource SystemFillColorCriticalBrush}"
                        Visibility="Collapsed" />
         </StackPanel>
-        <Grid Grid.Row="2" Margin="24,12,24,20">
-            <ui:Button x:Name="ClearButton" Content="清除自定义" MinWidth="96"
+        <Grid Grid.Row="3" Margin="24,16,24,24">
+            <ui:Button x:Name="ClearButton" Content="清除自定义" MinWidth="96" Height="36" Padding="16,0"
                        HorizontalAlignment="Left" Click="OnClearClick" />
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <ui:Button Content="取消" MinWidth="88" Margin="0,0,10,0" Click="OnCancelClick" />
-                <ui:Button Content="保存" MinWidth="88" Style="{StaticResource PrimaryButtonStyle}" Foreground="{Binding IsEnabled, RelativeSource={RelativeSource Self}, Converter={StaticResource PrimaryButtonForeground}}" Click="OnSaveClick" />
+                <ui:Button Content="取消" MinWidth="88" Height="36" Padding="16,0" Margin="0,0,8,0" Click="OnCancelClick" />
+                <ui:Button Content="保存" MinWidth="88" Height="36" Padding="16,0" Style="{StaticResource PrimaryButtonStyle}" Foreground="{Binding IsEnabled, RelativeSource={RelativeSource Self}, Converter={StaticResource PrimaryButtonForeground}}" Click="OnSaveClick" />
             </StackPanel>
         </Grid>
     </Grid>

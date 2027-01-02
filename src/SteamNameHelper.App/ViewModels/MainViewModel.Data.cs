@@ -262,7 +262,7 @@ public partial class MainViewModel
             AddLog($"已还原备份 {id}（{backup.Description}），并清空已应用状态。");
             if (backup.HasGameDetails)
             {
-                AddLog($"还原涉及 {backup.Games.Count} 个游戏，明细见备份管理。");
+                AddLog($"还原涉及 {backup.Games.Count} 款游戏，明细见备份管理。");
             }
             else
             {

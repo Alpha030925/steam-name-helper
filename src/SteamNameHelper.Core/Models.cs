@@ -18,7 +18,7 @@ public enum DisplayMode
     Bilingual,
 }
 
-/// <summary>单个游戏的汉化状态（由 App 层结合已应用记录判定）。</summary>
+/// <summary>单款游戏的汉化状态（由 App 层结合已应用记录判定）。</summary>
 public enum GameStatus
 {
     /// <summary>有译名但尚未应用。</summary>
@@ -37,7 +37,7 @@ public enum GameStatus
 /// <summary>内置词表条目。</summary>
 public sealed record BuiltInName(uint AppId, string English, string Chinese);
 
-/// <summary>扫描得到的单个游戏。属性可读写，供扫描合并与 App 层展示使用。</summary>
+/// <summary>扫描得到的单款游戏。属性可读写，供扫描合并与 App 层展示使用。</summary>
 public sealed class GameEntry
 {
     public uint AppId { get; set; }
@@ -122,10 +122,10 @@ public sealed class AppSettings
     /// <summary>中文显示脚本（简体/繁体），持久化。</summary>
     public ChineseScript Script { get; set; } = ChineseScript.Simplified;
 
-    /// <summary>一直固定中文名：计划任务多触发自动修复被 Steam 覆盖的汉化名（默认关）。字段名保留兼容旧 settings.json。</summary>
+    /// <summary>固定显示中文：通过计划任务自动恢复被 Steam 更新覆盖的中文名称（默认关闭）。字段名保留兼容旧 settings.json。</summary>
     public bool AutoRepairOnLogon { get; set; }
 
-    /// <summary>是否已展示过首次汉化后的自动修复引导（记住选择，不重复打扰）。</summary>
+    /// <summary>是否已展示首次汉化后的引导提示（记录选择，不重复提示）。</summary>
     public bool AutoRepairPromptShown { get; set; }
 
     /// <summary>备份保留最近次数，超限自动清理最旧；0 表示关闭自动清理。默认 10。</summary>
@@ -135,7 +135,7 @@ public sealed class AppSettings
     public bool ShowCoverArt { get; set; } = true;
 }
 
-/// <summary>一份备份涉及的单个游戏明细：备份前名称 → 本次写入名称。</summary>
+/// <summary>一份备份涉及的单款游戏明细：备份前名称 → 本次写入名称。</summary>
 public sealed record BackupGameDetail(uint AppId, string OriginalName, string NewName);
 
 /// <summary>

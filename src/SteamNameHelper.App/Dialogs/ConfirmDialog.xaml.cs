@@ -10,12 +10,15 @@ public partial class ConfirmDialog : FluentWindow
     {
         InitializeComponent();
         Title = title;
-        DialogTitleBar.Title = title;
+        HeadingText.Text = title;
         MessageText.Text = message;
         ConfirmButton.Content = confirmText;
         if (isDanger)
         {
-            ConfirmButton.Appearance = ControlAppearance.Danger;
+            // 危险操作统一使用设计令牌危险色 #DC2626。
+            ConfirmButton.Background =
+                (System.Windows.Media.Brush)FindResource("DangerBrush");
+            ConfirmButton.Foreground = System.Windows.Media.Brushes.White;
         }
     }
 

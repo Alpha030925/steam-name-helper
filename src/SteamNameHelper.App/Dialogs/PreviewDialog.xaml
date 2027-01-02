@@ -3,18 +3,20 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
         Title="汉化预览" Width="920" Height="560"
-        MinWidth="720" MinHeight="420" FontFamily="Microsoft YaHei" WindowStartupLocation="CenterOwner">
+        MinWidth="720" MinHeight="420" FontFamily="Microsoft YaHei" FontSize="14" WindowStartupLocation="CenterOwner">
     <Grid>
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
-        <ui:TitleBar Title="汉化预览" />
-        <TextBlock x:Name="SummaryText" Grid.Row="1" Margin="24,14,24,4"
-                   TextWrapping="Wrap" FontSize="14" />
-        <DataGrid x:Name="PreviewGrid" Grid.Row="2" Margin="24,8,24,8"
+        <ui:TitleBar Title="" />
+        <TextBlock Grid.Row="1" Text="汉化预览" Margin="24,8,24,0" Style="{StaticResource PageTitleStyle}" />
+        <TextBlock x:Name="SummaryText" Grid.Row="2" Margin="24,12,24,8"
+                   TextWrapping="Wrap" FontSize="14" LineHeight="22" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+        <DataGrid x:Name="PreviewGrid" Grid.Row="3" Margin="24,8,24,8"
                   AutoGenerateColumns="False" IsReadOnly="True"
                   CanUserAddRows="False" CanUserDeleteRows="False" CanUserSortColumns="False"
                   HeadersVisibility="Column" RowHeaderWidth="0" GridLinesVisibility="Horizontal"
@@ -27,10 +29,10 @@
                 <DataGridTextColumn Header="目标文件" Binding="{Binding TargetFilesText}" Width="240" />
             </DataGrid.Columns>
         </DataGrid>
-        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right"
-                    Margin="24,8,24,20">
-            <ui:Button Content="取消" MinWidth="88" Margin="0,0,10,0" Click="OnCancelClick" />
-            <ui:Button x:Name="ConfirmButton" Content="确认汉化" MinWidth="104"
+        <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right"
+                    Margin="24,16,24,24">
+            <ui:Button Content="取消" MinWidth="88" Height="36" Padding="16,0" Margin="0,0,8,0" Click="OnCancelClick" />
+            <ui:Button x:Name="ConfirmButton" Content="确认汉化" MinWidth="104" Height="36" Padding="16,0"
                        Style="{StaticResource PrimaryButtonStyle}" Foreground="{Binding IsEnabled, RelativeSource={RelativeSource Self}, Converter={StaticResource PrimaryButtonForeground}}" Click="OnConfirmClick" />
         </StackPanel>
     </Grid>

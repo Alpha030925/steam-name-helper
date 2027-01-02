@@ -122,7 +122,7 @@ public partial class MainViewModel
                 $"• {item.AppliedName}（AppId {item.AppId}）→ 恢复为 {item.OriginalName}"));
         var confirm = new ConfirmDialog(
             "撤销",
-            $"将撤销以下 {batch.Items.Count} 个游戏的汉化名称，恢复为汉化前的原名" +
+            $"将撤销以下 {batch.Items.Count} 款游戏的汉化名称，恢复为汉化前的原名" +
             $"（应用时间 {batch.AppliedAtUtc.ToLocalTime():yyyy-MM-dd HH:mm:ss}）：{Environment.NewLine}{undoLines}" +
             $"{Environment.NewLine}写入前会自动备份当前文件。",
             "撤销")
@@ -155,7 +155,7 @@ public partial class MainViewModel
     {
         var names = string.Join("、", changes.Take(3).Select(change => change.NewName));
         var suffix = changes.Count > 3 ? " 等" : string.Empty;
-        return $"{action} {changes.Count} 个游戏：{names}{suffix}";
+        return $"{action} {changes.Count} 款游戏：{names}{suffix}";
     }
 
     /// <summary>Steam 运行中时弹出风险警告，返回是否继续。</summary>
@@ -264,7 +264,7 @@ public partial class MainViewModel
             {
                 ShowInfo(
                     isUndo ? "撤销完成" : "汉化完成",
-                    $"已成功处理 {result.ChangedGames} 个游戏。" +
+                    $"已成功处理 {result.ChangedGames} 款游戏。" +
                     (result.BackupId is null ? string.Empty : "写入前备份已保存在备份管理中。"),
                     InfoBarSeverity.Success);
                 if (!isUndo)
@@ -294,7 +294,7 @@ public partial class MainViewModel
         }
     }
 
-    /// <summary>首次汉化完成引导开启「一直固定中文名」，记住选择不重复打扰。</summary>
+    /// <summary>首次汉化完成后引导开启「固定显示中文」；记录用户选择，不重复提示。</summary>
     private void MaybePromptAutoRepair()
     {
         if (_autoRepairPromptShown || AutoRepairOnLogon)
@@ -305,9 +305,9 @@ public partial class MainViewModel
         _autoRepairPromptShown = true;
         SaveSettings();
         var dialog = new ConfirmDialog(
-            "一直固定中文名",
-            "Steam 更新后可能把汉化名刷回英文。开启自动修复后，程序会在登录时与每 6 小时无界面检查并自动修回，不常驻后台。是否现在开启？（之后可在设置页随时开关）",
-            "开启自动修复")
+            "固定显示中文",
+            "Steam 更新后，中文名称可能被官方名称覆盖。开启后，程序将在登录时及每 6 小时在后台检查一次，并恢复被覆盖的中文名称；检查完成后自动退出，不保持后台运行。是否现在开启？可在设置中随时开启或关闭。",
+            "开启")
         {
             Owner = Application.Current.MainWindow,
         };
@@ -317,7 +317,7 @@ public partial class MainViewModel
         }
         else
         {
-            AddLog("已跳过自动修复引导，可在设置页开启「一直固定中文名」。");
+            AddLog("已跳过「固定显示中文」引导，可在设置中开启。");
         }
     }
 

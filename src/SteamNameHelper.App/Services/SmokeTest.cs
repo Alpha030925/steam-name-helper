@@ -100,9 +100,14 @@ public static class SmokeTest
             foreach (var dialog in dialogs)
             {
                 Progress("layout " + dialog.GetType().Name);
-                ForceLayout(dialog);
+                dialog.Owner = mainWindow;
+                dialog.Show();
+                dialog.UpdateLayout();
+                PumpDispatcher();
+                CaptureWindowScreenshot(dialog, "dialog-" + dialog.GetType().Name);
                 loaded.Add(dialog.GetType().Name);
                 dialog.Close();
+                PumpDispatcher();
             }
 
             PumpDispatcher();
@@ -135,6 +140,20 @@ public static class SmokeTest
 
             return 1;
         }
+    }
+
+    private static void CaptureWindowScreenshot(Window window, string name)
+    {
+        var width = Math.Max(1, (int)Math.Ceiling(window.ActualWidth));
+        var height = Math.Max(1, (int)Math.Ceiling(window.ActualHeight));
+        var bitmap = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
+        bitmap.Render(window);
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(bitmap));
+        using var stream = File.Create(
+            Path.Combine(CrashLog.DataDirectory, $"smoke-{name}.png"));
+        encoder.Save(stream);
+        Progress("screenshot " + name);
     }
 
     private static void CapturePageScreenshots(Window window)
