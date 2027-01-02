@@ -18,7 +18,7 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <Border Grid.Column="0" Width="48" Height="48" CornerRadius="10"
-                    Margin="0,0,14,0" VerticalAlignment="Center"
+                    Margin="0,0,12,0" VerticalAlignment="Center"
                     Background="{StaticResource AccentSoftBrush}">
                 <ui:SymbolIcon Symbol="Database24" FontSize="24"
                                HorizontalAlignment="Center" VerticalAlignment="Center"
@@ -53,7 +53,7 @@
                      ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                 <ListBox.ItemTemplate>
                     <DataTemplate>
-                        <Border CornerRadius="10" Padding="16,14" BorderThickness="1"
+                        <Border CornerRadius="10" Padding="16,12" BorderThickness="1"
                                 Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
                                 BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
                             <Border.Style>
@@ -75,7 +75,7 @@
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <Border Grid.Column="0" Width="44" Height="44" CornerRadius="10"
-                                        Margin="0,0,14,0" VerticalAlignment="Center"
+                                        Margin="0,0,12,0" VerticalAlignment="Center"
                                         Background="{StaticResource HoverSoftBrush}">
                                     <ui:SymbolIcon Symbol="Database24" FontSize="22"
                                                    HorizontalAlignment="Center"
@@ -84,20 +84,20 @@
                                 </Border>
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="{Binding CreatedText}" FontSize="15"
+                                        <TextBlock Text="{Binding CreatedText}" FontSize="14"
                                                    FontWeight="SemiBold" VerticalAlignment="Center" />
-                                        <Border CornerRadius="999" Padding="8,2" Margin="10,0,0,0"
+                                        <Border CornerRadius="999" Padding="8,0" Margin="8,0,0,0"
                                                 VerticalAlignment="Center"
                                                 Background="{StaticResource AccentBrush}"
                                                 Visibility="{Binding IsLatest, Converter={StaticResource BoolToVisibility}}">
-                                            <TextBlock Text="最新备份" FontSize="11.5"
+                                            <TextBlock Text="最新备份" FontSize="12"
                                                        Foreground="White" />
                                         </Border>
                                     </StackPanel>
                                     <TextBlock Text="{Binding Description}" Margin="0,4,0,0"
                                                TextTrimming="CharacterEllipsis"
                                                ToolTip="{Binding Description}" />
-                                    <TextBlock Text="{Binding MetaText}" Margin="0,3,0,0" FontSize="12"
+                                    <TextBlock Text="{Binding MetaText}" Margin="0,4,0,0" FontSize="12"
                                                Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                                 </StackPanel>
                                 <StackPanel Grid.Column="2" Orientation="Horizontal"
@@ -135,16 +135,16 @@
                 <ui:SymbolIcon Symbol="Database24" FontSize="36" HorizontalAlignment="Center"
                                Margin="0,0,0,12"
                                Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                <TextBlock Text="暂无备份" FontSize="18" FontWeight="SemiBold"
+                <TextBlock Text="暂无备份" FontSize="20" FontWeight="SemiBold"
                            HorizontalAlignment="Center" />
                 <TextBlock Text="执行汉化或撤销时将自动创建备份，并显示在此处。"
-                           Margin="0,10,0,0" TextWrapping="Wrap" TextAlignment="Center" LineHeight="22"
+                           Margin="0,8,0,0" TextWrapping="Wrap" TextAlignment="Center" LineHeight="22"
                            Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
             </StackPanel>
         </Grid>
 
         <!-- 选中备份的游戏明细：AppId / 备份前名称 → 写入名称；旧版备份标注无明细 -->
-        <StackPanel Grid.Row="2" Margin="0,14,0,0"
+        <StackPanel Grid.Row="2" Margin="0,12,0,0"
                     Visibility="{Binding HasBackups, Converter={StaticResource BoolToVisibility}}">
             <TextBlock Text="{Binding SelectedBackup.DetailHeaderText}" FontWeight="SemiBold"
                        Margin="0,0,0,8" />

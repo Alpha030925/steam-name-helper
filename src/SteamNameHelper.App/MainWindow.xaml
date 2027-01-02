@@ -41,9 +41,9 @@
                                RenderOptions.BitmapScalingMode="HighQuality"
                                SnapsToDevicePixels="True" />
                         <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
-                            <TextBlock Text="SteamNameHelper" FontSize="15" FontWeight="SemiBold"
+                            <TextBlock Text="SteamNameHelper" FontSize="14" FontWeight="SemiBold"
                                        Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
-                            <TextBlock Text="Steam 游戏名汉化" FontSize="12" Margin="0,2,0,0"
+                            <TextBlock Text="Steam 游戏名汉化" FontSize="12" Margin="0,0,0,0"
                                        Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                         </StackPanel>
                     </StackPanel>
@@ -92,13 +92,13 @@
                     </StackPanel>
 
                     <StackPanel Grid.Row="3">
-                        <Border CornerRadius="10" Padding="12,10"
+                        <Border CornerRadius="10" Padding="12,8"
                                 Background="{StaticResource HoverSoftBrush}">
                             <StackPanel>
                                 <TextBlock Text="{Binding StatsText}" FontSize="12"
                                            TextWrapping="Wrap" LineHeight="18"
                                            Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                                <TextBlock Margin="0,6,0,0" FontSize="12"
+                                <TextBlock Margin="0,4,0,0" FontSize="12"
                                            Foreground="{DynamicResource TextFillColorSecondaryBrush}">
                                     <Run Text="版本 " />
                                     <Run Text="{Binding AppVersion, Mode=OneWay}" />
@@ -129,7 +129,7 @@
                         <ui:InfoBar Grid.Column="0" Title="有游戏未汉化"
                                     Message="{Binding OverwrittenMessage}" Severity="Warning"
                                     IsClosable="False" IsOpen="True" />
-                        <ui:Button Grid.Column="1" Content="选中这些游戏" Margin="10,0,0,0"
+                        <ui:Button Grid.Column="1" Content="选中这些游戏" Margin="8,0,0,0"
                                    VerticalAlignment="Center" Command="{Binding SelectOverwrittenCommand}" />
                     </Grid>
                     <Grid Margin="0,0,0,8"
@@ -141,7 +141,7 @@
                         <ui:InfoBar Grid.Column="0" Title="扫描失败"
                                     Message="{Binding ScanErrorMessage}" Severity="Error"
                                     IsClosable="False" IsOpen="True" />
-                        <ui:Button Grid.Column="1" Content="重试扫描" Margin="10,0,0,0"
+                        <ui:Button Grid.Column="1" Content="重试扫描" Margin="8,0,0,0"
                                    VerticalAlignment="Center" Command="{Binding ScanCommand}" />
                     </Grid>
                 </StackPanel>
