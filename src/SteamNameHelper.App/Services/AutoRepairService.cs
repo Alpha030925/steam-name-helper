@@ -6,7 +6,7 @@ using SteamNameHelper.Core;
 namespace SteamNameHelper.App.Services;
 
 /// <summary>
-/// 固定显示中文：自动修复被 Steam 覆盖的汉化名。
+/// 固定显示中文名：自动修复被 Steam 覆盖的汉化名。
 /// 开启时注册两个用户级计划任务（无需管理员权限）：登录触发
 /// （延迟 1 分钟）+ 每 6 小时定时兜底（Steam 进程退出无可靠事件源，
 /// 定时检查覆盖该场景）；
@@ -48,6 +48,8 @@ public static class AutoRepairService
         const string periodic = "SteamNameHelperSelfTestPeriodic";
         try
         {
+            // 删除不存在的任务必须视为成功，覆盖用户关闭或重开时的实际场景。
+            UnregisterTasks(logon, periodic);
             string? error = RegisterTasks(logon, periodic);
             if (error is not null)
             {
@@ -62,6 +64,8 @@ public static class AutoRepairService
             }
 
             error = UnregisterTasks(logon, periodic);
+            // 重复删除已不存在的任务同样必须成功。
+            error ??= UnregisterTasks(logon, periodic);
             if (error is not null || TaskExists(logon) || TaskExists(periodic))
             {
                 Console.Error.WriteLine("task-selftest delete failed: " + error);
@@ -88,6 +92,8 @@ public static class AutoRepairService
         try
         {
             using var service = new TaskSchedulerService();
+            service.Delete(logonName);
+            service.Delete(periodicName);
             service.Register(logonName, exePath, logonTrigger: true);
             service.Register(periodicName, exePath, logonTrigger: false);
             return service.Exists(logonName) && service.Exists(periodicName)
@@ -96,7 +102,7 @@ public static class AutoRepairService
         }
         catch (Exception ex)
         {
-            return $"计划任务注册失败：{ex.Message}。请确认当前账户可创建计划任务后重试。";
+            return $"计划任务注册失败：{CleanMessage(ex.Message)}。请确认当前账户可创建计划任务后重试。";
         }
     }
 
@@ -111,9 +117,13 @@ public static class AutoRepairService
         }
         catch (Exception ex)
         {
-            return $"计划任务删除失败：{ex.Message}。请重试。";
+            return $"计划任务删除失败：{CleanMessage(ex.Message)}。请重试。";
         }
     }
+
+    private static string CleanMessage(string message) =>
+        System.Text.RegularExpressions.Regex.Replace(
+            message, @"\s*[（(]0x[0-9A-Fa-f]+[）)]", string.Empty).Trim().TrimEnd('。');
 
     private static bool TaskExists(string name)
     {
@@ -155,7 +165,7 @@ public static class AutoRepairService
         {
             dynamic task = _service.NewTask(0);
             task.RegistrationInfo.Description =
-                "SteamNameHelper 固定显示中文：检查并恢复被 Steam 更新覆盖的中文名称。";
+                "SteamNameHelper 固定显示中文名：检查并恢复被 Steam 更新覆盖的中文名称。";
             task.Principal.UserId = _userId;
             task.Principal.LogonType = 3; // TASK_LOGON_INTERACTIVE_TOKEN
             task.Principal.RunLevel = 0; // TASK_RUNLEVEL_LUA，用户级权限
@@ -203,9 +213,18 @@ public static class AutoRepairService
 
         public void Delete(string name)
         {
-            if (Exists(name))
+            if (!Exists(name))
+            {
+                return;
+            }
+
+            try
             {
                 _folder.DeleteTask(name, 0);
+            }
+            catch (COMException ex) when (ex.HResult == unchecked((int)0x80070002))
+            {
+                // 任务已不存在，删除视为成功，保证关闭与重开流程幂等。
             }
         }
 
@@ -331,7 +350,7 @@ public static class AutoRepairService
 
             var backupService = new BackupService(CrashLog.DataDirectory);
             var applyService = new ApplyService(backupService);
-            ApplyResult result = applyService.Apply(changes, "固定显示中文");
+            ApplyResult result = applyService.Apply(changes, "固定显示中文名");
             if (result.Errors.Count > 0)
             {
                 Log($"修复失败：{string.Join("；", result.Errors)}");
