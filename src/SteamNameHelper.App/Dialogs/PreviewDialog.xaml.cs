@@ -14,7 +14,7 @@ public partial class PreviewDialog : FluentWindow
         var writable = items.Count(item => item.CanWrite);
         SummaryText.Text =
             $"已选择 {items.Count} 款游戏，其中 {writable} 个可写入" +
-            (items.Count > writable ? $"，{items.Count - writable} 个已排除（见说明列）。" : "。") +
+            (items.Count > writable ? $"，{items.Count - writable} 个已排除。" : "。") +
             "写入前将自动备份目标文件。";
         ConfirmButton.IsEnabled = writable > 0;
     }
