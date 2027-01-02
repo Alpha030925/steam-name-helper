@@ -17,6 +17,9 @@ public partial class MainWindow : FluentWindow
 {
     private readonly MainViewModel _viewModel = new();
 
+    /// <summary>冒烟测试注入示例数据与切换主题用。</summary>
+    internal MainViewModel ViewModel => _viewModel;
+
     public MainWindow()
     {
         InitializeComponent();
