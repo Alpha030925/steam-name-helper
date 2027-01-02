@@ -30,33 +30,24 @@ jobs:
       - name: Test core library
         run: dotnet test tests/SteamNameHelper.Core.Tests -c Release
 
-      # 双包：框架依赖版（小包，需预装 .NET 10 Desktop Runtime）与
-      # 自包含版（内含运行时，免安装、下载即用）。均为单文件 exe。
-      - name: Publish app (framework-dependent single file, win-x64)
-        run: dotnet publish src/SteamNameHelper.App -c Release -r win-x64 --self-contained false -o publish
-
+      # 只发布自包含免安装版：内含运行时，下载即用，单文件 exe。
       - name: Publish app (self-contained single file, win-x64)
-        run: |
-          dotnet publish src/SteamNameHelper.App -c Release -r win-x64 --self-contained true -p:EnableCompressionInSingleFile=true -o publish-self-contained
-          Move-Item publish-self-contained/SteamNameHelper.exe publish/SteamNameHelper-self-contained.exe
+        run: dotnet publish src/SteamNameHelper.App -c Release -r win-x64 --self-contained true -p:EnableCompressionInSingleFile=true -o publish
 
-      - name: Verify dual single-file publish output
+      - name: Verify single-file publish output
         shell: pwsh
         run: |
-          $files = Get-ChildItem publish -File
+          $files = @(Get-ChildItem publish -File)
           $files | ForEach-Object { "{0}  {1:N2} MB" -f $_.Name, ($_.Length / 1MB) }
-          $names = $files.Name | Sort-Object
-          if ($files.Count -ne 2 -or
-              $names[0] -ne "SteamNameHelper-self-contained.exe" -or
-              $names[1] -ne "SteamNameHelper.exe") {
-            throw "Publish output must be SteamNameHelper.exe + SteamNameHelper-self-contained.exe"
+          if ($files.Count -ne 1 -or $files[0].Name -ne "SteamNameHelper.exe") {
+            throw "Publish output must be SteamNameHelper.exe only"
           }
 
-      # 启动冒烟门禁：双包 exe 各以 --smoke-test 真实启动，加载主窗口+
+      # 启动冒烟门禁：exe 以 --smoke-test 真实启动，加载主窗口+
       # 全部视图+全部对话框（隔离数据目录、无联网），失败则不发版。
-      - name: Windows launch smoke test (both variants)
+      - name: Windows launch smoke test
         shell: pwsh
-        run: ./tools/smoke-test.ps1 publish/SteamNameHelper.exe publish/SteamNameHelper-self-contained.exe
+        run: ./tools/smoke-test.ps1 publish/SteamNameHelper.exe
 
       # 计划任务真实注册/查询/删除验证（临时任务名，完成后自动清理）。
       - name: Scheduled task registration self-test
@@ -77,9 +68,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: SteamNameHelper-win-x64
-          path: |
-            publish/SteamNameHelper.exe
-            publish/SteamNameHelper-self-contained.exe
+          path: publish/SteamNameHelper.exe
 
       # 保留最近两个 Release（本次 + 上一版，最新版出问题可回退），
       # 更旧的删除；gh release delete 不带 --cleanup-tag，git tag 保留。
@@ -92,9 +81,9 @@ jobs:
           $tag = $env:GITHUB_REF_NAME
           gh release view $tag --repo $env:GITHUB_REPOSITORY 2>$null
           if ($LASTEXITCODE -eq 0) {
-            gh release upload $tag publish/SteamNameHelper.exe publish/SteamNameHelper-self-contained.exe --clobber --repo $env:GITHUB_REPOSITORY
+            gh release upload $tag publish/SteamNameHelper.exe --clobber --repo $env:GITHUB_REPOSITORY
           } else {
-            gh release create $tag publish/SteamNameHelper.exe publish/SteamNameHelper-self-contained.exe --notes-file .github/RELEASE_NOTES.md --generate-notes --repo $env:GITHUB_REPOSITORY
+            gh release create $tag publish/SteamNameHelper.exe --notes-file .github/RELEASE_NOTES.md --generate-notes --repo $env:GITHUB_REPOSITORY
           }
           if ($LASTEXITCODE -ne 0) { throw "gh release create/upload failed" }
           $releases = @(gh release list --repo $env:GITHUB_REPOSITORY --limit 100 --json tagName,createdAt |
@@ -108,7 +97,7 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw "failed to delete old release $($release.tagName)" }
           }
 
-      # 发版后把双包实际大小回写 README 下载表并提交 main（[skip ci]
+      # 发版后把包体实际大小回写 README 下载表并提交 main（[skip ci]
       # 防循环触发）；失败只报错标红本步，不影响已发布的 Release。
       - name: Sync README package sizes
         if: startsWith(github.ref, 'refs/tags/v')
@@ -119,7 +108,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git fetch origin main
           git checkout -B main origin/main
-          python tools/update_readme_sizes.py publish/SteamNameHelper-self-contained.exe publish/SteamNameHelper.exe
+          python tools/update_readme_sizes.py publish/SteamNameHelper.exe
           if ($LASTEXITCODE -ne 0) { throw "update_readme_sizes.py failed" }
           git diff --quiet -- README.md
           if ($LASTEXITCODE -eq 0) { Write-Host "README package sizes already up to date"; exit 0 }
