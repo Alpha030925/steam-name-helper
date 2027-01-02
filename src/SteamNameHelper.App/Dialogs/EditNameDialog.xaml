@@ -16,7 +16,7 @@
         <StackPanel Grid.Row="2" Margin="24,12,24,4">
             <TextBlock x:Name="GameInfoText" TextWrapping="Wrap" FontSize="14" LineHeight="22" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
             <TextBlock Text="中文名" Margin="0,16,0,8" />
-            <ui:TextBox x:Name="NameTextBox" PlaceholderText="输入中文名（最多 200 字）"
+            <ui:TextBox x:Name="NameTextBox" PlaceholderText="输入中文名，最多 200 字"
                         MaxLength="220" Height="36" />
             <TextBlock x:Name="ErrorText" Margin="0,8,0,0" TextWrapping="Wrap"
                        Foreground="{DynamicResource SystemFillColorCriticalBrush}"
