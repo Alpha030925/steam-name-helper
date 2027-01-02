@@ -22,7 +22,7 @@ public sealed class BackupRowViewModel
         ? $"{Games.Count} 款游戏 · {FileCount} 个文件 · {SizeText}"
         : $"{FileCount} 个文件 · {SizeText}";
 
-    public string Description => string.IsNullOrWhiteSpace(Info.Description) ? "（无描述）" : Info.Description;
+    public string Description => string.IsNullOrWhiteSpace(Info.Description) ? "无描述" : Info.Description;
 
     public string CreatedText => Info.CreatedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss");
 
@@ -40,8 +40,8 @@ public sealed class BackupRowViewModel
     public string GameCountText => HasGameDetails ? $"{Games.Count} 个" : "旧版";
 
     public string DetailHeaderText => HasGameDetails
-        ? $"涉及 {Games.Count} 款游戏（备份前名称 → 写入名称）"
-        : "旧版备份，无游戏明细记录（还原不受影响）";
+        ? $"涉及 {Games.Count} 款游戏，备份前名称 → 写入名称"
+        : "旧版备份，无游戏明细记录。还原不受影响。";
 
     public static string FormatSize(long bytes)
     {
