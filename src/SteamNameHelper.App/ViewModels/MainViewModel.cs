@@ -187,8 +187,7 @@ public partial class MainViewModel : ObservableObject
         $"检测到 {OverwrittenCount} 款游戏未汉化，可重新汉化。";
 
     public string EmptyStateText =>
-        "暂无游戏数据。未检测到 Steam 时，请点击下方「选择 Steam 目录」手动选择 Steam 安装目录" +
-        "该目录包含 steam.exe 与 steamapps，随后自动扫描；也可在「设置」页修改目录。";
+        "暂无游戏数据。未检测到 Steam 时，请点击下方「选择 Steam 目录」手动选择安装目录，随后自动扫描。也可在「设置」页修改目录。";
 
     public int SelectedCount => _allRows.Count(row => row.IsSelected);
 
