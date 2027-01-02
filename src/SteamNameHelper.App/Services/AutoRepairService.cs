@@ -205,7 +205,7 @@ public static class AutoRepairService
                 _ = _folder.GetTask(name);
                 return true;
             }
-            catch (COMException)
+            catch (Exception ex) when (IsNotFound(ex))
             {
                 return false;
             }
@@ -222,11 +222,19 @@ public static class AutoRepairService
             {
                 _folder.DeleteTask(name, 0);
             }
-            catch (COMException ex) when (ex.HResult == unchecked((int)0x80070002))
+            catch (Exception ex) when (IsNotFound(ex))
             {
                 // 任务已不存在，删除视为成功，保证关闭与重开流程幂等。
+                // 晚绑定 COM 调用可能把错误包装为其他异常类型，按错误码与消息判定。
             }
         }
+
+        private static bool IsNotFound(Exception ex) =>
+            ex.HResult == unchecked((int)0x80070002)
+            || ex.Message.Contains("0x80070002", StringComparison.OrdinalIgnoreCase)
+            || ex.Message.Contains("cannot find the file", StringComparison.OrdinalIgnoreCase)
+            || ex.Message.Contains("找不到指定的文件", StringComparison.Ordinal)
+            || (ex.InnerException is not null && IsNotFound(ex.InnerException));
 
         public void Dispose()
         {
