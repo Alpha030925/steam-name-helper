@@ -116,14 +116,14 @@ public partial class MainViewModel
             return;
         }
 
-        var undoLines = string.Join(
-            Environment.NewLine,
-            batch.Items.Select(item =>
-                $"• {item.AppliedName}，AppId {item.AppId}，恢复为 {item.OriginalName}"));
+        var undoNames = string.Join("、", batch.Items.Take(3).Select(item => item.AppliedName));
+        var undoSummary = batch.Items.Count > 3
+            ? $"{undoNames} 等 {batch.Items.Count} 款游戏"
+            : $"{undoNames}，共 {batch.Items.Count} 款游戏";
         var confirm = new ConfirmDialog(
             "撤销",
-            $"将撤销以下 {batch.Items.Count} 款游戏的汉化名称，恢复为汉化前的原名" +
-            $"应用时间 {batch.AppliedAtUtc.ToLocalTime():yyyy-MM-dd HH:mm:ss}：{Environment.NewLine}{undoLines}" +
+            $"将撤销{undoSummary}的汉化名称，恢复为汉化前的原名。" +
+            $"{Environment.NewLine}应用时间 {batch.AppliedAtUtc.ToLocalTime():yyyy-MM-dd HH:mm:ss}。" +
             $"{Environment.NewLine}写入前会自动备份当前文件。",
             "撤销")
         {
