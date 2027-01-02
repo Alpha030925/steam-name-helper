@@ -28,7 +28,7 @@
 | 版本 | 下载 | 大小 | 说明 |
 | --- | --- | ---: | --- |
 | **免安装版，推荐** | [⬇ SteamNameHelper-self-contained.exe](https://github.com/Alpha030925/steam-name-helper/releases/latest/download/SteamNameHelper-self-contained.exe) | 69.88 MiB | 内含 .NET 运行时，**下载即用**，无需预装任何东西 |
-| 精简版 | [⬇ SteamNameHelper.exe](https://github.com/Alpha030925/steam-name-helper/releases/latest/download/SteamNameHelper.exe) | 12.23 MiB | 包体小，但需预装 [.NET 10 Desktop Runtime x64](https://dotnet.microsoft.com/zh-cn/download/dotnet/10.0) |
+| 精简版 | [⬇ SteamNameHelper.exe](https://github.com/Alpha030925/steam-name-helper/releases/latest/download/SteamNameHelper.exe) | 12.24 MiB | 包体小，但需预装 [.NET 10 Desktop Runtime x64](https://dotnet.microsoft.com/zh-cn/download/dotnet/10.0) |
 
 不确定选哪个就下免安装版。全部下载与校验值见 [Releases 页面](https://github.com/Alpha030925/steam-name-helper/releases)。保留最近两个版本，最新版出问题可回退上一版。精简版若启动时提示缺少运行时，改下免安装版，或到微软官方下载页的「.NET Desktop Runtime」一栏安装 Windows x64 版本后再运行。
 
